@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1200" viewBox="0 0 800 1200">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0b2338"/><stop offset="1" stop-color="#226362"/></linearGradient>
+<pattern id="stars" width="139" height="177" patternUnits="userSpaceOnUse"><circle cx="23" cy="58" r="3" fill="#ffffff85"/><circle cx="102" cy="125" r="2" fill="white"/></pattern>
+<g id="tree"><path d="M0 0l-70 144h28l-60 105h38l-60 116h248L64 249h38L42 144h28Z" fill="#0b423c" stroke="#bce6d5" stroke-width="5"/><path d="M-50 128Q0 145 50 96M-78 233Q0 248 78 196M-100 343Q0 364 98 296" fill="none" stroke="#ffda84" stroke-width="9" stroke-dasharray="2 22" stroke-linecap="round"/></g>
+<g id="house"><path fill="#9d4136" d="M-126 0V-174L0-269 126-174V0Z"/><rect x="-100" y="-147" width="200" height="96" fill="#ffda84"/><path stroke="#672e29" stroke-width="11" d="M0-148v98M-116-44h232"/><path d="M-150-160L0-274 150-160" stroke="#fff9e9" stroke-linejoin="round" fill="none" stroke-width="22"/><circle cy="-191" r="20" stroke="#ecd29b" stroke-width="7" fill="#125043"/></g>
+</defs>
+<rect width="800" height="1200" fill="url(#sky)"/><rect width="800" height="1000" fill="url(#stars)"/>
+<g text-anchor="middle" fill="#fff7df" font-family="sans-serif">
+<text x="400" y="100" font-size="33" letter-spacing="9" fill="#ffda84">EL ESPINAR</text>
+<g font-family="Georgia,serif" font-weight="bold"><text x="400" y="228" font-size="96">Mercado de</text><text x="400" y="362" font-size="144" fill="#ffda84">Navidad</text></g>
+<text x="400" y="454" font-size="40">Plaza de la Corredera</text>
+<use href="#tree" x="85" y="527"/><use href="#tree" x="709" y="500"/>
+<use href="#house" transform="translate(152 908) scale(.8)"/><use href="#house" transform="translate(655 908) scale(.8)"/><use href="#house" transform="translate(400 908) scale(1.25)"/>
+<path fill="#fff7df" d="M0 878Q210 846 430 885T800 865V1200H0Z"/>
+<text x="400" y="978" fill="#982d2d" font-size="50" font-weight="bold">19 y 20 de diciembre</text>
+<g fill="#113940" font-size="39"><text x="400" y="1062">Sábado · Todo el día</text><text x="400" y="1128">Domingo · Por la mañana</text></g></g></svg>
