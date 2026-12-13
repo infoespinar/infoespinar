@@ -367,6 +367,10 @@
             .reveal { transition: none; }
             .card-servicio::after, .card-comunidad::after { transition: none; }
         }
+        @media (max-width: 380px) {
+            .header h1 { font-size: min(24px, 6.5vw); }
+            .header-logo-link { gap: 8px; padding-inline: 12px; }
+        }
     </style>
 </head>
 <body>
