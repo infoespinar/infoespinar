@@ -51,7 +51,7 @@ button{border:1px solid transparent;border-radius:6px;padding:10px 15px;min-heig
 .view-switch{margin:12px 0;border-radius:13px}
 .view-switch button{min-width:0;border-radius:9px;padding:6px;font-size:14px}
 .view-switch button[aria-pressed=true]{background:#24634e;color:#fff;box-shadow:none}
-#filterCat{display:flex;overflow:auto;gap:7px;scrollbar-width:thin;padding-bottom:5px}
+#filterCat{mask-image:linear-gradient(to right,var(--left,black),black 26px,black calc(100% - 26px),var(--right,black));display:flex;overflow:auto;gap:7px;scrollbar-width:thin;padding-bottom:5px}
 #filterCat button{white-space:nowrap;border-radius:25px;padding:6px 14px;min-height:36px;font-size:13px}
 #summary,.topic-meta,.actions,.stats{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 #summary{justify-content:space-between;margin:3px 0 9px}
@@ -90,8 +90,6 @@ dialog::backdrop{background:#091b18bc}
 dialog img{width:100%;height:72vh;object-fit:contain}
 dialog.viewer{width:min(1000px,96vw)}
 dialog .row{justify-content:center}
-#categories .chip{width:100%;min-width:0;font-size:14px;padding:5px;border-radius:10px}
-#categories div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 #composePanel,.thread-original,.post-card,#app:has(#posts){max-width:760px;margin:12px auto}
 #composePanel fieldset{min-width:0}
 .thumb{height:62px;width:62px;object-fit:cover;border-radius:8px;vertical-align:middle}
@@ -109,10 +107,15 @@ dialog .row{justify-content:center}
 .actions{gap:4px}.actions button,.actions a{font-size:12px}
 #loginPanel summary{font-size:13px}
 }
-#categories .chip{overflow-wrap:anywhere}
-#categories .chip[aria-pressed=true]{background:#24634e}
 #loginPanel summary{cursor:pointer}
 #composePanel input[type=file],#replyImage{max-width:100%}
+#place{background:var(--field);color:var(--ink);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:4px;font-weight:400}
+#place span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#zoneOptions label{display:flex;align-items:center;gap:10px;padding:9px;margin:2px 0;border-radius:10px;cursor:pointer}
+#zoneOptions label:last-child{border-top:1px solid var(--line)}
+#zoneOptions label:has(:checked){background:var(--green-soft)}
+#zoneOptions input{width:19px;height:19px;flex:none;margin:0;accent-color:#24634e}
+@media(max-width:600px){#place{font-size:14px;padding:7px}}
 </style>
 <script>
 (()=>{const root=document.documentElement;const media=matchMedia('(prefers-color-scheme: dark)');let choice;try{choice=localStorage.getItem('infoespinar-theme')}catch{};function apply(){const dark=(choice|| (media.matches?'dark':'light'))==='dark';root.dataset.theme=dark?'dark':'light';const btn=document.getElementById('themeToggle');if(btn){btn.innerHTML=dark?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg>';btn.setAttribute('aria-label',dark?'Activar modo claro':'Activar modo oscuro');btn.title=dark?'Activar modo claro':'Activar modo oscuro';btn.setAttribute('aria-pressed',String(dark));}document.querySelector('meta[name="theme-color"]').content=dark?'#102c20':'#164b36';}apply();document.addEventListener('DOMContentLoaded',()=>{apply();document.getElementById('themeToggle').addEventListener('click',()=>{choice=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('infoespinar-theme',choice)}catch{}apply()});});media.addEventListener?.('change',()=>{if(!choice)apply()});})();
@@ -193,7 +196,7 @@ let user = null;
 let profile = null;
 let isMod = false;
 let viewVersion = 0;
-let savedNucleo = "todos", savedCat = "todos";
+let selectedZones = [], savedCat = "todos";
 let listMode = "feed";
 try { if (localStorage.getItem("infoespinar-list-mode") === "foro") listMode = "foro"; } catch {}
 
@@ -524,11 +527,17 @@ async function subirImagen(file) {
 
 let searchText="", order="recent", listY=0, loaded=20;
 history.scrollRestoration="manual";
-try{savedNucleo=localStorage.getItem("espinar-place")||"todos"}catch{}
-const places={todos:"Ver todo",...NUCLEOS,general_todos:"Solo municipales"};
-if(!Object.hasOwn(places,savedNucleo)) savedNucleo="todos";
+const municipal="general_todos";
+try{
+ const saved=(localStorage.getItem("espinar-place")||"").split(",");
+ selectedZones=saved.includes(municipal)?[municipal]:ORDEN_NUCLEOS.filter(z=>saved.includes(z));
+}catch{}
+function matchesZone(t){
+ return !selectedZones.length || esParaTodosLosNucleos(t) ||
+  obtenerNucleosDeTema(t).some(z=>selectedZones.includes(z));
+}
 const categories={todos:"Todas",...CATS};
-const options=map=>Object.entries(map).map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join("");
+
 const normalize=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function relative(date){
  const mins=Math.floor((Date.now()-(date?.toMillis?.()??0))/60000);
@@ -1011,7 +1020,7 @@ async function viewList() {
     <div id="listContent"></div>
     <div class="filters">
      <input type="search" id="search" placeholder="Buscar en el foro" aria-label="Buscar en los temas cargados">
-     <select id="place" aria-label="Localidad">${options(places)}</select>
+     <button id="place" aria-haspopup="dialog"><span></span> ▾</button>
      <select id="sort" aria-label="Ordenar"><option value="recent">Más recientes</option><option value="comments">Más comentados</option><option value="likes">Más me gusta</option></select>
     </div>
     <div class="view-switch" role="group" aria-label="Modo de visualización">
@@ -1019,8 +1028,8 @@ async function viewList() {
       <button type="button" data-mode="foro" aria-pressed="${listMode === "foro"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/></svg> Foro</button>
     </div>
 
-    <div id="filterCat">${Object.entries(categories).map(([v,n])=>`<button class="chip" data-cat="${v}">${esc(n)}</button>`).join("")}</div>
-    <div id="summary"><button id="allCats">☷ Categorías</button><span id="total" role="status"></span><button hidden id="clear">Limpiar filtros ×</button></div>
+    <div id="filterCat" role="group" aria-label="Categorías">${Object.entries(categories).map(([v,n])=>`<button class="chip" data-cat="${v}">${esc(n)}</button>`).join("")}</div>
+    <div id="summary"><span id="total" role="status"></span><button hidden id="clear">Limpiar filtros ×</button></div>
     <div id="lst"><p>Cargando conversaciones…</p></div>
   `;
 
@@ -1087,7 +1096,7 @@ async function viewList() {
       document.querySelectorAll('input[name="nucleoTema"]').forEach(cb => { cb.checked = false; });
     };
     if(savedCat!=="todos")$("#newCat").value=savedCat;
-    for(const box of app.querySelectorAll('[name="nucleoTema"]'))box.checked=savedNucleo==="general_todos"||savedNucleo===box.value;
+    for(const box of app.querySelectorAll('[name="nucleoTema"]'))box.checked=selectedZones.includes(municipal)||selectedZones.includes(box.value);
     $("#publishThread").onclick = publicarTema;
   }
 
@@ -1199,7 +1208,7 @@ async function viewList() {
    const token=++paintId;
    const q=normalize(searchText.trim());
    const visible=temas.filter(t=>(savedCat==="todos"||(t.categoria||"general")===savedCat)
-    &&(savedNucleo==="todos"||esParaTodosLosNucleos(t)||obtenerNucleosDeTema(t).includes(savedNucleo))
+    &&matchesZone(t)
     && normalize([t.title,t.body,t.authorName,formatearNucleosTema(t),catDe(t.categoria)].join(" ")).includes(q));
    if(order==="comments"){
     await Promise.all(visible.map(async t=>{
@@ -1213,7 +1222,7 @@ async function viewList() {
    }
    if(order==="likes")visible.sort((a,b)=>(b.likeCount||0)-(a.likeCount||0));
    $("#total").textContent=visible.length+(visible.length===1?" publicación":" publicaciones")+(hasMore?" entre los temas cargados":"");
-   $("#clear").hidden=savedNucleo==="todos"&&savedCat==="todos"&&!searchText&&order==="recent";
+   $("#clear").hidden=!selectedZones.length&&savedCat==="todos"&&!searchText&&order==="recent";
    $("#filterCat").querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cat===savedCat)));
    list.className=listMode==="feed"?"feed":"compact";
    list.innerHTML=visible.map(topicHtml).join("")||'<p class="empty-state">No hay coincidencias en los temas cargados.</p>';
@@ -1229,19 +1238,49 @@ async function viewList() {
    markLikes();
   }
   function apply(){
-   $("#place").value=savedNucleo;$("#sort").value=order;$("#search").value=searchText;
-   try{localStorage.setItem("espinar-place",savedNucleo)}catch{}
+   zoneLabel();$("#sort").value=order;$("#search").value=searchText;
+   try{localStorage.setItem("espinar-place",selectedZones.join(","))}catch{}
    pintarTemas();
   }
-  $("#search").value=searchText;$("#place").value=savedNucleo;$("#sort").value=order;
+  $("#search").value=searchText;zoneLabel();$("#sort").value=order;
   $("#search").oninput=e=>{searchText=e.target.value;pintarTemas()};
-  $("#place").onchange=e=>{savedNucleo=e.target.value;apply()};
-  $("#sort").onchange=e=>{order=e.target.value;apply()};
-  $("#clear").onclick=()=>{savedCat=savedNucleo="todos";searchText="";order="recent";apply();$("#filterCat").scrollLeft=0};
-  $("#allCats").onclick=()=>{
-   showDialog('<h2>Categorías</h2><section id="categories"><div>'+$("#filterCat").innerHTML+'</div></section>');
-   $("#categories").onclick=e=>{if(e.target.dataset.cat){selectCat(e.target.dataset.cat);modal.close()}};
+  function zoneLabel(){
+   const names=selectedZones.map(z=>z===municipal?"Solo temas para los cinco núcleos":NUCLEOS[z]);
+   $("#place span").textContent=selectedZones.includes(municipal)?"Solo municipales":
+     names.length>1?names.length+" núcleos":names[0]||"Todos los núcleos";
+   $("#place").title=names.join(", ")||"Ver todos los temas";
+   $("#place").setAttribute("aria-label","Filtrar por núcleos. "+$("#place").title);
+  }
+  $("#place").onclick=()=>{
+   showDialog(`<h2>Filtrar por núcleos</h2>
+    <p class="hint">Elige uno o varios. También verás los temas dirigidos a todo el municipio.</p>
+    <div id="zoneOptions">${Object.entries({...NUCLEOS,[municipal]:"Solo temas para los cinco núcleos"}).map(([z,name])=>
+     `<label><input type="checkbox" value="${z}" ${selectedZones.includes(z)?"checked":""}> ${esc(name)}</label>`).join("")}</div>
+    <div class="row"><button id="allZones" class="sec">Ver todo</button><button id="useZones">Aplicar</button></div>`);
+   const boxes=[...modal.querySelectorAll("#zoneOptions input")];
+   for(const box of boxes)box.onchange=()=>{
+    if(box.checked)for(const other of boxes)
+     if((box.value===municipal)!==(other.value===municipal))other.checked=false;
+   };
+   $("#allZones").onclick=()=>{selectedZones=[];modal.close();apply()};
+   $("#useZones").onclick=()=>{
+    selectedZones=boxes.filter(b=>b.checked).map(b=>b.value);
+    if(selectedZones.length===ORDEN_NUCLEOS.length)selectedZones=[];
+    modal.close();apply();
+   };
   };
+  $("#sort").onchange=e=>{order=e.target.value;apply()};
+  $("#clear").onclick=()=>{savedCat="todos";selectedZones=[];searchText="";order="recent";apply();$("#filterCat").scrollLeft=0};
+  const strip=$("#filterCat");
+  function showEdges(){
+   strip.style.setProperty("--left",strip.scrollLeft>1?"transparent":"black");
+   strip.style.setProperty("--right",strip.scrollLeft+strip.clientWidth<strip.scrollWidth-1?"transparent":"black");
+  }
+  strip.addEventListener("scroll",showEdges,{passive:true});
+  const resizeStrip=new ResizeObserver(showEdges);
+  resizeStrip.observe(strip);
+  pageEvents.signal.addEventListener("abort",()=>resizeStrip.disconnect(),{once:true});
+  showEdges();
   function selectCat(cat){
    savedCat=cat;apply();
    $("#filterCat [aria-pressed=true]")?.scrollIntoView({block:"nearest",inline:"nearest"});
