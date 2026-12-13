@@ -145,7 +145,9 @@ const auth = getAuth(appFirebase);
 const db = getFirestore(appFirebase);
 
 const IMGBB_API_KEY = "889d9ccbbcd91efdb92e1cdaee18b11d"; // Clave pública: vigilar abusos.
-const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB
+const MAX_IMAGE_BYTES = 15 * 1024 * 1024; // 15 MB
+const MAX_IMAGE_SIDE = 1920;
+const IMAGE_QUALITY = 0.85;
 
 const $ = selector => document.querySelector(selector);
 
@@ -383,7 +385,7 @@ function validarArchivoImagen(file) {
     throw new Error("Solo se admiten imágenes JPG, PNG, WEBP o GIF.");
   }
   if (file.size > MAX_IMAGE_BYTES) {
-    throw new Error("La imagen no puede superar los 3 MB.");
+    throw new Error("La imagen no puede superar los 15 MB.");
   }
   return file;
 }
@@ -406,11 +408,45 @@ function configurarImagenes(input) {
   });
 }
 
+async function optimizarImagen(file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  try {
+    img.src = url;
+    await img.decode();
+    const lado = Math.max(img.naturalWidth, img.naturalHeight);
+    const escala = Math.min(1, MAX_IMAGE_SIDE / lado);
+    // Conservar los GIF que ya caben, incluida la animación.
+    if (file.type === "image/gif" && escala === 1) return file;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * escala));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * escala));
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const tipo = file.type === "image/jpeg" ? "image/jpeg" : "image/webp";
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, tipo, IMAGE_QUALITY));
+    canvas.width = canvas.height = 0;
+    if (!blob) throw new Error();
+    if (escala === 1 && blob.size >= file.size) return file;
+    const ext = blob.type === "image/jpeg" ? "jpg" : blob.type.split("/")[1];
+    return new File([blob], "foto." + ext, { type: blob.type });
+  } catch {
+    throw new Error("No se pudo procesar la imagen. Prueba con otra foto o con una resolución menor.");
+  } finally {
+    URL.revokeObjectURL(url);
+    img.removeAttribute("src");
+  }
+}
+
 async function subirImagenes(files) {
   validarImagenes(files);
+  const fotos = [];
+  for (const file of files) fotos.push(await optimizarImagen(file));
   const imagenes = {};
-  if (files[0]) imagenes.imageUrl = await subirImagen(files[0]);
-  if (files[1]) imagenes.imageUrl2 = await subirImagen(files[1]);
+  if (fotos[0]) imagenes.imageUrl = await subirImagen(fotos[0]);
+  if (fotos[1]) imagenes.imageUrl2 = await subirImagen(fotos[1]);
   return imagenes;
 }
 
@@ -832,7 +868,8 @@ async function viewList() {
         <textarea id="newBody" maxlength="5000" rows="5"
           placeholder="Escribe aquí tu mensaje. Puedes escribir enlaces como [Ver noticia](elespinar.es/aviso) o pegar una dirección sin poner https://"></textarea>
 
-        <label for="newImage">Adjuntar hasta 2 imágenes (opcional, 3 MB por imagen)</label>
+        <label for="newImage">Adjuntar hasta 2 imágenes (opcional, 15 MB por imagen)</label>
+        <p class="hint">Las fotos se optimizan antes de subirlas. Máximo 1920 px por lado. Solo los GIF de hasta 1920 px conservan la animación.</p>
         <input id="newImage" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif">
         <p class="hint" id="newImageHint" aria-live="polite" style="overflow-wrap:anywhere">Sin imagen adjunta.</p>
 
@@ -1156,7 +1193,7 @@ async function publicarTema() {
 
   const boton = $("#publishThread");
   boton.disabled = true;
-  boton.textContent = files.length ? "Subiendo archivos y publicando…" : "Publicando…";
+  boton.textContent = files.length ? "Procesando y subiendo imágenes…" : "Publicando…";
 
   try {
     const imagenes = await subirImagenes(files);
@@ -1380,7 +1417,8 @@ async function viewThread(id) {
           <textarea id="replyBody" maxlength="3000" rows="4"
             placeholder="Escribe tu respuesta. Puedes escribir enlaces como [Ver noticia](elespinar.es/aviso) o pegar una dirección sin poner https://"></textarea>
 
-          <label for="replyImage">Adjuntar hasta 2 imágenes (opcional, 3 MB por imagen)</label>
+          <label for="replyImage">Adjuntar hasta 2 imágenes (opcional, 15 MB por imagen)</label>
+        <p class="hint">Las fotos se optimizan antes de subirlas. Máximo 1920 px por lado. Solo los GIF de hasta 1920 px conservan la animación.</p>
           <input id="replyImage" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif">
           <p class="hint" id="replyImageHint" aria-live="polite" style="overflow-wrap:anywhere">Sin imagen adjunta.</p>
 
@@ -1451,7 +1489,7 @@ async function publicarRespuesta(threadId) {
 
   const boton = $("#sendReply");
   boton.disabled = true;
-  boton.textContent = files.length ? "Subiendo archivos y publicando…" : "Publicando…";
+  boton.textContent = files.length ? "Procesando y subiendo imágenes…" : "Publicando…";
 
   try {
     const imagenes = await subirImagenes(files);
