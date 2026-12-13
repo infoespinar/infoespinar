@@ -310,6 +310,12 @@ function textoConEnlaces(texto) {
   return resultado;
 }
 
+function renderImagenes(item, alt) {
+  const primera = item.imageUrl || item.image;
+  if (!item.imageUrl2) return renderImagen(primera, alt);
+  return renderImagen(primera, alt + " (1 de 2)") + renderImagen(item.imageUrl2, alt + " (2 de 2)");
+}
+
 function renderImagen(url, alt = "Imagen adjunta") {
   const limpia = String(url || "").trim();
   if (!limpia) return "";
@@ -382,8 +388,33 @@ function validarArchivoImagen(file) {
   return file;
 }
 
+function validarImagenes(files) {
+  if (files.length > 2) throw new Error("Selecciona como máximo 2 imágenes.");
+  files.forEach(validarArchivoImagen);
+}
+
+function configurarImagenes(input) {
+  const hint = document.getElementById(input.id + "Hint");
+  input.addEventListener("change", () => {
+    const files = Array.from(input.files);
+    try {
+      validarImagenes(files);
+      hint.textContent = files.map(f => f.name + " (" + Math.ceil(f.size / 1024) + " KB)").join(" · ") || "Sin imagen adjunta.";
+    } catch (error) {
+      hint.textContent = error.message;
+    }
+  });
+}
+
+async function subirImagenes(files) {
+  validarImagenes(files);
+  const imagenes = {};
+  if (files[0]) imagenes.imageUrl = await subirImagen(files[0]);
+  if (files[1]) imagenes.imageUrl2 = await subirImagen(files[1]);
+  return imagenes;
+}
+
 async function subirImagen(file) {
-  validarArchivoImagen(file);
 
   const formData = new FormData();
   formData.append("key", IMGBB_API_KEY);
@@ -801,9 +832,9 @@ async function viewList() {
         <textarea id="newBody" maxlength="5000" rows="5"
           placeholder="Escribe aquí tu mensaje. Puedes escribir enlaces como [Ver noticia](elespinar.es/aviso) o pegar una dirección sin poner https://"></textarea>
 
-        <label for="newImage">Adjuntar imagen (opcional, máx. 3 MB)</label>
-        <input id="newImage" type="file"  accept="image/jpeg,image/png,image/webp,image/gif">
-        <p class="hint" id="newImageHint">Sin imagen adjunta.</p>
+        <label for="newImage">Adjuntar hasta 2 imágenes (opcional, 3 MB por imagen)</label>
+        <input id="newImage" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif">
+        <p class="hint" id="newImageHint" aria-live="polite" style="overflow-wrap:anywhere">Sin imagen adjunta.</p>
 
         <fieldset>
           <legend>Núcleos a los que afecta</legend>
@@ -834,12 +865,7 @@ async function viewList() {
       </section>
     `);
 
-    $("#newImage").addEventListener("change", e => {
-      const f = e.target.files[0];
-      $("#newImageHint").textContent = f
-        ? `Seleccionada: ${f.name} (${(f.size / 1024).toFixed(0)} KB)`
-        : "Sin imagen adjunta.";
-    });
+    configurarImagenes($("#newImage"));
 
     $("#selectAllNucleos").onclick = () => {
       document.querySelectorAll('input[name="nucleoTema"]').forEach(cb => { cb.checked = true; });
@@ -907,7 +933,7 @@ async function viewList() {
   function showReplyPreview(el, replies) {
     if (!el.isConnected || version !== viewVersion || listMode !== "feed") return;
     if (!replies.length) { el.hidden = true; return; }
-    el.innerHTML = `<h3>Respuestas al tema</h3>` + replies.map(p => `<div class="feed-reply"><div class="feed-meta">${autorBoton(p.authorName || p.nombre || "Usuario",p.authorId)}<span class="post-date">${esc(fmt(p.createdAt))}</span></div><div class="body">${textoConEnlaces(p.body || "")}</div>${p.imageUrl || p.image ? '<span class="reply-photo">Imagen adjunta · abre la conversación para verla</span>' : ''}</div>`).join("");
+    el.innerHTML = `<h3>Respuestas al tema</h3>` + replies.map(p => `<div class="feed-reply"><div class="feed-meta">${autorBoton(p.authorName || p.nombre || "Usuario",p.authorId)}<span class="post-date">${esc(fmt(p.createdAt))}</span></div><div class="body">${textoConEnlaces(p.body || "")}</div>${p.imageUrl2 ? '<span class="reply-photo">2 imágenes adjuntas · abre la conversación para verlas</span>' : p.imageUrl || p.image ? '<span class="reply-photo">Imagen adjunta · abre la conversación para verla</span>' : ''}</div>`).join("");
     el.hidden = false;
     activarEnlacesAutor(el);
   }
@@ -1003,7 +1029,7 @@ async function viewList() {
       const visibles = filtradosPorCategoria.filter(t => nucleoSeleccionado === "todos" || (nucleoSeleccionado === "general_todos" ? esParaTodosLosNucleos(t) : esParaTodosLosNucleos(t) || obtenerNucleosDeTema(t).includes(nucleoSeleccionado)));
       $("#lst").innerHTML = visibles.map(t => {
         const href = "#hilo-" + encodeURIComponent(t.id);
-        return `<article class="feed-card"><header class="feed-head"><div class="feed-meta">${autorBoton(t.authorName || t.nombre || "Usuario",t.authorId)}<span class="post-date">${esc(fmt(t.createdAt))}</span></div><div class="feed-location">${esc(formatearNucleosTema(t))}</div></header><div class="feed-inner"><h2><a href="${href}">${esc(t.title || "Sin título")}</a></h2><div class="body">${textoConEnlaces(t.body || "")}</div>${renderImagen(t.imageUrl || t.image,t.title || "Imagen del tema")}</div><section class="feed-replies" data-reply-preview="${esc(t.id)}" hidden></section><div class="feed-bottom"><span class="cat">${esc(catDe(t.categoria))}</span><a href="${href}">Ver conversación y comentar →</a></div></article>`;
+        return `<article class="feed-card"><header class="feed-head"><div class="feed-meta">${autorBoton(t.authorName || t.nombre || "Usuario",t.authorId)}<span class="post-date">${esc(fmt(t.createdAt))}</span></div><div class="feed-location">${esc(formatearNucleosTema(t))}</div></header><div class="feed-inner"><h2><a href="${href}">${esc(t.title || "Sin título")}</a></h2><div class="body">${textoConEnlaces(t.body || "")}</div>${renderImagenes(t, t.title || "Imagen del tema")}</div><section class="feed-replies" data-reply-preview="${esc(t.id)}" hidden></section><div class="feed-bottom"><span class="cat">${esc(catDe(t.categoria))}</span><a href="${href}">Ver conversación y comentar →</a></div></article>`;
       }).join("") || `<div class="empty-state">${hasMore ? "No hay coincidencias entre los temas cargados. Puedes cargar más." : "No hay conversaciones en esta selección."}</div>`;
       activarEnlacesAutor($("#lst"));
       observeReplyPreviews();
@@ -1106,7 +1132,7 @@ async function viewList() {
 async function publicarTema() {
   const titulo = $("#newTitle").value.trim();
   const cuerpo = $("#newBody").value.trim();
-  const file = $("#newImage").files[0];
+  const files = Array.from($("#newImage").files);
   const categoria = $("#newCat").value;
   const nucleosElegidos = Array.from(document.querySelectorAll('input[name="nucleoTema"]:checked'))
     .map(cb => cb.value);
@@ -1130,13 +1156,10 @@ async function publicarTema() {
 
   const boton = $("#publishThread");
   boton.disabled = true;
-  boton.textContent = file ? "Subiendo imagen y publicando…" : "Publicando…";
+  boton.textContent = files.length ? "Subiendo archivos y publicando…" : "Publicando…";
 
   try {
-    let imageUrl = "";
-    if (file) {
-      imageUrl = await subirImagen(file);
-    }
+    const imagenes = await subirImagenes(files);
 
     const payload = {
       title: titulo,
@@ -1149,9 +1172,7 @@ async function publicarTema() {
       createdAt: serverTimestamp()
     };
 
-    if (imageUrl) {
-      payload.imageUrl = imageUrl;
-    }
+    Object.assign(payload, imagenes);
 
     const ref = await addDoc(collection(db, "threads"), payload);
     location.hash = `hilo-${ref.id}`;
@@ -1304,7 +1325,7 @@ async function viewThread(id) {
         </div>
 
         <div class="body">${textoConEnlaces(tema.body || "")}</div>
-        ${renderImagen(tema.imageUrl || tema.image, tema.title || "Imagen del tema")}
+        ${renderImagenes(tema, tema.title || "Imagen del tema")}
 
         <div class="thread-actions">
           ${user?.uid === tema.authorId && user.emailVerified ? '<button class="link" id="editThread">Editar tema</button>' : ""}
@@ -1328,7 +1349,7 @@ async function viewThread(id) {
               </div>
 
               <div class="body">${textoConEnlaces(post.body || "")}</div>
-              ${renderImagen(post.imageUrl || post.image, "Imagen de respuesta")}
+              ${renderImagenes(post, "Imagen de respuesta")}
 
               <div class="thread-actions">
                 ${user?.uid === post.authorId && user.emailVerified ? `<button class="link editPost" data-id="${esc(post.id)}">Editar</button>` : ""}
@@ -1359,9 +1380,9 @@ async function viewThread(id) {
           <textarea id="replyBody" maxlength="3000" rows="4"
             placeholder="Escribe tu respuesta. Puedes escribir enlaces como [Ver noticia](elespinar.es/aviso) o pegar una dirección sin poner https://"></textarea>
 
-          <label for="replyImage">Adjuntar imagen (opcional, máx. 3 MB)</label>
-          <input id="replyImage" type="file"  accept="image/jpeg,image/png,image/webp,image/gif">
-          <p class="hint" id="replyImageHint">Sin imagen adjunta.</p>
+          <label for="replyImage">Adjuntar hasta 2 imágenes (opcional, 3 MB por imagen)</label>
+          <input id="replyImage" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif">
+          <p class="hint" id="replyImageHint" aria-live="polite" style="overflow-wrap:anywhere">Sin imagen adjunta.</p>
 
           <div class="row" style="margin-top:10px">
             <button id="sendReply">Publicar respuesta</button>
@@ -1378,12 +1399,7 @@ async function viewThread(id) {
     if (user && user.emailVerified && necesitaUsername()) bindUsername();
 
     if ($("#replyImage")) {
-      $("#replyImage").addEventListener("change", e => {
-        const f = e.target.files[0];
-        $("#replyImageHint").textContent = f
-          ? `Seleccionada: ${f.name} (${(f.size / 1024).toFixed(0)} KB)`
-          : "Sin imagen adjunta.";
-      });
+      configurarImagenes($("#replyImage"));
     }
 
     if (puedeResponder && $("#sendReply")) {
@@ -1420,7 +1436,7 @@ async function viewThread(id) {
 
 async function publicarRespuesta(threadId) {
   const cuerpo = $("#replyBody").value.trim();
-  const file = $("#replyImage").files[0];
+  const files = Array.from($("#replyImage").files);
   const errorEl = $("#replyError");
 
   if (!user || !user.emailVerified || necesitaUsername()) {
@@ -1435,13 +1451,10 @@ async function publicarRespuesta(threadId) {
 
   const boton = $("#sendReply");
   boton.disabled = true;
-  boton.textContent = file ? "Subiendo imagen y publicando…" : "Publicando…";
+  boton.textContent = files.length ? "Subiendo archivos y publicando…" : "Publicando…";
 
   try {
-    let imageUrl = "";
-    if (file) {
-      imageUrl = await subirImagen(file);
-    }
+    const imagenes = await subirImagenes(files);
 
     const payload = {
       body: cuerpo,
@@ -1450,9 +1463,7 @@ async function publicarRespuesta(threadId) {
       createdAt: serverTimestamp()
     };
 
-    if (imageUrl) {
-      payload.imageUrl = imageUrl;
-    }
+    Object.assign(payload, imagenes);
 
     await addDoc(collection(db, "threads", threadId, "posts"), payload);
     await viewThread(threadId);
