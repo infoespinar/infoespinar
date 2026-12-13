@@ -28,9 +28,16 @@ dialog{background:var(--paper);color:var(--ink);border:0;border-radius:20px;padd
 #back{margin:12px 0;color:var(--a)}
 #more{display:block;margin:14px auto;color:var(--a);grid-column:1/-1}
 @media(max-width:600px){.compact{grid-template-columns:minmax(0,1fr) auto}.compact .row{justify-content:flex-end;margin-top:-3px}.compact .row button{padding:3px 8px}.c.b article{padding:12px 14px 6px}.compact .tag{display:inline-block;margin-bottom:4px}.c.b .bar{margin-top:12px}}
+#summary{display:flex;align-items:center;justify-content:space-between;margin:-6px 0 8px;flex-wrap:wrap}
+.detail #summary{display:none}#summary button,.scope{font-size:13px;color:var(--a);min-height:30px;padding:3px 5px}
+#summary button:disabled{visibility:hidden}.by{flex-wrap:wrap}.by small{overflow-wrap:anywhere}
+button.tag{min-height:28px}.zones{border:0;padding:0;margin:14px 0;min-width:0}.zones legend{font-weight:600;font-size:14px}
+.zones label{display:flex;align-items:center;gap:8px;margin:4px 0;padding:7px 10px;border-radius:9px;cursor:pointer;font-weight:450}
+.zones label:has(:checked){background:var(--soft);color:var(--a)}.zones input{width:18px;height:18px;accent-color:var(--a);flex:none;margin:0}
+@media(max-width:600px){#place{max-width:55%;width:55%}#sort{width:calc(45% - 7px)}}
 </style>
 <body class="c"><header><nav class="wrap"><svg class="logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="currentColor"/><circle cx="27" cy="12" r="4" fill="#ffcc68"/><path d="M5 28 16 11 26 28 M21 21 25 17 35 28H5" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/></svg><strong>Info<span>Espinar</span></strong><div class="switch push" id="switcher">Sierra · 04</div><button id="theme" aria-label="Cambiar tema"></button></nav></header>
-<main class="wrap"><div class="bar"><div><h1>Foro vecinal</h1><small id="demo"></small></div><button class="primary push" id="add">＋ Publicar</button></div><div class="layout"><aside id="side"></aside><div style="min-width:0"><div class="tools"><div class="search" id="find"><input id="q" type="search" aria-label="Buscar" placeholder="Buscar en el foro"></div><select id="place" aria-label="Localidad"></select><select id="sort" aria-label="Ordenar"><option>Más recientes</option><option>Más comentados</option><option>Más «Me gusta»</option></select></div><div id="views" class="switch" role="group" aria-label="Vista del foro"><button id="social" onclick="change('c')">Publicaciones</button><button id="forum" onclick="change('b')">Foro</button></div><div id="cats" class="chips"></div><div id="feed"></div></div></div></main><footer>InfoEspinar · Demostración con datos ficticios<br>Solo se recuerda la vista. Tus mensajes y fotos se borran al recargar.</footer>
+<main class="wrap"><div class="bar"><div><h1>Foro vecinal</h1><small id="demo"></small></div><button class="primary push" id="add">＋ Publicar</button></div><div class="layout"><aside id="side"></aside><div style="min-width:0"><div class="tools"><div class="search" id="find"><input id="q" type="search" aria-label="Buscar" placeholder="Buscar en el foro"></div><select id="place" aria-label="Localidad"></select><select id="sort" aria-label="Ordenar"><option>Más recientes</option><option>Más comentados</option><option>Más «Me gusta»</option></select></div><div id="views" class="switch" role="group" aria-label="Vista del foro"><button id="social" onclick="change('c')">Publicaciones</button><button id="forum" onclick="change('b')">Foro</button></div><div id="cats" class="chips"></div><div id="summary"><small id="total" role="status"></small><button id="clear" onclick="reset(true)">Limpiar filtros ×</button></div><div id="feed"></div></div></div></main><footer>InfoEspinar · Demostración con datos ficticios<br>Se recuerdan la vista y la localidad. Tus mensajes y fotos se borran al recargar.</footer>
 <dialog id="pop"></dialog><div role="status" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id),esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -39,15 +46,41 @@ const ic=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="cur
 const places=['Todo el municipio','El Espinar','San Rafael','Los Ángeles de San Rafael','La Estación','Gudillos'],cats=['Todos','Planes','Avisos','Preguntas','Mascotas','Transporte','General'],colors=['#e6edff;color:#214ba4','#dbf3e7;color:#146149','#ffead4;color:#904000','#ede5ff;color:#6131aa','#ffe4eb;color:#9e2747','#dcf1ff;color:#18568a','#e8edf2;color:#43546a'],styles=['Social','Compacto','Sierra']
 let mode='c',cat=0,who='',timer,draft={},images=[],busy=false
 const topics=[
-['Lucía Martín',2,1,'¿Nos vamos de ruta por el pinar?','El domingo salimos a las 10 desde la estación de San Rafael. Paseo tranquilo de dos horas, con parada para el bocadillo. ¿Quién se apunta?',['foro-demo/forest.jpg','foro-demo/wood.jpg'],18,['¡Me apunto! ¿Se puede ir con perro?','Sí, con correa. Nos vemos allí.'],12],
-['Diego Sanz',1,2,'Llaves encontradas en la plaza','He dejado un llavero azul con tres llaves en la Policía Local. Lo encontré al lado del quiosco.',[],9,['Gracias por avisar.'],34],
-['Elena Gil',4,4,'¿Alguien reconoce a este perro?','Está junto a la estación y lleva collar. Si conoces a su familia, avísales, por favor.',['foro-demo/dog.jpg'],24,['Lo he visto esta mañana.','Pregunto a los vecinos.','¡Ya he localizado a la dueña!'],65],
-['Pablo Vega',1,3,'¿Dónde compráis pan de masa madre?','Busco una panadería que abra los domingos por la mañana.',['foro-demo/bread.jpg'],6,['En la plaza suelen abrir pronto.'],125],
+['Lucía Martín',[2,5],1,'¿Nos vamos de ruta por el pinar?','El domingo salimos a las 10 desde la estación de San Rafael. Paseo tranquilo de dos horas, con parada para el bocadillo. ¿Quién se apunta?',['foro-demo/forest.jpg','foro-demo/wood.jpg'],18,['¡Me apunto! ¿Se puede ir con perro?','Sí, con correa. Nos vemos allí.'],12],
+['Diego Sanz',[1,2],2,'Llaves encontradas en la plaza','He dejado un llavero azul con tres llaves en la Policía Local. Lo encontré al lado del quiosco.',[],9,['Gracias por avisar.'],34],
+['Elena Gil',[1,2,3,4,5],4,'¿Alguien reconoce a este perro?','Está junto a la estación y lleva collar. Si conoces a su familia, avísales, por favor.',['foro-demo/dog.jpg'],24,['Lo he visto esta mañana.','Pregunto a los vecinos.','¡Ya he localizado a la dueña!'],65],
+['Pablo Vega',[1,2,3,4,5],3,'¿Dónde compráis pan de masa madre?','Busco una panadería que abra los domingos por la mañana.',['foro-demo/bread.jpg'],6,['En la plaza suelen abrir pronto.'],125],
 ['Ana López',3,5,'Compartimos coche a Segovia','Salgo los miércoles a las ocho. Me quedan dos plazas.',[],4,[],190],
-['Marta Ruiz',5,6,'Intercambio de libros en Gudillos','Tengo novelas y cuentos infantiles para cambiar. ¿Organizamos una tarde de intercambio?',[],12,['Puedo llevar libros de viajes.'],360]
-].map(([name,place,cat,title,body,pics,likes,replies,min],id)=>({name,place,cat,title,body,pics,likes,replies:replies.map((text,i)=>({text,name:['Sara Gil',name,'Luis Díaz'][i]})),time:Date.now()-min*60000,id}))
+['Marta Ruiz',[1,2,4,5],6,'Intercambio de libros en Gudillos','Tengo novelas y cuentos infantiles para cambiar. ¿Organizamos una tarde de intercambio?',[],12,['Puedo llevar libros de viajes.'],360]
+].map(([name,place,cat,title,body,pics,likes,replies,min],id)=>({name,zones:Array.isArray(place)?place:[place],cat,title,body,pics,likes,replies:replies.map((text,i)=>({text,name:['Sara Gil',name,'Luis Díaz'][i]})),time:Date.now()-min*60000,id}))
 const options=(a,n=0)=>a.map((v,i)=>'<option value="'+i+'" '+(n==i?'selected':'')+'>'+v+'</option>').join('')
-$('place').innerHTML=options(places)
+const allZones=[1,2,3,4,5]
+$('place').innerHTML=options(['Ver todo',...places.slice(1)])+'<option value="all">Solo municipales</option>'
+try{
+ const saved=localStorage.getItem('espinar-demo4-place')
+ if([...$('place').options].some(o=>o.value===saved))$('place').value=saved
+}catch{}
+function remember(){try{localStorage.setItem('espinar-demo4-place',$('place').value)}catch{}}
+function matchesPlace(t){
+ const v=$('place').value
+ return v==='0'||t.zones.length===5||t.zones.includes(Number(v))
+}
+function area(t,short=false){
+ if(t.zones.length===5)return places[0]
+ const names=t.zones.map(z=>places[z])
+ if(!short||names.length<=2)return names.join(' · ')
+ return names.slice(0,2).join(' · ')+` <button class="scope" aria-label="Ver todos los núcleos del tema" onclick="modal('Núcleos',topics[${t.id}].zones.map(z=>places[z]).join(' · '))">+${names.length-2}</button>`
+}
+function chooseCategory(c){
+ if(active!==null){active=null;history.replaceState(null,document.title,location.pathname)}
+ cat=c;filters();draw()
+ $('cats').children[c].scrollIntoView({block:'nearest',inline:'nearest'})
+}
+function zoneFields(d){
+ const current=$('place').value
+ const chosen=d.zones??(current==='all'?allZones:Number(current)?[Number(current)]:[])
+ return '<fieldset class="zones"><legend>¿A qué núcleos afecta? Elige uno o varios.</legend>'+places.map((v,i)=>`<label><input type="checkbox" value="${i}" ${(i?chosen.includes(i):chosen.length===5)?'checked':''}>${v}</label>`).join('')+'</fieldset>'
+}
 $('find').insertAdjacentHTML('afterbegin',ic('search'))
 $('theme').innerHTML=ic('moon')
 $('theme').onclick=()=>document.body.classList.toggle('dark')
@@ -70,9 +103,9 @@ function change(m){
 }
 function filters(){
  $('side').innerHTML='<small>LOCALIDADES</small>'+places.map((v,i)=>`<button class="${$('place').value==i?'sel':''}" onclick="$('place').value=${i};filters();draw()">${ic('pin')}${v}</button>`).join('')
- $('cats').innerHTML=cats.map((v,i)=>`<button class="${cat==i?'sel':''}" onclick="cat=${i};filters();draw()">${v}</button>`).join('')
+ $('cats').innerHTML=cats.map((v,i)=>`<button class="${cat==i?'sel':''}" aria-pressed="${cat===i}" onclick="chooseCategory(${i})">${v}</button>`).join('')
 }
-function reset(){who='';cat=0;$('place').value=0;$('q').value='';$('sort').selectedIndex=0;filters();$('cats').scrollLeft=0;draw()}
+function reset(clear=false){who='';cat=0;if(clear){$('place').value=0;remember()}$('q').value='';$('sort').selectedIndex=0;filters();$('cats').scrollLeft=0;draw()}
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 function age(t){let n=Math.floor((Date.now()-t)/60000);return n<1?'Ahora':n<60?'Hace '+n+' min':'Hace '+Math.floor(n/60)+' h'}
 const observer=new IntersectionObserver(entries=>{
@@ -88,21 +121,23 @@ function draw(){
   return
  }
  const sort=$('sort').selectedIndex
- const list=topics.filter(t=>(!who||who==t.name)&&(!cat||cat==t.cat)&&(!$('place').selectedIndex||$('place').selectedIndex==t.place)&&norm([t.name,t.title,t.body,places[t.place],...t.replies.map(r=>r.text)].join(' ')).includes(norm($('q').value.trim()))).sort((a,b)=>sort==1?b.replies.length-a.replies.length:sort==2?b.likes-a.likes:b.time-a.time)
- $('feed').innerHTML=(who?'<button onclick="reset()">Publicaciones de '+esc(who)+' ×</button>':'')+(list.slice(0,mode==='b'?list.length:limit).map(card).join('')||'<div class="box">No hay temas con esos filtros. <button class="accent" onclick="reset()">Ver todos</button></div>')
+ const list=topics.filter(t=>(!who||who==t.name)&&(!cat||cat==t.cat)&&matchesPlace(t)&&norm([t.name,t.title,t.body,area(t),...t.replies.map(r=>r.text)].join(' ')).includes(norm($('q').value.trim()))).sort((a,b)=>sort==1?b.replies.length-a.replies.length:sort==2?b.likes-a.likes:b.time-a.time)
+ $('total').textContent=list.length+(list.length===1?' publicación':' publicaciones')+($('place').value==='all'?' · Todo el municipio':'')
+ $('clear').disabled=!who&&!cat&&!$('place').selectedIndex&&!$('q').value&&!$('sort').selectedIndex
+ $('feed').innerHTML=(who?'<button onclick="reset(true)">Publicaciones de '+esc(who)+' ×</button>':'')+(list.slice(0,mode==='b'?list.length:limit).map(card).join('')||'<div class="box">No hay temas con esos filtros. <button class="accent" onclick="reset(true)">Ver todos</button></div>')
  if(mode==='c'&&list.length>limit){
   $('feed').insertAdjacentHTML('beforeend','<button id="more" onclick="more()">Ver más temas ↓</button>')
   observer.observe($('more'))
  }
 }
 function card(t){
- const {id:i,name:n,place:p,cat:c,pics}=t;const open=active===i
+ const {id:i,name:n,cat:c,pics}=t;const open=active===i
  const title=`<h2><button class="title" onclick="toggle(${i})">${esc(t.title)}</button></h2>`
  const avatar=`<span class="avatar" style="background:${colors[i%colors.length]}">${n.split(' ').map(a=>a[0]).join('')}</span>`
- const by=`<div class="by"><button class="who" onclick="profile(${i})">${avatar}<span>${n}<small>${places[p]} · ${age(t.time)}</small></span></button><span class="tag push" style="background:${colors[c]}">${cats[c]}</span></div>`
+ const by=`<div class="by"><button class="who" onclick="profile(${i})">${avatar}${n}</button><small>${area(t,!open)} · ${age(t.time)}</small><button class="tag push" onclick="chooseCategory(${c})" style="background:${colors[c]}">${cats[c]}</button></div>`
  const like=`<button aria-label="Me gusta" aria-pressed="${!!t.liked}" class="${t.liked?'liked':''}" onclick="like(${i})">${ic('heart')}${t.likes}</button>`
  const reply=`<button aria-label="Respuestas" onclick="toggle(${i})">${ic('chat')}${t.replies.length}${open?' Volver':mode=='b'?'':' Respuestas'}</button>`
- const compact=`<div class="compact"><span class="symbol" style="background:${colors[c]}">${ic(['chat','plans','notice','chat','heart','pin','chat'][c])}</span><div><span class="tag" style="background:${colors[c]}">${cats[c]}</span>${title}<small><button class="who" onclick="profile(${i})">${n}</button> · ${places[p]} · ${age(t.last||t.time)}</small></div>${pics.length?`<button aria-label="Abrir foto" onclick="gallery(${i},0)"><img class="thumb" src="${pics[0]}" alt=""></button>`:'<span></span>'}<div class="row">${like}${reply}</div></div>`
+ const compact=`<div class="compact"><span class="symbol" style="background:${colors[c]}">${ic(['chat','plans','notice','chat','heart','pin','chat'][c])}</span><div><button class="tag" onclick="chooseCategory(${c})" style="background:${colors[c]}">${cats[c]}</button>${title}<small><button class="who" onclick="profile(${i})">${n}</button> · ${area(t,true)} · ${age(t.last||t.time)}</small></div>${pics.length?`<button aria-label="Abrir foto" onclick="gallery(${i},0)"><img class="thumb" src="${pics[0]}" alt=""></button>`:'<span></span>'}<div class="row">${like}${reply}</div></div>`
  const body=`<p class="body">${esc(t.body)}</p>`+(pics.length?'<div class="photos">'+pics.map((src,j)=>`<button onclick="gallery(${i},${j})"><img src="${src}" loading="lazy" alt="Ampliar foto ${j+1} de ${pics.length}"></button>`).join('')+'</div>':'')
  const actions=`<div class="actions">${like+(open?'':reply)}<button class="push" aria-label="Compartir" onclick="share(${i})">${ic('share')} Compartir</button></div>`
  const comments=open?`<div class="comments">${t.replies.map((r,j)=>`<div class="comment"><b>${r.name}</b> <button onclick="mention(${i},${j})">Responder</button><br>${esc(r.text)}${(r.pics||[]).map((src,k)=>`<button onclick="gallery(${i},${k},${j})"><img class="thumb" src="${src}" alt="Ampliar foto"></button>`).join('')}</div>`).join('')}<button class="accent" onclick="compose(${i})">＋ Escribir respuesta</button></div>`:''
@@ -121,20 +156,25 @@ window.onpopstate=e=>{
 function like(i){let t=topics[i];t.liked=!t.liked;t.likes+=t.liked?1:-1;draw()}
 const pop=$('pop')
 function modal(title,html,large=false){pop.className=large?'viewer':'';pop.innerHTML='<div class="row"><h2>'+esc(title)+'</h2><button aria-label="Cerrar" class="push" onclick="pop.close()">'+ic('close')+'</button></div>'+html;if(!pop.open)pop.showModal()}
-function profile(i){let t=topics[i];modal(t.name,'<p>'+places[t.place]+' · '+topics.filter(a=>a.name==t.name).length+' tema(s)</p><button class="accent" onclick="pop.close();active=null;history.replaceState(null,document.title,location.pathname);reset();who=topics['+i+'].name;draw()">Ver publicaciones →</button>')}
+function profile(i){let t=topics[i];modal(t.name,'<p>'+area(t)+' · '+topics.filter(a=>a.name==t.name).length+' tema(s)</p><button class="accent" onclick="pop.close();active=null;history.replaceState(null,document.title,location.pathname);reset();who=topics['+i+'].name;draw()">Ver publicaciones →</button>')}
 function gallery(i,j,k=-1){
  let t=topics[i],pics=k<0?t.pics:t.replies[k].pics
  modal(t.title,`<img alt="Foto ${j+1}" src="${pics[j]}"><div class="row">${pics.map((_,n)=>`<button class="${j==n?'sel':''}" onclick="gallery(${i},${n},${k})">Foto ${n+1}</button>`).join('')}</div>`,true)
  let x;pop.ontouchstart=e=>x=e.touches[0].clientX;pop.ontouchend=e=>{if(pics.length==2&&Math.abs(e.changedTouches[0].clientX-x)>45)gallery(i,1-j,k)}
 }
 pop.onclose=()=>{pop.ontouchstart=pop.ontouchend=null}
-function share(i){let t=topics[i];modal('Compartir texto','<p>Tus cambios son locales. Puedes copiar el texto para compartirlo.</p><textarea id="copy" rows="5" readonly>'+esc(t.title+' · '+places[t.place]+'\n'+t.body)+'</textarea><button class="primary" id="clip">Copiar texto</button>');$('clip').onclick=async()=>{$('copy').select();try{await navigator.clipboard.writeText($('copy').value);$('clip').textContent='Copiado'}catch{$('clip').textContent=document.execCommand('copy')?'Copiado':'Selecciona y copia el texto'}}}
+function share(i){let t=topics[i];modal('Compartir texto','<p>Tus cambios son locales. Puedes copiar el texto para compartirlo.</p><textarea id="copy" rows="5" readonly>'+esc(t.title+' · '+area(t)+'\n'+t.body)+'</textarea><button class="primary" id="clip">Copiar texto</button>');$('clip').onclick=async()=>{$('copy').select();try{await navigator.clipboard.writeText($('copy').value);$('clip').textContent='Copiado'}catch{$('clip').textContent=document.execCommand('copy')?'Copiado':'Selecciona y copia el texto'}}}
 function mention(i,j){compose(i,'@'+topics[i].replies[j].name+' ')}
 function compose(i=-1,prefix=''){
  let d=draft[i]??={pics:[]};if(prefix)d.body=prefix+(d.body||'')
- modal(i<0?'Nuevo tema':'Responder',`<small>Solo tú lo verás en esta prueba.</small><form id="form">${i<0?`<label for="title">Título</label><input id="title" maxlength="120" required value="${esc(d.title||'')}"><div class="row"><div style="width:55%"><label for="town">Localidad</label><select id="town">${options(places,d.town??$('place').value)}</select></div><div style="width:45%"><label for="category">Categoría</label><select id="category">${options(cats.slice(1),d.category??(cat?cat-1:5))}</select></div></div>`:''}<label for="msg">Mensaje</label><textarea id="msg" rows="4" required maxlength="${i<0?5000:3000}">${esc(d.body||'')}</textarea><small id="count"></small><label for="files">Hasta 2 fotos · 15 MB cada una</label><input type="file" multiple accept="image/jpeg,image/webp,image/png,image/gif" id="files"><div class="pre" id="pre"></div><p role="status" id="status"></p><button id="submit" class="primary" style="margin-top:12px">Publicar en la prueba</button></form>`)
- function save(){d.body=$('msg').value;$('count').textContent=d.body.length+' / '+$('msg').maxLength;if(i<0){d.title=$('title').value;d.town=$('town').value;d.category=$('category').value}}
+ modal(i<0?'Nuevo tema':'Responder',`<small>Solo tú lo verás en esta prueba.</small><form id="form">${i<0?`<label for="title">Título</label><input id="title" maxlength="120" required value="${esc(d.title||'')}"><label for="category">Categoría</label><select id="category">${options(cats.slice(1),d.category??(cat?cat-1:5))}</select>${zoneFields(d)}`:''}<label for="msg">Mensaje</label><textarea id="msg" rows="4" required maxlength="${i<0?5000:3000}">${esc(d.body||'')}</textarea><small id="count"></small><label for="files">Hasta 2 fotos · 15 MB cada una</label><input type="file" multiple accept="image/jpeg,image/webp,image/png,image/gif" id="files"><div class="pre" id="pre"></div><p role="status" id="status"></p><button id="submit" class="primary" style="margin-top:12px">Publicar en la prueba</button></form>`)
+ function save(){d.body=$('msg').value;$('count').textContent=d.body.length+' / '+$('msg').maxLength;if(i<0){d.title=$('title').value;d.zones=allZones.filter(z=>checks[z].checked);d.category=$('category').value}}
  function pre(){$('pre').innerHTML=d.pics.map((v,k)=>`<button type="button" aria-label="Quitar foto ${k+1}"><img src="${v}" alt=""> ×</button>`).join('');[...$('pre').children].forEach((el,k)=>el.onclick=()=>{d.pics.splice(k,1);pre()})}
+ const checks=pop.querySelectorAll('.zones input')
+ if(i<0)checks.forEach((box,z)=>box.oninput=()=>{
+  if(!z)allZones.forEach(k=>checks[k].checked=box.checked)
+  checks[0].checked=allZones.every(k=>checks[k].checked)
+ })
  save();pre();$('form').oninput=save
  const field=$('files'),status=$('status'),submit=$('submit')
  field.onchange=async()=>{
@@ -144,9 +184,10 @@ function compose(i=-1,prefix=''){
  field.disabled=submit.disabled=true
  try{for(let f of fs){status.textContent='Preparando foto…';let im=await createImageBitmap(f),a=Math.min(1,1920/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*a));c.height=Math.max(1,Math.round(im.height*a));c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close();if(!field.isConnected||!pop.open)return;d.pics.push(c.toDataURL('image/webp',.85));pre()}status.textContent=''}catch{status.textContent='No se ha podido abrir la foto.'}finally{field.disabled=submit.disabled=false}}
  $('form').onsubmit=e=>{e.preventDefault();save();if(!d.body.trim()||i<0&&!d.title.trim()){status.textContent='Completa los campos de texto.';return}
- if(i<0)topics.push({name:'Tú',id:topics.length,title:d.title,body:d.body,place:+d.town,cat:+d.category+1,likes:0,replies:[],time:Date.now(),pics:d.pics,open:true})
+ if(i<0&&!d.zones.length){status.textContent='Selecciona al menos un núcleo.';checks[0].focus();return}
+ if(i<0)topics.push({name:'Tú',id:topics.length,title:d.title,body:d.body,zones:d.zones,cat:+d.category+1,likes:0,replies:[],time:Date.now(),pics:d.pics,open:true})
  else topics[i].last=Date.now(),topics[i].replies.push({name:'Tú',text:d.body,pics:d.pics})
- delete draft[i];pop.close();if(i<0){reset();scrollTo(0,0)}else{draw();$('t'+i).querySelector('.comments').scrollIntoView({block:'nearest'})}note('Guardado solo en esta prueba')}
+ delete draft[i];pop.close();if(i<0){if(!matchesPlace(topics.at(-1)))$('place').value=0;reset();scrollTo(0,0)}else{draw();$('t'+i).querySelector('.comments').scrollIntoView({block:'nearest'})}note('Guardado solo en esta prueba')}
 }
-$('q').oninput=draw;$('place').onchange=()=>{filters();draw()};$('sort').onchange=draw;$('add').onclick=()=>compose();change(mode)
+$('q').oninput=draw;$('place').onchange=()=>{remember();filters();draw()};$('sort').onchange=draw;$('add').onclick=()=>compose();change(mode)
 </script></body></html>
