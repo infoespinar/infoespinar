@@ -303,6 +303,10 @@ main { position: relative; z-index: 10; background: var(--negro-bosque); }
 .entrada { opacity:0; transform:translateY(24px); transition:opacity .6s ease, transform .6s ease; }
 .entrada.visible { opacity:1; transform:none; }
 @media(prefers-reduced-motion:reduce){ *,*::before,*::after{ animation:none!important; transition:none!important; } .entrada{ opacity:1; transform:none; } body{ cursor:auto; } .cursor,.cursor-ring{ display:none; } }
+@media(max-width:380px){
+  .footer-new { grid-template-columns:1fr; gap:16px; }
+  .footer-meta { text-align:left; }
+}
 </style>
 </head>
 <body>
