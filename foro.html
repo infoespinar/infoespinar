@@ -27,53 +27,92 @@ button{border:1px solid transparent;border-radius:6px;padding:10px 15px;min-heig
 @media(max-width:560px){.grupo{font-size:1.35rem}.thread-card-wrap{margin-left:8px}.thread strong{font-size:1.0625rem}.header-bandera{width:34px;height:34px}.header-inner:first-child{gap:6px}}
 
 .view-switch{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:8px;margin:12px 0 20px}.view-switch button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:transparent;color:var(--ink);border:0;border-radius:5px;font-size:1rem}.view-switch button[aria-pressed=true]{background:var(--green-soft);color:var(--green-dark);box-shadow:inset 0 -3px 0 var(--green);font-weight:700}.view-switch svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}.feed-card{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:0 auto 18px;max-width:740px;overflow:hidden}.feed-inner{padding:16px}.feed-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.feed-meta .author-link{padding:0;min-height:44px}.feed-location{color:var(--muted);font-size:.875rem;margin:4px 0 12px;overflow-wrap:anywhere}.feed-card h2{font-size:1.25rem;line-height:1.35;margin:0 0 10px}.feed-card h2 a{color:var(--ink);text-decoration:none}.feed-card .body{overflow-wrap:anywhere}.feed-card .post-image{display:block;max-width:100%;max-height:520px;object-fit:contain;margin:12px auto 0}.feed-bottom{border-top:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.feed-bottom a{color:var(--green-dark);font-weight:650;display:inline-flex;align-items:center;min-height:44px}.feed-bottom .cat{color:var(--muted)}#moreThreads{display:block;margin:16px auto} .feed-status{color:var(--muted);text-align:center;font-size:.9rem}
-
-:root{--feed-edge:#b8c5bd;--reply-bg:#edf2ee;--feed-shadow:0 3px 9px #203b2512}
-:root[data-theme="dark"]{--feed-edge:#52645a;--reply-bg:#19231e;--feed-shadow:0 3px 9px #0004}
-.feed-card{border:1px solid var(--feed-edge);border-radius:9px;margin-bottom:28px;box-shadow:var(--feed-shadow)}
-.feed-inner{padding:18px}.feed-bottom{background:var(--reply-bg);border-top:1px solid var(--feed-edge)}
-.feed-replies{border-top:1px solid var(--line);padding:12px 16px 14px;background:var(--reply-bg)}
-.feed-replies h3{font-size:.95rem;color:var(--muted);margin:0 0 8px;font-weight:650}
-.feed-reply{background:var(--card);border-radius:6px;padding:9px 12px;margin:7px 0 0 10px;border:1px solid var(--line)}
-.feed-reply .author-avatar{display:none}.feed-reply .author-link{padding:0;min-height:32px;font-weight:700}.feed-reply .body{font-size:1rem;line-height:1.5;margin:3px 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.feed-reply .post-date{font-size:.8rem}.feed-reply .reply-photo{font-size:.85rem;color:var(--muted)}
-@media(max-width:480px){.feed-inner{padding:14px}.feed-card{margin-bottom:24px}.feed-replies{padding:10px 12px}.feed-reply{margin-left:5px}}
-
-/* Separación accesible de publicaciones y respuestas en el feed. */
-:root{--feed-edge:#9eafa3;--reply-bg:#e9eeeb;--feed-head:#e5f1e9;--reply-line:#82998a}
-:root[data-theme="dark"]{--feed-edge:#718579;--reply-bg:#19231e;--feed-head:#293f33;--reply-line:#718b7b}
-.feed-card{border:2px solid var(--feed-edge);border-radius:8px;margin-bottom:38px;box-shadow:0 4px 10px #00000012}
-.feed-head{background:var(--feed-head);padding:12px 18px;border-bottom:1px solid var(--feed-edge)}
-.feed-head .feed-location{margin:2px 0 0}.feed-head .feed-meta .author-link{min-height:44px}
-.feed-inner{padding:20px 18px}.feed-card h2{font-size:1.4rem;font-weight:750;overflow-wrap:anywhere}
-.feed-replies{border-top:2px solid var(--feed-edge);padding:14px 18px 18px;background:var(--reply-bg)}
-.feed-replies h3{font-size:1rem;color:var(--ink);font-weight:700;margin-bottom:12px}
-.feed-reply{margin:0 0 10px 12px;border:0;border-left:3px solid var(--reply-line);border-radius:0 5px 5px 0;background:var(--card);padding:10px 12px}.feed-reply:last-child{margin-bottom:0}
-.feed-bottom{background:var(--card);padding:12px 18px;border-top:1px solid var(--feed-edge)}
-.feed-bottom a{background:#176344;color:#fff;border-radius:6px;padding:8px 14px;text-decoration:none;text-align:center;justify-content:center}.feed-bottom a:hover{background:#104b33;text-decoration:underline}
-@media(max-width:480px){.feed-card{margin-bottom:32px}.feed-head,.feed-inner,.feed-bottom{padding:12px}.feed-card h2{font-size:1.25rem}.feed-replies{padding:12px}.feed-reply{margin-left:8px}.feed-bottom a{width:100%}}
-
-/* Paleta vecinal: verde de marca, azul petróleo para conversar y ocre cálido. */
-:root{--paper:#f0ede7;--card:#fffefa;--feed-edge:#b5b9b5;--feed-head:#e4efe5;--reply-bg:#e9eff4;--reply-line:#819db0;--conversation:#245b72;--conversation-hover:#19465b;--warm-detail:#b98936;--reply-ink:#284b60;--section-bg:#e8e4d9}
-:root[data-theme="dark"]{--paper:#191e23;--card:#252c30;--feed-edge:#65747b;--feed-head:#294237;--reply-bg:#202e3a;--reply-line:#7799b0;--conversation:#285e77;--conversation-hover:#1e4c63;--warm-detail:#d6ad64;--reply-ink:#c2dbea;--section-bg:#37362d}
-.feed-card{border:2px solid var(--feed-edge);border-radius:9px;margin-bottom:40px;box-shadow:0 4px 12px #00000012}
-.feed-head{border-top:4px solid var(--warm-detail);border-bottom:1px solid var(--feed-edge)}
-.feed-replies{border-top:1px solid var(--feed-edge)}
-.feed-replies h3{color:var(--reply-ink)}
-.feed-reply .author-link{color:var(--reply-ink)}
-.feed-bottom a{background:var(--conversation);color:#fff}
-.feed-bottom a:hover{background:var(--conversation-hover);color:#fff}
-.feed-bottom a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.grupo{background:var(--section-bg);color:var(--ink)}
-.thread-card-wrap .thread-footer{background:var(--reply-bg)}
-@media(max-width:480px){.feed-card{margin-bottom:34px}}
-
-/* Enlace de conversación ligero, con área táctil accesible. */
-:root{--conversation-link:#245b72;--conversation-link-hover:#19465b}
-:root[data-theme="dark"]{--conversation-link:#a9d5ed;--conversation-link-hover:#d0ebfa}
-.feed-bottom{padding:2px 18px;gap:4px 12px}
-.feed-bottom a{background:transparent;color:var(--conversation-link);padding:0;border-radius:0;width:auto;min-height:44px;text-align:left;justify-content:flex-start;text-decoration:underline;text-underline-offset:3px;box-shadow:none}
-.feed-bottom a:hover{background:transparent;color:var(--conversation-link-hover);text-decoration:underline}
-@media(max-width:480px){.feed-bottom{padding:2px 12px}.feed-bottom a{width:auto}}
+:root:not([data-theme=dark]){--paper:#f7f6ef;--ink:#18392e;--muted:#53695f;--line:#e1e4d9;--green:#24634e;--green-soft:#e3eee5}
+.header{background:var(--card);border-bottom:1px solid var(--line);padding:10px 3%}
+.header-inner,.main-container{max-width:1100px}
+.header .header-logo-link,.header .theme-toggle{color:var(--green)!important}
+.header .header-bandera{display:block;width:34px;height:34px;object-fit:contain}
+.header h1{font-size:21px;letter-spacing:-.7px}
+.header #themeToggle{border:0!important}
+.main-container{width:94%;padding:0 0 24px}
+#session:empty,.barra:has(#session:empty){display:none}
+.barra{margin:8px 0}
+#loginPanel{background:none;border:0;padding:0;margin:6px 0;box-shadow:none}
+#loginPanel summary{color:var(--green);font-size:14px;text-align:right;padding:4px}
+.auth-card,.card,.post-card{border-radius:16px;background:var(--card)}
+.auth-card{padding:18px}
+.hero{background:linear-gradient(90deg,#0c302bf2,#0c302b40),url("sierra.jpg") center 48%/cover;color:#fff;min-height:178px;padding:30px;border-radius:22px;display:flex;align-items:center;justify-content:space-between;margin:10px 0 20px;gap:6px}
+.hero h2,.topic h2,.thread-original h2{font-family:Georgia,serif;letter-spacing:-.03em}
+.hero h2{font-size:43px;line-height:1.1;margin:0 0 6px}
+.hero p{font-size:14px;color:#fff}
+#openCompose{background:#ffdf91;color:#273d26;white-space:nowrap;border-radius:12px}
+.filters{display:grid;grid-template-columns:1fr auto auto;gap:9px}
+.filters>*{min-width:0;margin:0;border-radius:12px;padding:10px;font-size:15px}
+.view-switch{margin:12px 0;border-radius:13px}
+.view-switch button{min-width:0;border-radius:9px;padding:6px;font-size:14px}
+.view-switch button[aria-pressed=true]{background:#24634e;color:#fff;box-shadow:none}
+#filterCat{display:flex;overflow:auto;gap:7px;scrollbar-width:thin;padding-bottom:5px}
+#filterCat button{white-space:nowrap;border-radius:25px;padding:6px 14px;min-height:36px;font-size:13px}
+#summary,.topic-meta,.actions,.stats{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+#summary{justify-content:space-between;margin:3px 0 9px}
+#summary button,.actions button,.actions a,.stats button,.stats a,.zones-more,.category,.seeAll{background:none;color:var(--green);padding:5px 3px;min-height:32px;font-size:13px;width:auto;text-decoration:none}
+#lst{margin:0}
+#lst.feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px}
+.topic{min-width:0;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow-wrap:anywhere}
+.topic h2{font-size:22px;margin:12px 0 6px}
+.topic h2 a{color:var(--ink);text-decoration:none}
+.topic h2 a:hover{text-decoration:underline}
+.topic .body{font-size:15px;line-height:1.6}
+.topic .author-avatar{display:inline-flex}
+.topic-meta .author-link{min-height:34px;font-size:14px}
+.topic .category{background:color-mix(in srgb,var(--tint) 17%,var(--card));border-radius:18px;color:var(--ink);font-weight:600;min-height:26px;padding:3px 10px;font-size:12px}
+.topic-meta .category,.actions [data-share]{margin-left:auto}
+.actions{border-top:1px solid var(--line);margin-top:14px;padding-top:7px}
+.actions svg,.stats svg{width:17px;height:17px;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.8}
+button[data-like][aria-pressed=true]{color:#cc4561}
+button[data-like][aria-pressed=true] svg{fill:currentColor}
+.preview{display:block;padding:9px 12px;color:var(--ink);background:var(--green-soft);font-size:13px;border-radius:10px;text-decoration:none;margin-top:8px}
+.preview div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photos{display:flex;gap:5px;border-radius:13px;overflow:hidden;margin:13px 0}
+.photos:empty{display:none}
+.photos .post-image{width:0;flex:1;min-width:0;max-height:none;height:clamp(170px,23vw,260px);margin:0;object-fit:cover;border-radius:0;cursor:zoom-in}
+.photos img:focus-visible{outline-offset:-4px}
+.compact .topic{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;border-radius:0;margin-top:-1px}
+.compact .topic:first-child{border-radius:16px 16px 0 0}
+.compact .topic:last-child{border-radius:0 0 16px 16px}
+.compact h2{font-size:18px;margin:5px 0}
+.compact .photos{width:74px;margin:0}
+.compact .photos img{height:60px}
+.compact .author-avatar,.compact .photos img+img{display:none}
+.compact .author-link{padding:0;min-height:24px}
+dialog{background:var(--card);color:var(--ink);border:0;border-radius:16px;padding:15px;width:min(520px,96vw)}
+dialog::backdrop{background:#091b18bc}
+dialog img{width:100%;height:72vh;object-fit:contain}
+dialog.viewer{width:min(1000px,96vw)}
+dialog .row{justify-content:center}
+#categories .chip{width:100%;min-width:0;font-size:14px;padding:5px;border-radius:10px}
+#categories div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#composePanel,.thread-original,.post-card,#app:has(#posts){max-width:760px;margin:12px auto}
+#composePanel fieldset{min-width:0}
+.thumb{height:62px;width:62px;object-fit:cover;border-radius:8px;vertical-align:middle}
+@media(max-width:850px){#lst.feed{grid-template-columns:1fr;gap:12px}.photos img.post-image{height:clamp(145px,43vw,245px)}}
+@media(max-width:600px){
+.header{padding:5px 3%}.header h1{font-size:18px}.header .header-bandera{width:29px;height:29px}
+.hero{padding:15px;min-height:116px;margin:6px 0 13px}.hero h2{font-size:26px}.hero p{font-size:12px}
+#openCompose{width:auto;font-size:14px;padding:8px 11px}
+.filters{grid-template-columns:1.15fr 1fr;gap:7px}.filters input{grid-column:1/-1;font-size:16px}
+.filters select{font-size:14px;padding:8px}
+.topic{padding:14px 12px 9px}.topic h2{font-size:19px}
+.topic-meta{gap:4px 8px;font-size:12px}.topic .category{font-size:11px}
+.compact .topic{grid-template-columns:minmax(0,1fr) auto;gap:5px}
+.compact h2{font-size:16px}.compact .photos{width:56px}.compact .stats{grid-column:1/-1;justify-content:flex-end}
+.actions{gap:4px}.actions button,.actions a{font-size:12px}
+#loginPanel summary{font-size:13px}
+}
+#categories .chip{overflow-wrap:anywhere}
+#categories .chip[aria-pressed=true]{background:#24634e}
+#loginPanel summary{cursor:pointer}
+#composePanel input[type=file],#replyImage{max-width:100%}
 </style>
 <script>
 (()=>{const root=document.documentElement;const media=matchMedia('(prefers-color-scheme: dark)');let choice;try{choice=localStorage.getItem('infoespinar-theme')}catch{};function apply(){const dark=(choice|| (media.matches?'dark':'light'))==='dark';root.dataset.theme=dark?'dark':'light';const btn=document.getElementById('themeToggle');if(btn){btn.innerHTML=dark?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg>';btn.setAttribute('aria-label',dark?'Activar modo claro':'Activar modo oscuro');btn.title=dark?'Activar modo claro':'Activar modo oscuro';btn.setAttribute('aria-pressed',String(dark));}document.querySelector('meta[name="theme-color"]').content=dark?'#102c20':'#164b36';}apply();document.addEventListener('DOMContentLoaded',()=>{apply();document.getElementById('themeToggle').addEventListener('click',()=>{choice=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('infoespinar-theme',choice)}catch{}apply()});});media.addEventListener?.('change',()=>{if(!choice)apply()});})();
@@ -83,12 +122,11 @@ button{border:1px solid transparent;border-radius:6px;padding:10px 15px;min-heig
 <header class="header">
   <div class="header-inner">
   <a href="index.html" class="header-logo-link">
-    <img src="https://i.imgur.com/di5CaLV.png" class="header-bandera" alt="Bandera El Espinar">
+    <img src="bandera-espinar.png" class="header-bandera" alt="Bandera El Espinar">
     <h1>infoespinar.com</h1>
   </a>
   <button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false" aria-label="Activar modo oscuro">☾</button>
   </div>
-  <div class="header-inner"><p>Foro vecinal de El Espinar, San Rafael, Los Ángeles de San Rafael, La Estación y Gudillos</p></div>
 </header>
 
 <main class="main-container">
@@ -129,7 +167,7 @@ import {
   orderBy,
   limit,
   getDocs,
-  serverTimestamp, updateDoc, runTransaction, where, startAfter
+  getCountFromServer, serverTimestamp, updateDoc, runTransaction, where, startAfter
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const appFirebase = initializeApp({
@@ -165,7 +203,8 @@ const CATS = {
   preguntas: "Preguntas",
   planes: "Planes y actividades",
   transporte: "Transporte",
-  mascotas: "Mascotas"
+  mascotas:"Mascotas", objetos:"Objetos perdidos", ayuda:"Ayuda vecinal",
+  intercambio:"Regalo e intercambio", naturaleza:"Naturaleza"
 };
 
 const NUCLEOS = {
@@ -193,15 +232,15 @@ const COLORES = {
   preguntas: "#3b82a6",
   planes: "#7b5ea7",
   transporte: "#d96b43",
-  mascotas: "#569449"
+  mascotas:"#dc5681", objetos:"#d99821", ayuda:"#488fbe", intercambio:"#799548", naturaleza:"#248051"
 };
 
 function catDe(categoria) {
-  return CATS[categoria] || "General";
+  return Object.hasOwn(CATS,categoria)?CATS[categoria]:"General";
 }
 
 function etiqueta(categoria) {
-  return COLORES[categoria] || COLORES.general;
+  return Object.hasOwn(COLORES,categoria)?COLORES[categoria]:COLORES.general;
 }
 
 function colorGrupo(seccionKey) {
@@ -226,7 +265,7 @@ function esParaTodosLosNucleos(tema) {
 
 function formatearNucleosTema(tema) {
   if (esParaTodosLosNucleos(tema)) {
-    return "General (todos los núcleos)";
+    return "Todo el municipio";
   }
   return obtenerNucleosDeTema(tema).map(n => nucleosDe(n)).filter(Boolean).join(" · ");
 }
@@ -312,18 +351,16 @@ function textoConEnlaces(texto) {
   return resultado;
 }
 
-function renderImagenes(item, alt) {
-  const primera = item.imageUrl || item.image;
-  if (!item.imageUrl2) return renderImagen(primera, alt);
-  return renderImagen(primera, alt + " (1 de 2)") + renderImagen(item.imageUrl2, alt + " (2 de 2)");
+function renderImagenes(item,alt){
+ const first=item.imageUrl||item.image;
+ return `<div class="photos">${renderImagen(first,alt)}${renderImagen(item.imageUrl2,alt+" (2)")}</div>`;
 }
-
 function renderImagen(url, alt = "Imagen adjunta") {
   const limpia = String(url || "").trim();
   if (!limpia) return "";
   const urlSegura = normalizarUrlExterna(limpia) || (/^data:image\/(jpeg|png|webp|gif);base64,/.test(limpia) ? limpia : "");
   if (!urlSegura) return "";
-  return `<img src="${esc(urlSegura)}" alt="${esc(alt)}" class="post-image" loading="lazy">`;
+  return `<img src="${esc(urlSegura)}" alt="${esc(alt)}" class="post-image" tabindex="0" role="button" loading="lazy">`;
 }
 
 function fmt(fecha) {
@@ -395,19 +432,31 @@ function validarImagenes(files) {
   files.forEach(validarArchivoImagen);
 }
 
-function configurarImagenes(input) {
-  const hint = document.getElementById(input.id + "Hint");
-  input.addEventListener("change", () => {
-    const files = Array.from(input.files);
-    try {
-      validarImagenes(files);
-      hint.textContent = files.map(f => f.name + " (" + Math.ceil(f.size / 1024) + " KB)").join(" · ") || "Sin imagen adjunta.";
-    } catch (error) {
-      hint.textContent = error.message;
-    }
-  });
+function configurarImagenes(input){
+ const hint=document.getElementById(input.id+"Hint");
+ let urls=[];
+ function release(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}
+ pageEvents.signal.addEventListener("abort",release,{once:true});
+ input.onchange=()=>{
+  release();
+  const files=Array.from(input.files);
+  try{
+   validarImagenes(files);
+   hint.textContent=files.length?"":"Sin imagen adjunta.";
+   files.forEach((f,i)=>{
+    const img=new Image(),b=document.createElement("button");
+    img.src=URL.createObjectURL(f);urls.push(img.src);img.className="thumb";img.alt=f.name;
+    b.type="button";b.className="link";b.textContent="Quitar foto "+(i+1);
+    b.onclick=()=>{
+     const dt=new DataTransfer();
+     files.forEach((file,k)=>{if(k!==i)dt.items.add(file)});
+     input.files=dt.files;input.onchange();
+    };
+    hint.append(img,b);
+   });
+  }catch(e){hint.textContent=e.message}
+ };
 }
-
 async function optimizarImagen(file) {
   const url = URL.createObjectURL(file);
   const img = new Image();
@@ -473,7 +522,122 @@ async function subirImagen(file) {
    SESIÓN, PERFIL Y NOMBRE DE USUARIO
 -------------------------- */
 
+let searchText="", order="recent", listY=0, loaded=20;
+history.scrollRestoration="manual";
+try{savedNucleo=localStorage.getItem("espinar-place")||"todos"}catch{}
+const places={todos:"Ver todo",...NUCLEOS,general_todos:"Solo municipales"};
+if(!Object.hasOwn(places,savedNucleo)) savedNucleo="todos";
+const categories={todos:"Todas",...CATS};
+const options=map=>Object.entries(map).map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join("");
+const normalize=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function relative(date){
+ const mins=Math.floor((Date.now()-(date?.toMillis?.()??0))/60000);
+ return mins<1?"Ahora":mins<60?"Hace "+mins+" min":mins<1440?"Hace "+Math.floor(mins/60)+" h":fmt(date);
+}
+const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 4 7 0 12 6 17 0 27 4 21 12Z"/></svg>';
+const chat='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13 8l-6 2 2-6A9 9 0 1 1 21 12Z"/></svg>';
+const share='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V2m-5 5 5-5 5 5M5 11H3v10h18V11h-2"/></svg>';
+const reacted=new Map(), reading=new Map();
+function reaction(id,count=0){
+ return `<button data-like="${esc(id)}" data-total="${Number(count)}" aria-label="Me gusta, ${Number(count)}" aria-pressed="${reacted.get(id)===true}">${heart} ${Number(count)}</button>`;
+}
+const shareButton=id=>`<button data-share="${esc(id)}">${share} Compartir</button>`;
+function markLikes(){
+ if(!user?.emailVerified)return;
+ const uid=user.uid;
+ for(const btn of document.querySelectorAll("[data-like]")){
+  const id=btn.dataset.like;
+  if(btn.dataset.total==="0"||reacted.has(id)||reading.has(id))continue;
+  const job=getDoc(doc(db,"threads",id,"likes",uid)).then(s=>{
+   if(user?.uid!==uid||reading.get(id)!==job)return;
+   reacted.set(id,s.exists());
+   document.querySelectorAll("[data-like]").forEach(b=>{if(b.dataset.like===id)b.setAttribute("aria-pressed",String(s.exists()))});
+  }).catch(()=>{}).finally(()=>{if(reading.get(id)===job)reading.delete(id)});
+  reading.set(id,job);
+ }
+}
+async function toggleReaction(btn){
+ if(!user?.emailVerified||necesitaUsername()){
+  const login=$("#loginPanel")||document.querySelector("#app .auth-card");
+  if(login){login.open=true;login.scrollIntoView({block:"start"})}
+  else alert("Accede con correo verificado y nombre de usuario para indicar que te gusta.");
+  return;
+ }
+ const id=btn.dataset.like, uid=user.uid;
+ const thread=doc(db,"threads",id), mine=doc(thread,"likes",uid);
+ btn.disabled=true;
+ try{
+  const result=await runTransaction(db,async tx=>{
+   const prev=await tx.get(mine), current=await tx.get(thread);
+   if(!current.exists())throw Error("El tema ya no existe.");
+   const liked=!prev.exists(), count=(current.data().likeCount||0)+(liked?1:-1);
+   if(liked)tx.set(mine,{createdAt:serverTimestamp()});else tx.delete(mine);
+   tx.update(thread,{likeCount:count});
+   return {liked,count};
+  });
+  if(user?.uid!==uid)return;
+  reading.delete(id);reacted.set(id,result.liked);
+  document.dispatchEvent(new CustomEvent("liked",{detail:{id,...result}}));
+  document.querySelectorAll("[data-like]").forEach(b=>{if(b.dataset.like===id)b.outerHTML=reaction(id,result.count)});
+ }catch(e){alert("No se pudo guardar el Me gusta. "+errText(e))}
+ finally{btn.disabled=false}
+}
+const modal=document.createElement("dialog");
+document.body.append(modal);
+function showDialog(html,viewer=false){
+ modal.className=viewer?"viewer":"";
+ modal.innerHTML=html+'<button class="sec" id="closeDialog">Cerrar</button>';
+ $("#closeDialog").onclick=()=>modal.close();
+ if(!modal.open)modal.showModal();
+}
+function zoom(img){
+ const pics=[...img.closest(".photos").querySelectorAll("img")];
+ let pos=pics.indexOf(img),x;
+ showDialog('<img id="zoomed" alt="Foto ampliada"><div class="row" id="navPhotos"></div>',true);
+ function change(n){pos=n;$("#zoomed").src=pics[n].src;$("#zoomed").alt=pics[n].alt}
+ if(pics.length>1){
+  pics.forEach((p,n)=>{let b=document.createElement("button");b.textContent="Foto "+(n+1);b.onclick=()=>change(n);$("#navPhotos").append(b)});
+  $("#zoomed").ontouchstart=e=>x=e.touches[0].clientX;
+  $("#zoomed").ontouchend=e=>{if(Math.abs(e.changedTouches[0].clientX-x)>45)change(1-pos)};
+ }
+ change(pos);
+}
+document.addEventListener("keydown",e=>{
+ if(e.target.matches(".photos img")&&["Enter"," "].includes(e.key)){e.preventDefault();zoom(e.target)}
+});
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("button,a,img");
+ if(!b)return;
+ if($("#lst")&&b.matches('a[href^="#hilo-"],[data-author-hash]'))listY=scrollY;
+ if(b.matches(".photos img"))zoom(b);
+ if(b.dataset.like)await toggleReaction(b);
+ if(b.dataset.share){
+  const url=location.href.split("#")[0]+"#hilo-"+encodeURIComponent(b.dataset.share);
+  try{
+   if(navigator.share)await navigator.share({title:"Foro InfoEspinar",url});
+   else{await navigator.clipboard.writeText(url);b.textContent="Enlace copiado"}
+  }catch(error){if(error.name!=="AbortError")prompt("Copia el enlace del tema",url)}
+ }
+});
+function topicHtml(t){
+ const id=esc(t.id), href="#hilo-"+encodeURIComponent(t.id);
+ const zones=obtenerNucleosDeTema(t);
+ const names=zones.map(nucleosDe);
+ const label=esParaTodosLosNucleos(t)?"Todo el municipio":esc(names.slice(0,2).join(" · "))+
+ (zones.length>2?` <button class="zones-more" data-zones="${esc(names.join(" · "))}">+${zones.length-2}</button>`:"");
+ const meta=`<div class="topic-meta">${autorBoton(t.authorName||t.nombre,t.authorId)}<span>${label} · <time data-time="${id}">${esc(relative(t.createdAt))}</time></span></div>`;
+ const tag=`<button class="category" style="--tint:${esc(etiqueta(t.categoria))}" data-cat="${esc(t.categoria||'general')}">${esc(catDe(t.categoria))}</button>`;
+ const title=`<h2><a href="${href}">${esc(t.title||"Sin título")}</a></h2>`;
+ const photos=renderImagenes(t,t.title||"Foto del tema");
+ const stats=`${reaction(t.id,t.likeCount)}<a href="${href}" aria-label="Respuestas">${chat} <span data-count>Responder</span></a>`;
+ return `<article class="topic" data-topic="${id}">`+(listMode==="foro"?
+  `<div>${tag}${title}${meta}</div>${photos}<div class="stats">${stats}</div>`:
+  `<div class="topic-meta">${meta}${tag}</div>${title}<div class="body">${textoConEnlaces(t.body||"")}</div>${photos}<div class="actions">${stats}${shareButton(t.id)}</div><a class="preview" href="${href}" hidden></a>`)+"</article>";
+}
+
+let pageEvents=new AbortController();
 onAuthStateChanged(auth, async currentUser => {
+  reacted.clear();reading.clear();
   user = currentUser;
   profile = null;
   isMod = false;
@@ -514,7 +678,7 @@ function renderSession() {
   const contenedor = $("#session");
 
   if (!user) {
-    contenedor.innerHTML = `<span class="session-name">Modo lectura</span>`;
+    contenedor.innerHTML = ``;
     return;
   }
 
@@ -801,6 +965,10 @@ function viewProfile() {
 }
 
 function route() {
+  pageEvents.abort();pageEvents=new AbortController();
+  if(modal.open)modal.close();
+  $("#app").onclick=null;
+  scrollTo(0,0);
   const hash = location.hash || "";
   try { decodeURIComponent(hash); } catch { location.hash = ""; return; }
 
@@ -837,15 +1005,23 @@ async function viewList() {
     ${!user ? loginPlegado() : ""}
     ${user && !user.emailVerified ? verifyBox() : ""}
     ${necesitaUsername() ? usernameBox() : ""}
-    <div class="forum-toolbar">
-      <button type="button" id="openCompose" aria-expanded="false">＋ Publicar tema</button>
-      <button type="button" id="openFilters" aria-expanded="false" aria-controls="filterPanel">Filtrar temas</button>
+
+    <div class="hero"><div><h2>Foro vecinal</h2><p>El Espinar y sus núcleos</p></div>
+    <button id="openCompose" aria-expanded="false">＋ Publicar</button></div>
+    <div id="listContent"></div>
+    <div class="filters">
+     <input type="search" id="search" placeholder="Buscar en el foro" aria-label="Buscar en los temas cargados">
+     <select id="place" aria-label="Localidad">${options(places)}</select>
+     <select id="sort" aria-label="Ordenar"><option value="recent">Más recientes</option><option value="comments">Más comentados</option><option value="likes">Más me gusta</option></select>
     </div>
     <div class="view-switch" role="group" aria-label="Modo de visualización">
       <button type="button" data-mode="feed" aria-pressed="${listMode === "feed"}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="7" rx="1"/><rect x="4" y="14" width="16" height="7" rx="1"/></svg> Publicaciones</button>
       <button type="button" data-mode="foro" aria-pressed="${listMode === "foro"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/></svg> Foro</button>
     </div>
-    <div id="listContent"></div>
+
+    <div id="filterCat">${Object.entries(categories).map(([v,n])=>`<button class="chip" data-cat="${v}">${esc(n)}</button>`).join("")}</div>
+    <div id="summary"><button id="allCats">☷ Categorías</button><span id="total" role="status"></span><button hidden id="clear">Limpiar filtros ×</button></div>
+    <div id="lst"><p>Cargando conversaciones…</p></div>
   `;
 
   if (!user) bindAuth();
@@ -910,91 +1086,27 @@ async function viewList() {
     $("#clearNucleos").onclick = () => {
       document.querySelectorAll('input[name="nucleoTema"]').forEach(cb => { cb.checked = false; });
     };
+    if(savedCat!=="todos")$("#newCat").value=savedCat;
+    for(const box of app.querySelectorAll('[name="nucleoTema"]'))box.checked=savedNucleo==="general_todos"||savedNucleo===box.value;
     $("#publishThread").onclick = publicarTema;
   }
 
-  $("#listContent").insertAdjacentHTML("beforeend", `
-    <section class="card action-panel" id="filterPanel" hidden>
-      <h2>Filtrar temas</h2>
 
-      <div class="filtro-t">Núcleo</div>
-      <div class="chips" id="filterNucleo">
-        <button class="chip" data-value="todos" aria-pressed="true">Todos</button>
-        <button class="chip" data-value="general_todos" aria-pressed="false">General</button>
-        ${Object.entries(NUCLEOS).map(([key, value]) =>
-          `<button class="chip" data-value="${key}" aria-pressed="false">${esc(value)}</button>`
-        ).join("")}
-      </div>
-
-      <div class="filtro-t">Categoría</div>
-      <div class="chips" id="filterCat">
-        <button class="chip" data-value="todos" aria-pressed="true">Todas</button>
-        ${Object.entries(CATS).map(([key, value]) =>
-          `<button class="chip" data-value="${key}" aria-pressed="false">${esc(value)}</button>`
-        ).join("")}
-      </div>
-    </section>
-
-    <div id="lst">
-      <div class="empty-state">Cargando conversaciones…</div>
-    </div>
-  `);
-
-  const composeButton = $("#openCompose");
-  const filterButton = $("#openFilters");
-  const composePanel = $("#composePanel");
-  const filterPanel = $("#filterPanel");
-  if (composePanel) composeButton.setAttribute("aria-controls", "composePanel");
-  function togglePanel(panel, button, other, otherButton) {
-    const opening = panel.hidden;
-    panel.hidden = !opening;
-    button.setAttribute("aria-expanded", String(opening));
-    if (other) other.hidden = true;
-    otherButton.setAttribute("aria-expanded", "false");
-  }
-  composeButton.onclick = () => {
-    if (composePanel) togglePanel(composePanel, composeButton, filterPanel, filterButton);
+  const composeButton=$("#openCompose"),composePanel=$("#composePanel");
+  composeButton.onclick=()=>{
+    if(composePanel){
+     composePanel.hidden=!composePanel.hidden;
+     composeButton.setAttribute("aria-expanded",String(!composePanel.hidden));
+     if(!composePanel.hidden)$("#newTitle").focus();
+    }
     else {
       const login = $("#loginPanel");
       if (login) { login.open = true; login.scrollIntoView({block:"nearest"}); }
       else { const notice = $("#app .card"); if (notice) notice.scrollIntoView({block:"nearest"}); }
     }
   };
-  filterButton.onclick = () => togglePanel(filterPanel, filterButton, composePanel, composeButton);
 
-  let nucleoSeleccionado = savedNucleo;
-  let categoriaSeleccionada = savedCat;
-  let temas = [];
-  const replyCache = new Map(), replyPending = new Map();
-  let replyObserver;
-  function showReplyPreview(el, replies) {
-    if (!el.isConnected || version !== viewVersion || listMode !== "feed") return;
-    if (!replies.length) { el.hidden = true; return; }
-    el.innerHTML = `<h3>Respuestas al tema</h3>` + replies.map(p => `<div class="feed-reply"><div class="feed-meta">${autorBoton(p.authorName || p.nombre || "Usuario",p.authorId)}<span class="post-date">${esc(fmt(p.createdAt))}</span></div><div class="body">${textoConEnlaces(p.body || "")}</div>${p.imageUrl2 ? '<span class="reply-photo">2 imágenes adjuntas · abre la conversación para verlas</span>' : p.imageUrl || p.image ? '<span class="reply-photo">Imagen adjunta · abre la conversación para verla</span>' : ''}</div>`).join("");
-    el.hidden = false;
-    activarEnlacesAutor(el);
-  }
-  async function loadReplyPreview(el) {
-    const id = el.dataset.replyPreview;
-    if (version !== viewVersion || !el.isConnected || listMode !== "feed") return;
-    if (replyCache.has(id)) { showReplyPreview(el,replyCache.get(id)); return; }
-    if (!replyPending.has(id)) {
-      replyPending.set(id, getDocs(query(collection(db,"threads",id,"posts"),orderBy("createdAt","desc"),limit(2))).then(snap => {
-        const replies = snap.docs.map(d=>d.data()).reverse(); replyCache.set(id,replies); return replies;
-      }).finally(()=>replyPending.delete(id)));
-    }
-    try { showReplyPreview(el,await replyPending.get(id)); } catch(error) { console.warn("No se pudieron cargar las respuestas del tema",error); }
-  }
-  function observeReplyPreviews() {
-    replyObserver?.disconnect();
-    const els = [...$("#lst").querySelectorAll("[data-reply-preview]")];
-    if ("IntersectionObserver" in window) {
-      replyObserver = new IntersectionObserver(entries=>{
-        for (const entry of entries) if(entry.isIntersecting) { replyObserver.unobserve(entry.target); loadReplyPreview(entry.target.querySelector("[data-reply-preview]")); }
-      },{rootMargin:"150px"});
-      els.forEach(el=>{if(replyCache.has(el.dataset.replyPreview)) showReplyPreview(el,replyCache.get(el.dataset.replyPreview)); else replyObserver.observe(el.closest(".feed-card"));});
-    } else els.forEach(loadReplyPreview);
-  }
+  let temas=[];
   let cursor = null, loading = false, hasMore = true, failed = false, observer;
   $("#lst").insertAdjacentHTML("afterend", `<button class="sec" id="moreThreads" hidden>Cargar más temas</button>`);
   $("#moreThreads").onclick = cargarTemas;
@@ -1031,19 +1143,19 @@ async function viewList() {
       const consulta = query(
         collection(db, "threads"),
         orderBy("createdAt", "desc"),
-        ...(cursor ? [startAfter(cursor)] : []), limit(20)
+        ...(cursor ? [startAfter(cursor)] : []), limit(cursor?20:loaded)
       );
 
       const resultado = await getDocs(consulta);
       if (version !== viewVersion) return;
 
-      cursor = resultado.docs.at(-1) || cursor;
-      hasMore = resultado.size === 20; more.hidden = !hasMore;
+      hasMore=resultado.size===(cursor?20:loaded);cursor=resultado.docs.at(-1)||cursor;
+      more.hidden = !hasMore;
       temas = temas.concat(resultado.docs
         .map(documento => ({ ...documento.data(), id: documento.id })))
         .sort((a, b) => timestampMs(b) - timestampMs(a));
 
-      pintarTemas();
+      loaded=Math.max(20,temas.length);await pintarTemas();
     } catch (error) {
       if (version !== viewVersion) return;
       failed = true;
@@ -1056,110 +1168,100 @@ async function viewList() {
     }
   }
 
-  function pintarTemas() {
-    replyObserver?.disconnect();
-    const filtradosPorCategoria = temas.filter(tema =>
-      categoriaSeleccionada === "todos" || tema.categoria === categoriaSeleccionada
-    );
-
-    if (listMode === "feed") {
-      const visibles = filtradosPorCategoria.filter(t => nucleoSeleccionado === "todos" || (nucleoSeleccionado === "general_todos" ? esParaTodosLosNucleos(t) : esParaTodosLosNucleos(t) || obtenerNucleosDeTema(t).includes(nucleoSeleccionado)));
-      $("#lst").innerHTML = visibles.map(t => {
-        const href = "#hilo-" + encodeURIComponent(t.id);
-        return `<article class="feed-card"><header class="feed-head"><div class="feed-meta">${autorBoton(t.authorName || t.nombre || "Usuario",t.authorId)}<span class="post-date">${esc(fmt(t.createdAt))}</span></div><div class="feed-location">${esc(formatearNucleosTema(t))}</div></header><div class="feed-inner"><h2><a href="${href}">${esc(t.title || "Sin título")}</a></h2><div class="body">${textoConEnlaces(t.body || "")}</div>${renderImagenes(t, t.title || "Imagen del tema")}</div><section class="feed-replies" data-reply-preview="${esc(t.id)}" hidden></section><div class="feed-bottom"><span class="cat">${esc(catDe(t.categoria))}</span><a href="${href}">Ver conversación y comentar →</a></div></article>`;
-      }).join("") || `<div class="empty-state">${hasMore ? "No hay coincidencias entre los temas cargados. Puedes cargar más." : "No hay conversaciones en esta selección."}</div>`;
-      activarEnlacesAutor($("#lst"));
-      observeReplyPreviews();
-      return;
+  const list=$("#lst"), info=new Map();
+  let replyObserver;
+  pageEvents.signal.addEventListener("abort",()=>{observer?.disconnect();replyObserver?.disconnect()},{once:true});
+  function showInfo(el,data){
+   const {count,replies}=data, box=el.querySelector(".preview");
+   el.querySelector("[data-count]").textContent=listMode==="foro"?count:count+" "+(count===1?"respuesta":"respuestas");
+   if(box&&count){
+    box.innerHTML=replies.map(r=>`<div><b>${esc(r.authorName||"Usuario")}</b> ${esc(r.body||"")}</div>`).join("");
+    box.hidden=false;
+   }
+   if(listMode==="foro"&&count)el.querySelector("time").textContent=relative(replies.at(-1).createdAt);
+  }
+  async function loadInfo(el){
+   const id=el.dataset.topic;
+   if(!info.has(id)){
+    const posts=collection(db,"threads",id,"posts");
+    info.set(id,getDocs(query(posts,orderBy("createdAt","desc"),limit(2))).then(async snap=>({
+     replies:snap.docs.map(d=>d.data()).reverse(),
+     count:snap.size<2?snap.size:(await getCountFromServer(posts)).data().count
+    })));
+   }
+   try{
+    const data=await info.get(id);
+    if(el.isConnected&&version===viewVersion)showInfo(el,data);
+   }catch{info.delete(id)}
+  }
+  let paintId=0;
+  async function pintarTemas(){
+   const token=++paintId;
+   const q=normalize(searchText.trim());
+   const visible=temas.filter(t=>(savedCat==="todos"||(t.categoria||"general")===savedCat)
+    &&(savedNucleo==="todos"||esParaTodosLosNucleos(t)||obtenerNucleosDeTema(t).includes(savedNucleo))
+    && normalize([t.title,t.body,t.authorName,formatearNucleosTema(t),catDe(t.categoria)].join(" ")).includes(q));
+   if(order==="comments"){
+    await Promise.all(visible.map(async t=>{
+     try{
+      t.total=info.has(t.id)?(await info.get(t.id)).count:
+       (t.total??(await getCountFromServer(collection(db,"threads",t.id,"posts"))).data().count);
+     }catch{t.total=0}
+    }));
+    if(token!==paintId||version!==viewVersion)return;
+    visible.sort((a,b)=>b.total-a.total);
+   }
+   if(order==="likes")visible.sort((a,b)=>(b.likeCount||0)-(a.likeCount||0));
+   $("#total").textContent=visible.length+(visible.length===1?" publicación":" publicaciones")+(hasMore?" entre los temas cargados":"");
+   $("#clear").hidden=savedNucleo==="todos"&&savedCat==="todos"&&!searchText&&order==="recent";
+   $("#filterCat").querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cat===savedCat)));
+   list.className=listMode==="feed"?"feed":"compact";
+   list.innerHTML=visible.map(topicHtml).join("")||'<p class="empty-state">No hay coincidencias en los temas cargados.</p>';
+   activarEnlacesAutor(list);
+   replyObserver?.disconnect();
+   replyObserver=new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting&&entry.target.isConnected){
+     replyObserver.unobserve(entry.target);
+     loadInfo(entry.target);
     }
-    if (!filtradosPorCategoria.length) {
-      $("#lst").innerHTML = `
-        <div class="empty-state">
-          No hay conversaciones en esta selección todavía.
-          <br>¡Puedes iniciar la primera!
-        </div>
-      `;
-      return;
-    }
-
-    const seccionesOrdenadas = ["general_todos", ...ORDEN_NUCLEOS];
-    const seccionesAmostrar = nucleoSeleccionado === "todos"
-      ? seccionesOrdenadas
-      : [nucleoSeleccionado];
-
-    let html = "";
-
-    seccionesAmostrar.forEach(seccionKey => {
-      const temasSeccion = filtradosPorCategoria
-        .filter(t => {
-          const paraTodos = esParaTodosLosNucleos(t);
-          if (seccionKey === "general_todos") {
-            return paraTodos;
-          }
-          if (paraTodos) {
-            return nucleoSeleccionado !== "todos";
-          }
-          return obtenerNucleosDeTema(t).includes(seccionKey);
-        })
-        .sort((a, b) => timestampMs(b) - timestampMs(a));
-
-      if (!temasSeccion.length) return;
-
-      html += `<h2 class="grupo" style="--g:${colorGrupo(seccionKey)}">${esc(nucleosDe(seccionKey))}</h2>`;
-
-      temasSeccion.forEach(tema => {
-        const nombre = tema.authorName || tema.nombre || "Usuario";
-        const fecha = fmt(tema.createdAt);
-        const color = etiqueta(tema.categoria);
-
-        html += `
-          <div class="thread-card-wrap">
-            <a class="thread" href="#hilo-${encodeURIComponent(tema.id)}" style="--c:${color}">
-              <strong>${esc(tema.title || "Sin título")}</strong>
-              <div class="thread-top"><span class="cat" style="--c:${color}">${esc(catDe(tema.categoria))}</span></div>
-            </a>
-            <div class="thread-footer">
-              ${autorBoton(nombre, tema.authorId)}
-              <span class="post-date">${esc(fecha)}</span>
-            </div>
-          </div>
-        `;
-      });
-    });
-
-    $("#lst").innerHTML = html || `
-      <div class="empty-state">No hay conversaciones en esta selección todavía.</div>
-    `;
-
-    activarEnlacesAutor($("#lst"));
+   },{rootMargin:"150px"});
+   list.querySelectorAll("article").forEach(el=>replyObserver.observe(el));
+   markLikes();
   }
-
-  function configurarFiltros(contenedor, callback) {
-    contenedor.querySelectorAll("button").forEach(boton => {
-      boton.onclick = () => {
-        contenedor.querySelectorAll("button").forEach(b => {
-          b.setAttribute("aria-pressed", "false");
-        });
-        boton.setAttribute("aria-pressed", "true");
-        callback(boton.dataset.value);
-      };
-    });
+  function apply(){
+   $("#place").value=savedNucleo;$("#sort").value=order;$("#search").value=searchText;
+   try{localStorage.setItem("espinar-place",savedNucleo)}catch{}
+   pintarTemas();
   }
-
-  configurarFiltros($("#filterNucleo"), valor => {
-    nucleoSeleccionado = savedNucleo = valor;
-    pintarTemas();
-  });
-
-  configurarFiltros($("#filterCat"), valor => {
-    categoriaSeleccionada = savedCat = valor;
-    pintarTemas();
-  });
-
-  for (const [selector, value] of [["#filterNucleo",savedNucleo],["#filterCat",savedCat]]) {
-    $(selector).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.value===value)));
+  $("#search").value=searchText;$("#place").value=savedNucleo;$("#sort").value=order;
+  $("#search").oninput=e=>{searchText=e.target.value;pintarTemas()};
+  $("#place").onchange=e=>{savedNucleo=e.target.value;apply()};
+  $("#sort").onchange=e=>{order=e.target.value;apply()};
+  $("#clear").onclick=()=>{savedCat=savedNucleo="todos";searchText="";order="recent";apply();$("#filterCat").scrollLeft=0};
+  $("#allCats").onclick=()=>{
+   showDialog('<h2>Categorías</h2><section id="categories"><div>'+$("#filterCat").innerHTML+'</div></section>');
+   $("#categories").onclick=e=>{if(e.target.dataset.cat){selectCat(e.target.dataset.cat);modal.close()}};
+  };
+  function selectCat(cat){
+   savedCat=cat;apply();
+   $("#filterCat [aria-pressed=true]")?.scrollIntoView({block:"nearest",inline:"nearest"});
   }
+  app.onclick=e=>{
+   if(e.target.dataset.cat)selectCat(e.target.dataset.cat);
+   if(e.target.dataset.zones)showDialog("<h2>Núcleos</h2><p>"+esc(e.target.dataset.zones)+"</p>");
+  };
+
+  document.addEventListener("liked",e=>{
+   if(version!==viewVersion)return;
+   const t=temas.find(t=>t.id===e.detail.id);
+   if(t)t.likeCount=e.detail.count;
+   if(order==="likes")pintarTemas();
+  },{signal:pageEvents.signal});
   await cargarTemas();
+  if(version===viewVersion&&listY){
+   const y=listY;listY=0;
+   requestAnimationFrame(()=>scrollTo(0,y));
+  }
 }
 
 /* -------------------------
@@ -1212,6 +1314,7 @@ async function publicarTema() {
     Object.assign(payload, imagenes);
 
     const ref = await addDoc(collection(db, "threads"), payload);
+    listY=0;searchText="";savedCat="todos";order="recent";
     location.hash = `hilo-${ref.id}`;
   } catch (error) {
     errorEl.innerHTML = `<p class="err">${esc(errText(error))}</p>`;
@@ -1364,6 +1467,8 @@ async function viewThread(id) {
         <div class="body">${textoConEnlaces(tema.body || "")}</div>
         ${renderImagenes(tema, tema.title || "Imagen del tema")}
 
+        <div class="actions">${reaction(id,tema.likeCount)}${shareButton(id)}</div>
+
         <div class="thread-actions">
           ${user?.uid === tema.authorId && user.emailVerified ? '<button class="link" id="editThread">Editar tema</button>' : ""}
           <button class="link" id="reportThread">Denunciar tema</button>
@@ -1389,6 +1494,7 @@ async function viewThread(id) {
               ${renderImagenes(post, "Imagen de respuesta")}
 
               <div class="thread-actions">
+                ${puedeResponder?`<button class="link mention" data-name="${esc(autorPost)}">Responder</button>`:""}
                 ${user?.uid === post.authorId && user.emailVerified ? `<button class="link editPost" data-id="${esc(post.id)}">Editar</button>` : ""}
                 <button class="link reportPost" data-id="${esc(post.id)}">Denunciar</button>
                 ${user && (isMod || user.uid === post.authorId)
@@ -1431,6 +1537,11 @@ async function viewThread(id) {
 
     $("#backList").onclick = () => { location.hash = ""; };
     activarEnlacesAutor(app);
+
+    markLikes();
+    document.querySelectorAll(".mention").forEach(b=>b.onclick=()=>{
+     const field=$("#replyBody");field.value="@"+b.dataset.name+" "+field.value;field.focus();
+    });
 
     if (!user) bindAuth();
     if (user && !user.emailVerified) bindVerify();
