@@ -71,6 +71,15 @@
         
         .disclaimer-box { background-color: #f1f5f9; border-left: 4px solid #64748b; padding: 15px; margin-top: 40px; font-size: 13px; color: #475569; }
         .footer { text-align: center; padding: 25px; color: #64748b; font-size: 12px; }
+    
+        .dir-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin:9px 0;font:600 14px/1.6 system-ui}
+        .dir-links a{color:#145d42;text-decoration:underline;text-underline-offset:3px}
+        .alta-local .direccion-comercio{display:block;overflow-wrap:anywhere;line-height:1.55}
+        .alta-local .btn-maps{background:#e8f1ec;color:#174e37;border:1px solid #cbded2;flex:1}
+        .alta-local .btn-maps:hover{background:#164b36;color:white}
+        .alta-local .fila-contacto,.alta-local .btn-group{display:flex;flex-wrap:wrap;gap:8px}
+        .alta-local .btn{min-width:0;justify-content:center;flex:1}
+        .alta-local .nombre-comercio{overflow-wrap:anywhere}
     </style>
 </head>
 <body>
@@ -92,8 +101,25 @@
             </div>
         </a>
 
+        <input type="search" aria-label="Buscar artesanía y regalos" id="buscador" placeholder="Buscar artesanía y regalos" style="box-sizing:border-box;width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:12px;margin:0 0 16px;font-size:16px">
         <div class="grid-comercios">
-            <div class="tarjeta-comercio">
+            
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Inefable Moda y Deco El Espinar Moda y decoración · Calle Francisco San Juan, 3 680599561" data-search="inefable moda y deco el espinar moda y decoracion · calle francisco san juan, 3 680599561">
+                <div class="nombre-comercio">Inefable Moda y Deco</div><div class="direccion-comercio">El Espinar · Moda y decoración · Calle Francisco San Juan, 3</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34680599561" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Inefable+Moda+y+Deco+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Librería Papelería Figueredo El Espinar Avenida Molinillo,13 921181608" data-search="libreria papeleria figueredo el espinar avenida molinillo,13 921181608">
+                <div class="nombre-comercio">Librería Papelería Figueredo</div><div class="direccion-comercio">El Espinar · Avenida Molinillo,13</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921181608" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Librer%C3%ADa+Papeler%C3%ADa+Figueredo+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Librería y Juguetería Flavia El Espinar Calle la Villa, 14 670341613" data-search="libreria y jugueteria flavia el espinar calle la villa, 14 670341613">
+                <div class="nombre-comercio">Librería y Juguetería Flavia</div><div class="direccion-comercio">El Espinar · Calle la Villa, 14</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34670341613" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Librer%C3%ADa+y+Jugueter%C3%ADa+Flavia+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Relojería y Joyería Canaima El Espinar Relojería y joyería · Calle la Villa, 16 921182482" data-search="relojeria y joyeria canaima el espinar relojeria y joyeria · calle la villa, 16 921182482">
+                <div class="nombre-comercio">Relojería y Joyería Canaima</div><div class="direccion-comercio">El Espinar · Relojería y joyería · Calle la Villa, 16</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921182482" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Relojer%C3%ADa+y+Joyer%C3%ADa+Canaima+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+<div class="tarjeta-comercio">
                 <div class="nombre-comercio">El Taller de Boli</div>
                 <div class="btn-group">
                     <a href="tel:+34696935916" class="btn btn-llamar">📞 Llamar</a>
@@ -128,5 +154,16 @@
     <p>Contacto: <a href="mailto:infoespinaroficial@gmail.com">infoespinaroficial@gmail.com</a></p>
 </footer>
 
+<script>
+    const buscar = document.getElementById("buscador");
+    const normalizar = v => v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+    buscar.addEventListener("input", () => {
+        const q = normalizar(buscar.value);
+        document.querySelectorAll(".tarjeta-comercio").forEach(card => {
+            const text = [card.textContent, card.dataset.search, card.dataset.nombre].join(" ");
+            card.style.display = normalizar(text).includes(q) ? "flex" : "none";
+        });
+    });
+</script>
 </body>
 </html>

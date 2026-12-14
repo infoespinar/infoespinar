@@ -369,6 +369,15 @@
             text-decoration: none;
             font-weight: 700;
         }
+    
+        .dir-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin:9px 0;font:600 14px/1.6 system-ui}
+        .dir-links a{color:#145d42;text-decoration:underline;text-underline-offset:3px}
+        .alta-local .direccion-comercio{display:block;overflow-wrap:anywhere;line-height:1.55}
+        .alta-local .btn-maps{background:#e8f1ec;color:#174e37;border:1px solid #cbded2;flex:1}
+        .alta-local .btn-maps:hover{background:#164b36;color:white}
+        .alta-local .fila-contacto,.alta-local .btn-group{display:flex;flex-wrap:wrap;gap:8px}
+        .alta-local .btn{min-width:0;justify-content:center;flex:1}
+        .alta-local .nombre-comercio{overflow-wrap:anywhere}
     </style>
 </head>
 <body>
@@ -409,7 +418,19 @@
 
         <div class="grid-comercios" id="gridAutomocion">
 
-            <div class="tarjeta-comercio" data-search="exclusive car automocion taller mecanica mantenimiento reparacion diagnosis aceite filtros frenos averia san rafael el espinar la estacion los angeles de san rafael lasr mejorana">
+            
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Estación de servicio Galp San Rafael Travesía Alto del León, 11 921171744" data-search="estacion de servicio galp san rafael travesia alto del leon, 11 921171744">
+                <div class="info-comercio"><div class="nombre-comercio">Estación de servicio Galp</div><div class="direccion-comercio">San Rafael · Travesía Alto del León, 11</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34921171744" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Estaci%C3%B3n+de+servicio+Galp+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Gasolinera Carlos Díez El Espinar Polígono Industrial Llanos de San Pedro, 1 921182805" data-search="gasolinera carlos diez el espinar poligono industrial llanos de san pedro, 1 921182805">
+                <div class="info-comercio"><div class="nombre-comercio">Gasolinera Carlos Díez</div><div class="direccion-comercio">El Espinar · Polígono Industrial Llanos de San Pedro, 1</div><div class="dir-links"><a href="https://carlosdiezsegovia.com/" target="_blank" rel="noopener noreferrer">Web</a><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34921182805" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Gasolinera+Carlos+D%C3%ADez+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Gasolinera Repsol El Espinar Paseo de las Peñitas, 104 921182893" data-search="gasolinera repsol el espinar paseo de las penitas, 104 921182893">
+                <div class="info-comercio"><div class="nombre-comercio">Gasolinera Repsol</div><div class="direccion-comercio">El Espinar · Paseo de las Peñitas, 104</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34921182893" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Gasolinera+Repsol+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+<div class="tarjeta-comercio" data-search="exclusive car automocion taller mecanica mantenimiento reparacion diagnosis aceite filtros frenos averia san rafael el espinar la estacion los angeles de san rafael lasr mejorana">
                 <div class="info-comercio">
                     <div class="nombre-comercio">Exclusive Car</div>
                     <div class="bloque-nucleos">

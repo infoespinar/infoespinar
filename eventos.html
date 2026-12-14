@@ -60,6 +60,15 @@
             
         .disclaimer-box { background-color: #f1f5f9; border-left: 4px solid #64748b; padding: 15px; margin-top: 40px; font-size: 13px; color: #475569; }
         .footer { text-align: center; padding: 25px; color: #64748b; font-size: 12px; }
+    
+        .dir-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin:9px 0;font:600 14px/1.6 system-ui}
+        .dir-links a{color:#145d42;text-decoration:underline;text-underline-offset:3px}
+        .alta-local .direccion-comercio{display:block;overflow-wrap:anywhere;line-height:1.55}
+        .alta-local .btn-maps{background:#e8f1ec;color:#174e37;border:1px solid #cbded2;flex:1}
+        .alta-local .btn-maps:hover{background:#164b36;color:white}
+        .alta-local .fila-contacto,.alta-local .btn-group{display:flex;flex-wrap:wrap;gap:8px}
+        .alta-local .btn{min-width:0;justify-content:center;flex:1}
+        .alta-local .nombre-comercio{overflow-wrap:anywhere}
     </style>
 </head>
 <body>
@@ -84,7 +93,19 @@
         <input type="text" id="buscador" class="input-buscador" placeholder="🔍 Buscar empresa de eventos...">
 
         <div class="grid-comercios" id="gridComercios">
-            <div class="tarjeta-comercio" data-nombre="Eventos Serendipia">
+            
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="José Redondo Fotógrafos El Espinar Fotografía de bodas · Plaza la Corredera, 17 921181098" data-search="jose redondo fotografos el espinar fotografia de bodas · plaza la corredera, 17 921181098">
+                <div class="nombre-comercio">José Redondo Fotógrafos</div><div class="direccion-comercio">El Espinar · Fotografía de bodas · Plaza la Corredera, 17</div><div class="dir-links"><a href="https://instagram.com/jr_fotografos_wedding" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.facebook.com/joseredondofotografos" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.joseredondo.com/" target="_blank" rel="noopener noreferrer">Web</a><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921181098" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Jos%C3%A9+Redondo+Fot%C3%B3grafos+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Finca La Casona del Pinar San Rafael Eventos y celebraciones 921171412" data-search="finca la casona del pinar san rafael eventos y celebraciones 921171412">
+                <div class="nombre-comercio">Finca La Casona del Pinar</div><div class="direccion-comercio">San Rafael · Eventos y celebraciones</div><div class="dir-links"><a href="https://fincalacasonadelpinar.com/" target="_blank" rel="noopener noreferrer">Web</a><a href="https://fincalacasonadelpinar.com/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921171412" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Finca+La+Casona+del+Pinar+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-le" data-nombre="Vivero La Estación La Estación de El Espinar Decoración floral para bodas y eventos 921188205" data-search="vivero la estacion la estacion de el espinar decoracion floral para bodas y eventos 921188205">
+                <div class="nombre-comercio">Vivero La Estación</div><div class="direccion-comercio">La Estación de El Espinar · Decoración floral para bodas y eventos</div><div class="dir-links"><a href="https://viveroestacion.com" target="_blank" rel="noopener noreferrer">Web</a><a href="https://viveroestacion.com" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921188205" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Vivero+La+Estaci%C3%B3n+La+Estaci%C3%B3n+de+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+<div class="tarjeta-comercio" data-nombre="Eventos Serendipia">
                 <div class="nombre-comercio">Eventos Serendipia</div>
                 <div class="direccion-comercio">📍 Ctra. Segovia, 2, San Rafael</div>
                 <div class="btn-group"><a href="tel:+34615890864" class="btn btn-llamar">📞 Llamar</a><a href="https://wa.me/34615890864" class="btn btn-whatsapp">💬 WhatsApp</a><a href="mailto:eventosconserendipia@gmail.com" class="btn btn-email">📧 Email</a></div>
@@ -141,7 +162,7 @@
         document.getElementById("buscador").addEventListener("input", function() {
             const term = this.value.toLowerCase();
             cards.forEach(card => {
-                const name = card.getAttribute("data-nombre").toLowerCase();
+                const name = (card.getAttribute("data-nombre") || card.dataset.search || card.textContent).toLowerCase();
                 card.style.display = name.includes(term) ? "flex" : "none";
             });
         });

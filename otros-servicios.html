@@ -48,6 +48,15 @@
         /* Footer y Disclaimer */
         .disclaimer-box { background-color: #f1f5f9; border-left: 4px solid #64748b; padding: 15px; margin-top: 40px; font-size: 13px; }
         .footer { text-align: center; padding: 25px; color: #64748b; font-size: 12px; }
+    
+        .dir-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin:9px 0;font:600 14px/1.6 system-ui}
+        .dir-links a{color:#145d42;text-decoration:underline;text-underline-offset:3px}
+        .alta-local .direccion-comercio{display:block;overflow-wrap:anywhere;line-height:1.55}
+        .alta-local .btn-maps{background:#e8f1ec;color:#174e37;border:1px solid #cbded2;flex:1}
+        .alta-local .btn-maps:hover{background:#164b36;color:white}
+        .alta-local .fila-contacto,.alta-local .btn-group{display:flex;flex-wrap:wrap;gap:8px}
+        .alta-local .btn{min-width:0;justify-content:center;flex:1}
+        .alta-local .nombre-comercio{overflow-wrap:anywhere}
     </style>
 </head>
 <body>
@@ -69,15 +78,72 @@
             </div>
         </a>
 
-        <input type="text" id="buscador" class="input-buscador" placeholder="🔍 Buscar empresa de eventos...">
+        <input type="text" id="buscador" class="input-buscador" placeholder="🔍 Buscar otros servicios...">
 
         <div class="grid-comercios" id="gridComercios">
-            <div class="tarjeta-comercio" data-nombre="Andrea Comesaña Ruibal">
+            
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Nandini Love Fotografía El Espinar Calle Daniel Ortega 3 921182806" data-search="nandini love fotografia el espinar calle daniel ortega 3 921182806">
+                <div class="nombre-comercio">Nandini Love Fotografía</div><div class="direccion-comercio">El Espinar · Calle Daniel Ortega 3</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921182806" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Nandini+Love+Fotograf%C3%ADa+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Zapatería Acosta El Espinar Plaza la Corredera, 3 921182379" data-search="zapateria acosta el espinar plaza la corredera, 3 921182379">
+                <div class="nombre-comercio">Zapatería Acosta</div><div class="direccion-comercio">El Espinar · Plaza la Corredera, 3</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921182379" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Zapater%C3%ADa+Acosta+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Muebles la Unión San Rafael Carretera Coruña, 5 921171576" data-search="muebles la union san rafael carretera coruna, 5 921171576">
+                <div class="nombre-comercio">Muebles la Unión</div><div class="direccion-comercio">San Rafael · Carretera Coruña, 5</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921171576" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Muebles+la+Uni%C3%B3n+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Modas Scala San Rafael Av. Alto del León, 9 686867070" data-search="modas scala san rafael av. alto del leon, 9 686867070">
+                <div class="nombre-comercio">Modas Scala</div><div class="direccion-comercio">San Rafael · Av. Alto del León, 9</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34686867070" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Modas+Scala+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Aventuras de Algodon El Espinar Calle Antonio Machado, 7 " data-search="aventuras de algodon el espinar calle antonio machado, 7 ">
+                <div class="nombre-comercio">Aventuras de Algodon</div><div class="direccion-comercio">El Espinar · Calle Antonio Machado, 7</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="https://www.google.com/maps/search/?api=1&amp;query=Aventuras+de+Algodon+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="INPOL Servicios Informáticos El Espinar Calle Villa, 7 921182676" data-search="inpol servicios informaticos el espinar calle villa, 7 921182676">
+                <div class="nombre-comercio">INPOL Servicios Informáticos</div><div class="direccion-comercio">El Espinar · Calle Villa, 7</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921182676" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=INPOL+Servicios+Inform%C3%A1ticos+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Muebles Dicas El Espinar Paseo las Peñitas, 22 921181162" data-search="muebles dicas el espinar paseo las penitas, 22 921181162">
+                <div class="nombre-comercio">Muebles Dicas</div><div class="direccion-comercio">El Espinar · Paseo las Peñitas, 22</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921181162" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Muebles+Dicas+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="El Ajuar El Espinar Calle Daniel Ortega, 8 669743817" data-search="el ajuar el espinar calle daniel ortega, 8 669743817">
+                <div class="nombre-comercio">El Ajuar</div><div class="direccion-comercio">El Espinar · Calle Daniel Ortega, 8</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34669743817" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=El+Ajuar+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Kiosco de Prensa Águeda San Rafael Plaza Castilla, s/n 619819364" data-search="kiosco de prensa agueda san rafael plaza castilla, s/n 619819364">
+                <div class="nombre-comercio">Kiosco de Prensa Águeda</div><div class="direccion-comercio">San Rafael · Plaza Castilla, s/n</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34619819364" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Kiosco+de+Prensa+%C3%81gueda+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Muebles Dicas San Rafael Carretera Coruña, 64 921181162" data-search="muebles dicas san rafael carretera coruna, 64 921181162">
+                <div class="nombre-comercio">Muebles Dicas</div><div class="direccion-comercio">San Rafael · Carretera Coruña, 64</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921181162" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Muebles+Dicas+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Zapatillería y Alpargatería Carmen San Rafael Carretera Coruña, 9 Bj A 670915304" data-search="zapatilleria y alpargateria carmen san rafael carretera coruna, 9 bj a 670915304">
+                <div class="nombre-comercio">Zapatillería y Alpargatería Carmen</div><div class="direccion-comercio">San Rafael · Carretera Coruña, 9 Bj A</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34670915304" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Zapatiller%C3%ADa+y+Alpargater%C3%ADa+Carmen+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="El Baúl de Marta El Espinar Calle San Roque, 5 921182287" data-search="el baul de marta el espinar calle san roque, 5 921182287">
+                <div class="nombre-comercio">El Baúl de Marta</div><div class="direccion-comercio">El Espinar · Calle San Roque, 5</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921182287" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=El+Ba%C3%BAl+de+Marta+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Silvereme El Espinar Calle Rosa, 1 921182451" data-search="silvereme el espinar calle rosa, 1 921182451">
+                <div class="nombre-comercio">Silvereme</div><div class="direccion-comercio">El Espinar · Calle Rosa, 1</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921182451" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Silvereme+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Bazar Precio Único San Rafael Av. Alto del León , 9 Bi 691981666" data-search="bazar precio unico san rafael av. alto del leon , 9 bi 691981666">
+                <div class="nombre-comercio">Bazar Precio Único</div><div class="direccion-comercio">San Rafael · Av. Alto del León , 9 Bi</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34691981666" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Bazar+Precio+%C3%9Anico+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+<div class="tarjeta-comercio" data-nombre="Andrea Comesaña Ruibal">
                 <div class="nombre-comercio">Andrea Comesaña Ruibal</div>
                 <a href="https://www.andrearuibal.com" target="_blank" rel="noopener" class="enlace-web">🌐 https://www.andrearuibal.com</a>
                 <div class="contenedor-burbujas">
                     <span class="burbuja-tipo">Traducción jurada en inglés y español</span>
                 </div>
+                <div class="dir-links"><a href="https://www.facebook.com/AndreaTraductora/" target="_blank" rel="noopener noreferrer">Facebook</a></div>
                 <div class="btn-group">
                     <a href="tel:+34625089735" class="btn btn-llamar">📞 Llamar</a>
                     <a href="https://wa.me/34625089735" class="btn btn-whatsapp">💬 WhatsApp</a>
@@ -122,3 +188,16 @@
         <p>© 2026 InfoEspinar. Todos los derechos reservados.</p>
     <p>Contacto: <a href="mailto:infoespinaroficial@gmail.com">infoespinaroficial@gmail.com</a></p>
 </footer>
+<script>
+    const buscar = document.getElementById("buscador");
+    const normalizar = v => v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+    buscar.addEventListener("input", () => {
+        const q = normalizar(buscar.value);
+        document.querySelectorAll(".tarjeta-comercio").forEach(card => {
+            const text = [card.textContent, card.dataset.search, card.dataset.nombre].join(" ");
+            card.style.display = normalizar(text).includes(q) ? "flex" : "none";
+        });
+    });
+</script>
+</body>
+</html>
