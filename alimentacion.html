@@ -81,6 +81,15 @@
 
         .disclaimer-box { background-color: #f1f5f9; border-left: 4px solid #64748b; padding: 15px; margin-top: 40px; font-size: 13px; color: #475569; }
         .footer { text-align: center; padding: 25px; color: #64748b; font-size: 12px; }
+    
+        .dir-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin:9px 0;font:600 14px/1.6 system-ui}
+        .dir-links a{color:#145d42;text-decoration:underline;text-underline-offset:3px}
+        .alta-local .direccion-comercio{display:block;overflow-wrap:anywhere;line-height:1.55}
+        .alta-local .btn-maps{background:#e8f1ec;color:#174e37;border:1px solid #cbded2;flex:1}
+        .alta-local .btn-maps:hover{background:#164b36;color:white}
+        .alta-local .fila-contacto,.alta-local .btn-group{display:flex;flex-wrap:wrap;gap:8px}
+        .alta-local .btn{min-width:0;justify-content:center;flex:1}
+        .alta-local .nombre-comercio{overflow-wrap:anywhere}
     </style>
 </head>
 <body>
@@ -113,7 +122,103 @@
 
         <div class="grid-comercios" id="gridComercios">
             <!-- Tarjeta 1: Frutería Hermanos Fernández -->
-            <div class="tarjeta-comercio" data-nombre="Frutería Hermanos Fernández El Espinar">
+            
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Pescadería la Coruñesa San Rafael Av. Alto del León, 22 921171067" data-search="pescaderia la corunesa san rafael av. alto del leon, 22 921171067">
+                <div class="nombre-comercio">Pescadería la Coruñesa</div><div class="direccion-comercio">San Rafael · Av. Alto del León, 22</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921171067" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Pescader%C3%ADa+la+Coru%C3%B1esa+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Unide Mis Manitas El Espinar Calle la Villa, 12 604920885" data-search="unide mis manitas el espinar calle la villa, 12 604920885">
+                <div class="nombre-comercio">Unide Mis Manitas</div><div class="direccion-comercio">El Espinar · Calle la Villa, 12</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34604920885" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Unide+Mis+Manitas+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="La Charcutería de Ángela San Rafael Av. Alto del León, 26. Local 6 615968927" data-search="la charcuteria de angela san rafael av. alto del leon, 26. local 6 615968927">
+                <div class="nombre-comercio">La Charcutería de Ángela</div><div class="direccion-comercio">San Rafael · Av. Alto del León, 26. Local 6</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34615968927" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=La+Charcuter%C3%ADa+de+%C3%81ngela+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="DIA San Rafael Av. Alto del León, 56 " data-search="dia san rafael av. alto del leon, 56 ">
+                <div class="nombre-comercio">DIA</div><div class="direccion-comercio">San Rafael · Av. Alto del León, 56</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="https://www.google.com/maps/search/?api=1&amp;query=DIA+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Melonsamur El Espinar Frutería · Calle la Villa, 9 Bajo 921182477" data-search="melonsamur el espinar fruteria · calle la villa, 9 bajo 921182477">
+                <div class="nombre-comercio">Melonsamur</div><div class="direccion-comercio">El Espinar · Frutería · Calle la Villa, 9 Bajo</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921182477" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Melonsamur+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Udaco El Espinar Av. Hontanilla, 12 921181838" data-search="udaco el espinar av. hontanilla, 12 921181838">
+                <div class="nombre-comercio">Udaco</div><div class="direccion-comercio">El Espinar · Av. Hontanilla, 12</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921181838" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Udaco+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Carrefour El Espinar Calle Alcalde Don Mariano Gomez, 2 " data-search="carrefour el espinar calle alcalde don mariano gomez, 2 ">
+                <div class="nombre-comercio">Carrefour</div><div class="direccion-comercio">El Espinar · Calle Alcalde Don Mariano Gomez, 2</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="https://www.google.com/maps/search/?api=1&amp;query=Carrefour+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Frutería la Sierra San Rafael Calle San José, 1 632752631" data-search="fruteria la sierra san rafael calle san jose, 1 632752631">
+                <div class="nombre-comercio">Frutería la Sierra</div><div class="direccion-comercio">San Rafael · Calle San José, 1</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34632752631" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Fruter%C3%ADa+la+Sierra+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="DIA El Espinar Calle San Roque, 37 921183463" data-search="dia el espinar calle san roque, 37 921183463">
+                <div class="nombre-comercio">DIA</div><div class="direccion-comercio">El Espinar · Calle San Roque, 37</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921183463" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=DIA+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Pescadería Guadaño San Rafael Pescadería 921172183" data-search="pescaderia guadano san rafael pescaderia 921172183">
+                <div class="nombre-comercio">Pescadería Guadaño</div><div class="direccion-comercio">San Rafael · Pescadería</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921172183" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Pescader%C3%ADa+Guada%C3%B1o+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Tu Vida Sana San Rafael Frutas y verduras · Av. Alto del León, 16 631410850" data-search="tu vida sana san rafael frutas y verduras · av. alto del leon, 16 631410850">
+                <div class="nombre-comercio">Tu Vida Sana</div><div class="direccion-comercio">San Rafael · Frutas y verduras · Av. Alto del León, 16</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34631410850" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Tu+Vida+Sana+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Alimentación Alba El Espinar Paseo de las Peñitas, 22 " data-search="alimentacion alba el espinar paseo de las penitas, 22 ">
+                <div class="nombre-comercio">Alimentación Alba</div><div class="direccion-comercio">El Espinar · Paseo de las Peñitas, 22</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="https://www.google.com/maps/search/?api=1&amp;query=Alimentaci%C3%B3n+Alba+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Carnicería la Selecta El Espinar Calle la Villa, 15 921051609" data-search="carniceria la selecta el espinar calle la villa, 15 921051609">
+                <div class="nombre-comercio">Carnicería la Selecta</div><div class="direccion-comercio">El Espinar · Calle la Villa, 15</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921051609" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Carnicer%C3%ADa+la+Selecta+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Carnicería Pepín El Espinar Calle Real, 8 921182247" data-search="carniceria pepin el espinar calle real, 8 921182247">
+                <div class="nombre-comercio">Carnicería Pepín</div><div class="direccion-comercio">El Espinar · Calle Real, 8</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921182247" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Carnicer%C3%ADa+Pep%C3%ADn+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Frutas Teo San Rafael Av. Alto del León, 18 921171714" data-search="frutas teo san rafael av. alto del leon, 18 921171714">
+                <div class="nombre-comercio">Frutas Teo</div><div class="direccion-comercio">San Rafael · Av. Alto del León, 18</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921171714" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Frutas+Teo+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Carnicería Pepín San Rafael Carretera Coruña, 12 921171074" data-search="carniceria pepin san rafael carretera coruna, 12 921171074">
+                <div class="nombre-comercio">Carnicería Pepín</div><div class="direccion-comercio">San Rafael · Carretera Coruña, 12</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921171074" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Carnicer%C3%ADa+Pep%C3%ADn+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Carnicería Moisés San Rafael Av. Alto del León, 22 921171166" data-search="carniceria moises san rafael av. alto del leon, 22 921171166">
+                <div class="nombre-comercio">Carnicería Moisés</div><div class="direccion-comercio">San Rafael · Av. Alto del León, 22</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921171166" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Carnicer%C3%ADa+Mois%C3%A9s+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Autoservicio Marta El Espinar Calle San Juan, 4 921181664" data-search="autoservicio marta el espinar calle san juan, 4 921181664">
+                <div class="nombre-comercio">Autoservicio Marta</div><div class="direccion-comercio">El Espinar · Calle San Juan, 4</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921181664" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Autoservicio+Marta+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Lupa Supermercados El Espinar Calle Giner de los Ríos, 1 " data-search="lupa supermercados el espinar calle giner de los rios, 1 ">
+                <div class="nombre-comercio">Lupa Supermercados</div><div class="direccion-comercio">El Espinar · Calle Giner de los Ríos, 1</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="https://www.google.com/maps/search/?api=1&amp;query=Lupa+Supermercados+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Isaías Carnicería El Espinar Calle San Roque, 5 921181848" data-search="isaias carniceria el espinar calle san roque, 5 921181848">
+                <div class="nombre-comercio">Isaías Carnicería</div><div class="direccion-comercio">El Espinar · Calle San Roque, 5</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921181848" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Isa%C3%ADas+Carnicer%C3%ADa+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Como en Casa San Rafael Carretera Segovia, 4 L 3 643466827" data-search="como en casa san rafael carretera segovia, 4 l 3 643466827">
+                <div class="nombre-comercio">Como en Casa</div><div class="direccion-comercio">San Rafael · Carretera Segovia, 4 L 3</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34643466827" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Como+en+Casa+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Supermercado Suma San Rafael Carretera de la Coruña, 14 921171499" data-search="supermercado suma san rafael carretera de la coruna, 14 921171499">
+                <div class="nombre-comercio">Supermercado Suma</div><div class="direccion-comercio">San Rafael · Carretera de la Coruña, 14</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921171499" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Supermercado+Suma+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Maltman Brewing El Espinar Cerveza artesana 633065423" data-search="maltman brewing el espinar cerveza artesana 633065423">
+                <div class="nombre-comercio">Maltman Brewing</div><div class="direccion-comercio">El Espinar · Cerveza artesana</div><div class="dir-links"><a href="https://www.facebook.com/maltmanbrewing/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.instagram.com/maltmanbrewing/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://maltmanbrewing.com/" target="_blank" rel="noopener noreferrer">Web</a><a href="https://www.alimentosdesegovia.es/wp-content/uploads/2026/02/Catalogo-Alimentos-de-Segovia-2026.pdf" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34633065423" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Maltman+Brewing+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="La Fábrica de Oro El Espinar Cerveza artesana 657987717" data-search="la fabrica de oro el espinar cerveza artesana 657987717">
+                <div class="nombre-comercio">La Fábrica de Oro</div><div class="direccion-comercio">El Espinar · Cerveza artesana</div><div class="dir-links"><a href="https://www.alimentosdesegovia.es/wp-content/uploads/2026/02/Catalogo-Alimentos-de-Segovia-2026.pdf" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34657987717" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=La+F%C3%A1brica+de+Oro+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+<div class="tarjeta-comercio" data-nombre="Frutería Hermanos Fernández El Espinar">
                 <div class="nombre-comercio">Frutería Hermanos Fernández</div>
                 <div class="direccion-comercio">📍 Calle Real, 6, 40400, El Espinar, Segovia</div>
                 <div class="btn-group">

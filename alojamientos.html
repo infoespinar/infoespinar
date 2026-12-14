@@ -314,6 +314,15 @@
             border-top: 3px solid #2d6a8f;
         }
         .footer a { color: #7dd3fc; text-decoration: none; font-weight: 700; }
+    
+        .dir-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin:9px 0;font:600 14px/1.6 system-ui}
+        .dir-links a{color:#145d42;text-decoration:underline;text-underline-offset:3px}
+        .alta-local .direccion-comercio{display:block;overflow-wrap:anywhere;line-height:1.55}
+        .alta-local .btn-maps{background:#e8f1ec;color:#174e37;border:1px solid #cbded2;flex:1}
+        .alta-local .btn-maps:hover{background:#164b36;color:white}
+        .alta-local .fila-contacto,.alta-local .btn-group{display:flex;flex-wrap:wrap;gap:8px}
+        .alta-local .btn{min-width:0;justify-content:center;flex:1}
+        .alta-local .nombre-comercio{overflow-wrap:anywhere}
     </style>
 </head>
 <body>
@@ -355,7 +364,47 @@
 
         <div class="grid-comercios" id="gridComercios">
 
-            <div class="tarjeta-comercio" data-search="aude real estate san rafael gutierrez mellado inmobiliaria idealista alquiler venta compra pisos chalet alojamiento vivienda casas propiedades">
+            
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Hotel Apartamento La Serrata San Rafael Calle Segovia 6 629994625" data-search="hotel apartamento la serrata san rafael calle segovia 6 629994625">
+                <div class="info-comercio"><div class="nombre-comercio">Hotel Apartamento La Serrata</div><div class="direccion-comercio">San Rafael · Calle Segovia 6</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/registro-de-turismo-de-castilla-y-leon/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34629994625" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Hotel+Apartamento+La+Serrata+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Finca Villa Ángeles San Rafael Travesía Alto del León 69 615299721" data-search="finca villa angeles san rafael travesia alto del leon 69 615299721">
+                <div class="info-comercio"><div class="nombre-comercio">Finca Villa Ángeles</div><div class="direccion-comercio">San Rafael · Travesía Alto del León 69</div><div class="dir-links"><a href="https://www.fincavillaangeles.com/" target="_blank" rel="noopener noreferrer">Web</a><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/registro-de-turismo-de-castilla-y-leon/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34615299721" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Finca+Villa+%C3%81ngeles+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-gu" data-nombre="Casa Rural Los Labradores Gudillos Calle Gudillos 9 921171333" data-search="casa rural los labradores gudillos calle gudillos 9 921171333">
+                <div class="info-comercio"><div class="nombre-comercio">Casa Rural Los Labradores</div><div class="direccion-comercio">Gudillos · Calle Gudillos 9</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/registro-de-turismo-de-castilla-y-leon/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34921171333" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Casa+Rural+Los+Labradores+Gudillos+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Hostal Marino El Espinar Calle Marqués de Perales, 11 921182339" data-search="hostal marino el espinar calle marques de perales, 11 921182339">
+                <div class="info-comercio"><div class="nombre-comercio">Hostal Marino</div><div class="direccion-comercio">El Espinar · Calle Marqués de Perales, 11</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/registro-de-turismo-de-castilla-y-leon/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34921182339" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Hostal+Marino+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="La Finca de Aurora San Rafael Vivienda turística 689083394" data-search="la finca de aurora san rafael vivienda turistica 689083394">
+                <div class="info-comercio"><div class="nombre-comercio">La Finca de Aurora</div><div class="direccion-comercio">San Rafael · Vivienda turística</div><div class="dir-links"><a href="https://lafincadeaurora.es/" target="_blank" rel="noopener noreferrer">Web</a><a href="https://lafincadeaurora.es/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34689083394" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=La+Finca+de+Aurora+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-le" data-nombre="El Sitio de mi Recreo I La Estación de El Espinar Calle Chatún, 10 607430983" data-search="el sitio de mi recreo i la estacion de el espinar calle chatun, 10 607430983">
+                <div class="info-comercio"><div class="nombre-comercio">El Sitio de mi Recreo I</div><div class="direccion-comercio">La Estación de El Espinar · Calle Chatún, 10</div><div class="dir-links"><a href="https://sitiodemirecreo.es/" target="_blank" rel="noopener noreferrer">Web</a><a href="https://elespinar.es/guia-de-servicios/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34607430983" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=El+Sitio+de+mi+Recreo+I+La+Estaci%C3%B3n+de+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="El Sitio de mi Recreo II San Rafael Calle Carlos Mendoza, 20 607430983" data-search="el sitio de mi recreo ii san rafael calle carlos mendoza, 20 607430983">
+                <div class="info-comercio"><div class="nombre-comercio">El Sitio de mi Recreo II</div><div class="direccion-comercio">San Rafael · Calle Carlos Mendoza, 20</div><div class="dir-links"><a href="https://sitiodemirecreo.es/" target="_blank" rel="noopener noreferrer">Web</a><a href="https://elespinar.es/guia-de-servicios/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34607430983" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=El+Sitio+de+mi+Recreo+II+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="El Árbol del Lilo El Espinar Vivienda turística · Paseo de las Peñitas " data-search="el arbol del lilo el espinar vivienda turistica · paseo de las penitas ">
+                <div class="info-comercio"><div class="nombre-comercio">El Árbol del Lilo</div><div class="direccion-comercio">El Espinar · Vivienda turística · Paseo de las Peñitas</div><div class="dir-links"><a href="https://elespinar.es/guia-de-servicios/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="https://www.google.com/maps/search/?api=1&amp;query=El+%C3%81rbol+del+Lilo+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Casa Luna 42 El Espinar Alojamiento turístico 609001089" data-search="casa luna 42 el espinar alojamiento turistico 609001089">
+                <div class="info-comercio"><div class="nombre-comercio">Casa Luna 42</div><div class="direccion-comercio">El Espinar · Alojamiento turístico</div><div class="dir-links"><a href="https://elespinar.es/guia-de-servicios/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34609001089" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Casa+Luna+42+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-la" data-nombre="Inmobiliaria Los Ángeles de San Rafael Los Ángeles de San Rafael Viviendas 921171242" data-search="inmobiliaria los angeles de san rafael los angeles de san rafael viviendas 921171242">
+                <div class="info-comercio"><div class="nombre-comercio">Inmobiliaria Los Ángeles de San Rafael</div><div class="direccion-comercio">Los Ángeles de San Rafael · Viviendas</div><div class="dir-links"><a href="https://angelesdesanrafael.com/" target="_blank" rel="noopener noreferrer">Web</a><a href="https://angelesdesanrafael.com/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34921171242" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Inmobiliaria+Los+%C3%81ngeles+de+San+Rafael+Los+%C3%81ngeles+de+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+<div class="tarjeta-comercio" data-search="aude real estate san rafael gutierrez mellado inmobiliaria idealista alquiler venta compra pisos chalet alojamiento vivienda casas propiedades">
                 <div class="info-comercio">
                     <div class="nombre-comercio">Aude Real Estate</div>
                     <a href="https://www.idealista.com/pro/aude-real-estate/" target="_blank" rel="noopener" class="enlace-web">🌐 Catálogo en Idealista</a>
@@ -376,7 +425,8 @@
                     <a href="http://www.casaruralelespinar.com/" target="_blank" rel="noopener" class="enlace-web">🌐 casaruralelespinar.com</a>
                     <span class="burbuja-nucleo">La Estación</span>
                     <div class="direccion-comercio">📍 C. Molino del Bosque, 2, La Estación</div>
-                    <div class="bloque-botones">
+                    <div class="dir-links"><a href="https://www.facebook.com/Casaruralelespinar/" target="_blank" rel="noopener noreferrer">Facebook</a></div>
+                <div class="bloque-botones">
                         <div class="fila-contacto">
                             <a href="tel:+34636316588" class="btn btn-llamar">📞 Llamar</a>
                             <a href="https://wa.me/34636316588" target="_blank" rel="noopener" class="btn btn-whatsapp">💬 WhatsApp</a>
@@ -568,7 +618,8 @@
                     <a href="https://www.aldahotels.es/hoteles/castilla-y-leon/segovia/el-espinar-segovia/hotel-alda-el-espinar" target="_blank" rel="noopener" class="enlace-web">🌐 aldahotels.es</a>
                     <span class="burbuja-nucleo">El Espinar</span>
                     <div class="direccion-comercio">📍 Ctra. El Espinar, Km. 66,6, El Espinar</div>
-                    <div class="bloque-botones">
+                    <div class="dir-links"><a href="https://www.facebook.com/AldaHotels/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.instagram.com/aldahotels/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
+                <div class="bloque-botones">
                         <div class="fila-contacto">
                             <a href="tel:+34921920289" class="btn btn-llamar">📞 Llamar</a>
                             <a href="https://wa.me/34881092929" target="_blank" rel="noopener" class="btn btn-whatsapp">💬 WhatsApp</a>
@@ -585,7 +636,8 @@
                     <a href="https://www.airclubreservas.es/es/" target="_blank" rel="noopener" class="enlace-web">🌐 airclubreservas.es</a>
                     <span class="burbuja-nucleo">LASR</span>
                     <div class="direccion-comercio">📍 C. Río Tajo s/n, Los Ángeles de San Rafael</div>
-                    <div class="bloque-botones">
+                    <div class="dir-links"><a href="https://www.facebook.com/HotelSegoviaSierra/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.instagram.com/hotelsegoviasierradeguadarrama" target="_blank" rel="noopener noreferrer">Instagram</a></div>
+                <div class="bloque-botones">
                         <div class="fila-contacto">
                             <a href="tel:+34921195800" class="btn btn-llamar">📞 Llamar</a>
                         </div>

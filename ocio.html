@@ -49,6 +49,15 @@
 
         .disclaimer-box { background-color: #f1f5f9; border-left: 4px solid #64748b; padding: 15px; margin-top: 40px; font-size: 13px; color: #475569; }
         .footer { text-align: center; padding: 25px; color: #64748b; font-size: 12px; }
+    
+        .dir-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin:9px 0;font:600 14px/1.6 system-ui}
+        .dir-links a{color:#145d42;text-decoration:underline;text-underline-offset:3px}
+        .alta-local .direccion-comercio{display:block;overflow-wrap:anywhere;line-height:1.55}
+        .alta-local .btn-maps{background:#e8f1ec;color:#174e37;border:1px solid #cbded2;flex:1}
+        .alta-local .btn-maps:hover{background:#164b36;color:white}
+        .alta-local .fila-contacto,.alta-local .btn-group{display:flex;flex-wrap:wrap;gap:8px}
+        .alta-local .btn{min-width:0;justify-content:center;flex:1}
+        .alta-local .nombre-comercio{overflow-wrap:anywhere}
     </style>
 </head>
 <body>
@@ -73,7 +82,23 @@
         <input type="text" id="buscador" class="input-buscador" placeholder="🔍 Buscar actividades, deporte o cultura...">
 
         <div class="grid-comercios" id="gridComercios">
-            <div class="tarjeta-comercio" data-nombre="Escuela de Danza Laura Sánchez">
+            
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="OTEA · Colectivo Azálvaro El Espinar Patrimonio natural y cultural 627744694" data-search="otea · colectivo azalvaro el espinar patrimonio natural y cultural 627744694">
+                <div class="nombre-comercio">OTEA · Colectivo Azálvaro</div><div class="direccion-comercio">El Espinar · Patrimonio natural y cultural</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/registro-de-turismo-de-castilla-y-leon/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34627744694" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=OTEA+%C2%B7+Colectivo+Az%C3%A1lvaro+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Pinopark La Casona San Rafael Turismo activo 649841133" data-search="pinopark la casona san rafael turismo activo 649841133">
+                <div class="nombre-comercio">Pinopark La Casona</div><div class="direccion-comercio">San Rafael · Turismo activo</div><div class="dir-links"><a href="https://fincalacasonadelpinar.com/" target="_blank" rel="noopener noreferrer">Web</a><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/registro-de-turismo-de-castilla-y-leon/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34649841133" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Pinopark+La+Casona+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-la" data-nombre="Air Sport Club Los Ángeles de San Rafael Gimnasio 921195895" data-search="air sport club los angeles de san rafael gimnasio 921195895">
+                <div class="nombre-comercio">Air Sport Club</div><div class="direccion-comercio">Los Ángeles de San Rafael · Gimnasio</div><div class="dir-links"><a href="https://angelesdesanrafael.com/gimnasio/" target="_blank" rel="noopener noreferrer">Web</a><a href="https://angelesdesanrafael.com/gimnasio/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921195895" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Air+Sport+Club+Los+%C3%81ngeles+de+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-la" data-nombre="CableSki Madrid Los Ángeles de San Rafael Wakeboard y esquí acuático 676999400" data-search="cableski madrid los angeles de san rafael wakeboard y esqui acuatico 676999400">
+                <div class="nombre-comercio">CableSki Madrid</div><div class="direccion-comercio">Los Ángeles de San Rafael · Wakeboard y esquí acuático</div><div class="dir-links"><a href="https://angelesdesanrafael.com/cableski/" target="_blank" rel="noopener noreferrer">Web</a><a href="https://angelesdesanrafael.com/cableski/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34676999400" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=CableSki+Madrid+Los+%C3%81ngeles+de+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+<div class="tarjeta-comercio" data-nombre="Escuela de Danza Laura Sánchez">
                 <div class="nombre-comercio">Escuela de Danza Laura Sánchez</div>
                 <div class="direccion-comercio">📍 P.º de las Peñitas, 9, El Espinar</div>
                 <div class="btn-group"><a href="tel:+34653428069" class="btn btn-llamar">📞 Llamar</a><a href="https://wa.me/34653428069" class="btn btn-whatsapp">💬 WhatsApp</a></div>
@@ -82,6 +107,7 @@
                 <div class="nombre-comercio">Danzartes Artes Escénicas</div>
                 <a href="https://espaciodanzartes.com/" class="enlace-web">🌐 espaciodanzartes.com</a>
                 <div class="direccion-comercio">📍 Carr. de La Garganta, La Estación</div>
+                <div class="dir-links"><a href="https://www.facebook.com/espacio.danzartes" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.instagram.com/espacio.danzartes/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
                 <div class="btn-group"><a href="tel:+34648040374" class="btn btn-llamar">📞 Llamar</a><a href="https://wa.me/34648040374" class="btn btn-whatsapp">💬 WhatsApp</a></div>
             </div>
             <div class="tarjeta-comercio" data-nombre="Taller Bicicletas Golpe de Pedal">
@@ -98,6 +124,7 @@
             <div class="tarjeta-comercio" data-nombre="Buceo Mindfulness">
                 <div class="nombre-comercio">Buceo Mindfulness</div>
                 <a href="https://www.buceomindfulness.com/" class="enlace-web">🌐 www.buceomindfulness.com/</a>
+                <div class="dir-links"><a href="https://www.facebook.com/Submarinismo.Mindfulness/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.instagram.com/mindful_divers/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
                 <div class="btn-group"><a href="tel:+34615125580" class="btn btn-llamar">📞 Llamar</a><a href="https://wa.me/34615125580" class="btn btn-whatsapp">💬 WhatsApp</a><a href="mailto:info@buceomindfulness.com" class="btn btn-email">📧 Email</a></div>
             </div>
               <div class="tarjeta-comercio" data-nombre="Air Golf Club">
@@ -109,12 +136,14 @@
                 <div class="nombre-comercio">Ebizing</div>
                 <a href="http://www.ebizing.es/" class="enlace-web">🌐 ebizing.es</a>
                 <div class="direccion-comercio">📍 P.º de las Peñitas, 15, El Espinar</div>
+                <div class="dir-links"><a href="https://www.facebook.com/E-Bizing-612172428950856/" target="_blank" rel="noopener noreferrer">Facebook</a></div>
                 <div class="btn-group"><a href="tel:+34639642271" class="btn btn-llamar">📞 Llamar</a></div>
             </div>
             <div class="tarjeta-comercio" data-nombre="De Pino a Pino San Rafael">
                 <div class="nombre-comercio">De Pino a Pino</div>
                 <a href="http://www.depinoapino.com/" class="enlace-web">🌐 depinoapino.com</a>
                 <div class="direccion-comercio">📍 P.º Quintana, 50, San Rafael</div>
+                <div class="dir-links"><a href="https://www.facebook.com/de-Pino-a-Pino-598055857006892/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.instagram.com/depinoapinosanrafael" target="_blank" rel="noopener noreferrer">Instagram</a></div>
                 <div class="btn-group"><a href="tel:+34659454568" class="btn btn-llamar">📞 Llamar</a><a href="https://wa.me/34659454568" class="btn btn-whatsapp">💬 WhatsApp</a></div>
             </div>
         </div>

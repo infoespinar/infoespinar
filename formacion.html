@@ -87,6 +87,15 @@
 
         .disclaimer-box { background-color: #f1f5f9; border-left: 4px solid #64748b; padding: 15px; margin-top: 40px; font-size: 13px; color: #475569; }
         .footer { text-align: center; padding: 25px; color: #64748b; font-size: 12px; }
+    
+        .dir-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin:9px 0;font:600 14px/1.6 system-ui}
+        .dir-links a{color:#145d42;text-decoration:underline;text-underline-offset:3px}
+        .alta-local .direccion-comercio{display:block;overflow-wrap:anywhere;line-height:1.55}
+        .alta-local .btn-maps{background:#e8f1ec;color:#174e37;border:1px solid #cbded2;flex:1}
+        .alta-local .btn-maps:hover{background:#164b36;color:white}
+        .alta-local .fila-contacto,.alta-local .btn-group{display:flex;flex-wrap:wrap;gap:8px}
+        .alta-local .btn{min-width:0;justify-content:center;flex:1}
+        .alta-local .nombre-comercio{overflow-wrap:anywhere}
     </style>
 </head>
 <body>
@@ -118,7 +127,51 @@
         <input type="text" id="buscador" class="input-buscador" placeholder="🔍 Buscar centro o formación...">
 
         <div class="grid-comercios" id="gridComercios">
-            <div class="tarjeta-comercio" data-nombre="Autoescuela Teodoro González Sanz">
+            
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="CRA San Rafael San Rafael Calle Carlos Mendoza 921171887" data-search="cra san rafael san rafael calle carlos mendoza 921171887">
+                <div class="nombre-comercio">CRA San Rafael</div><div class="direccion-comercio">San Rafael · Calle Carlos Mendoza</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/directorio-de-centros-docentes/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921171887" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=CRA+San+Rafael+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Centro de Adultos de El Espinar El Espinar El Arenal 921183106" data-search="centro de adultos de el espinar el espinar el arenal 921183106">
+                <div class="nombre-comercio">Centro de Adultos de El Espinar</div><div class="direccion-comercio">El Espinar · El Arenal</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/directorio-de-centros-docentes/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921183106" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Centro+de+Adultos+de+El+Espinar+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Escuela de Música de El Espinar El Espinar Cantarranas, 10 · Centralita municipal 921181700" data-search="escuela de musica de el espinar el espinar cantarranas, 10 · centralita municipal 921181700">
+                <div class="nombre-comercio">Escuela de Música de El Espinar</div><div class="direccion-comercio">El Espinar · Cantarranas, 10 · Centralita municipal</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/directorio-de-centros-docentes/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921181700" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Escuela+de+M%C3%BAsica+de+El+Espinar+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="CEIP Arcipreste de Hita El Espinar Castilla y León, 41 921181519" data-search="ceip arcipreste de hita el espinar castilla y leon, 41 921181519">
+                <div class="nombre-comercio">CEIP Arcipreste de Hita</div><div class="direccion-comercio">El Espinar · Castilla y León, 41</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/directorio-de-centros-docentes/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921181519" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=CEIP+Arcipreste+de+Hita+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Campus ALSA EDX El Espinar Transporte y logística · Polígono La Pililla 921183166" data-search="campus alsa edx el espinar transporte y logistica · poligono la pililla 921183166">
+                <div class="nombre-comercio">Campus ALSA EDX</div><div class="direccion-comercio">El Espinar · Transporte y logística · Polígono La Pililla</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/directorio-de-centros-docentes/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921183166" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Campus+ALSA+EDX+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="IES María Zambrano El Espinar Santa Quiteria 921524563" data-search="ies maria zambrano el espinar santa quiteria 921524563">
+                <div class="nombre-comercio">IES María Zambrano</div><div class="direccion-comercio">El Espinar · Santa Quiteria</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/directorio-de-centros-docentes/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921524563" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=IES+Mar%C3%ADa+Zambrano+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Escuela Infantil Municipal de El Espinar El Espinar Educación infantil 683242377" data-search="escuela infantil municipal de el espinar el espinar educacion infantil 683242377">
+                <div class="nombre-comercio">Escuela Infantil Municipal de El Espinar</div><div class="direccion-comercio">El Espinar · Educación infantil</div><div class="dir-links"><a href="https://elespinar.es/directorio-telefonico/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34683242377" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Escuela+Infantil+Municipal+de+El+Espinar+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-sr" data-nombre="Escuela Infantil Municipal de San Rafael San Rafael Educación infantil 630878112" data-search="escuela infantil municipal de san rafael san rafael educacion infantil 630878112">
+                <div class="nombre-comercio">Escuela Infantil Municipal de San Rafael</div><div class="direccion-comercio">San Rafael · Educación infantil</div><div class="dir-links"><a href="https://elespinar.es/directorio-telefonico/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34630878112" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Escuela+Infantil+Municipal+de+San+Rafael+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-la" data-nombre="Escuela de Golf ASR Los Ángeles de San Rafael Clases de golf 921312213" data-search="escuela de golf asr los angeles de san rafael clases de golf 921312213">
+                <div class="nombre-comercio">Escuela de Golf ASR</div><div class="direccion-comercio">Los Ángeles de San Rafael · Clases de golf</div><div class="dir-links"><a href="https://angelesdesanrafael.com/campo-de-golf-18-hoyos/escuela-de-golf-asr/" target="_blank" rel="noopener noreferrer">Web</a><a href="https://angelesdesanrafael.com/campo-de-golf-18-hoyos/escuela-de-golf-asr/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34921312213" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Escuela+de+Golf+ASR+Los+%C3%81ngeles+de+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-le" data-nombre="DanzArtes La Estación de El Espinar Clases de danza 648040374" data-search="danzartes la estacion de el espinar clases de danza 648040374">
+                <div class="nombre-comercio">DanzArtes</div><div class="direccion-comercio">La Estación de El Espinar · Clases de danza</div><div class="dir-links"><a href="https://www.facebook.com/espacio.danzartes" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.instagram.com/espacio.danzartes/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://espaciodanzartes.com/" target="_blank" rel="noopener noreferrer">Web</a><a href="https://espaciodanzartes.com/" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34648040374" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=DanzArtes+La+Estaci%C3%B3n+de+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-la" data-nombre="GG Studio Nails Los Ángeles de San Rafael Academia online de uñas 672863672" data-search="gg studio nails los angeles de san rafael academia online de unas 672863672">
+                <div class="nombre-comercio">GG Studio Nails</div><div class="direccion-comercio">Los Ángeles de San Rafael · Academia online de uñas</div><div class="dir-links"><a href="https://www.instagram.com/nailsbygreci/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.ggstudionails.com/academia.html" target="_blank" rel="noopener noreferrer">Web</a><a href="https://www.ggstudionails.com/academia.html" rel="noopener noreferrer" target="_blank">Fuente</a></div><div class="btn-group"><a href="tel:+34672863672" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=GG+Studio+Nails+Los+%C3%81ngeles+de+San+Rafael+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div>
+            </div>
+<div class="tarjeta-comercio" data-nombre="Autoescuela Teodoro González Sanz">
                 <div class="nombre-comercio">Autoescuela Teodoro González Sanz</div>
                 <a href="https://autoescuelateodoro.es/" class="enlace-web">🌐 autoescuelateodoro.es</a>
                 <div class="direccion-comercio">📍 C. Real, 36, El Espinar</div>
@@ -129,6 +182,7 @@
                 <div class="nombre-comercio">Autoescuela Guadarrama</div>
                 <a href="https://www.autoescuelaguadarrama.com/" class="enlace-web">🌐 autoescuelaguadarrama.com</a>
                 <div class="direccion-comercio">📍 Av. Hontanilla, 16, El Espinar</div>
+                <div class="dir-links"><a href="https://www.facebook.com/autoescuelasguadarrama/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.instagram.com/autoescuelaguadarrama/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
                 <div class="btn-group">
                     <a href="tel:+34635434229" class="btn btn-llamar">📞 Llamar</a>
                     <a href="https://wa.me/34635434229" class="btn btn-whatsapp">💬 WhatsApp</a>

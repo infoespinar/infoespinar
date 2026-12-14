@@ -379,6 +379,15 @@
             border-top: 3px solid var(--cobre);
         }
         .footer a { color: #67d3e8; text-decoration: none; font-weight: 600; }
+    
+        .dir-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin:9px 0;font:600 14px/1.6 system-ui}
+        .dir-links a{color:#145d42;text-decoration:underline;text-underline-offset:3px}
+        .alta-local .direccion-comercio{display:block;overflow-wrap:anywhere;line-height:1.55}
+        .alta-local .btn-maps{background:#e8f1ec;color:#174e37;border:1px solid #cbded2;flex:1}
+        .alta-local .btn-maps:hover{background:#164b36;color:white}
+        .alta-local .fila-contacto,.alta-local .btn-group{display:flex;flex-wrap:wrap;gap:8px}
+        .alta-local .btn{min-width:0;justify-content:center;flex:1}
+        .alta-local .nombre-comercio{overflow-wrap:anywhere}
     </style>
 </head>
 <body>
@@ -431,13 +440,22 @@
 
         <div class="grid-comercios" id="gridReformas">
 
-            <div class="tarjeta-comercio nucleo-sr" data-search="carpinteria y reformas alejandro madera armarios puertas cocinas suelos tarimas san rafael puente">
+            
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Cristalería Hermanos Turrero Muñoz El Espinar Polígono Industrial los Llanos 680791293" data-search="cristaleria hermanos turrero munoz el espinar poligono industrial los llanos 680791293">
+                <div class="info-comercio"><div class="nombre-comercio">Cristalería Hermanos Turrero Muñoz</div><div class="direccion-comercio"><span class="chip-nucleo chip-ee">El Espinar</span> · Polígono Industrial los Llanos</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34680791293" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Cristaler%C3%ADa+Hermanos+Turrero+Mu%C3%B1oz+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="Hécelan El Espinar Reformas · Calle Bruno Ortega, 9 678610971" data-search="hecelan el espinar reformas · calle bruno ortega, 9 678610971">
+                <div class="info-comercio"><div class="nombre-comercio">Hécelan</div><div class="direccion-comercio"><span class="chip-nucleo chip-ee">El Espinar</span> · Reformas · Calle Bruno Ortega, 9</div><div class="dir-links"><a href="https://www.facebook.com/H%C3%A9celan-255787234574709" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.hecelan.es/" target="_blank" rel="noopener noreferrer">Web</a><a href="https://www.hecelan.es/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34678610971" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=H%C3%A9celan+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+<div class="tarjeta-comercio nucleo-sr" data-search="carpinteria y reformas alejandro madera armarios puertas cocinas suelos tarimas san rafael puente">
                 <div class="info-comercio">
                     <div class="nombre-comercio">Carpintería y Reformas Alejandro</div>
                     <a href="http://carpinteriayreformas.es/" target="_blank" rel="noopener" class="enlace-web"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>carpinteriayreformas.es</a>
                     <span class="chip-nucleo chip-sr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>San Rafael</span>
                     <div class="direccion-comercio"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>C. Puente, 2, San Rafael</div>
-                    <div class="bloque-botones">
+                    <div class="dir-links"><a href="https://www.facebook.com/Carpinteria-Alejandro-Gomez-104811997638556" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.instagram.com/carpinteriayalbanileria9/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
+                <div class="bloque-botones">
                         <div class="fila-contacto">
                             <a href="tel:+34651019227" class="btn btn-llamar"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Llamar</a>
                             <a href="https://wa.me/34651019227" target="_blank" rel="noopener" class="btn btn-whatsapp"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>WhatsApp</a>
@@ -532,7 +550,8 @@
                     <a href="http://www.reforpiq.com" target="_blank" rel="noopener" class="enlace-web"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>reforpiq.com</a>
                     <span class="chip-nucleo chip-ee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>El Espinar</span>
                     <div class="direccion-comercio"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>El Espinar</div>
-                    <div class="bloque-botones">
+                    <div class="dir-links"><a href="https://www.facebook.com/profile.php?id=61558761923408" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.instagram.com/reforpiq" target="_blank" rel="noopener noreferrer">Instagram</a></div>
+                <div class="bloque-botones">
                         <div class="fila-contacto">
                             <a href="tel:+34622755765" class="btn btn-llamar"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Llamar</a>
                             <a href="https://wa.me/34622755765?text=Hola%2C%20contactaba%20con%20Reforpiq%20a%20trav%C3%A9s%20de%20InfoEspinar." target="_blank" rel="noopener" class="btn btn-whatsapp"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>WhatsApp</a>

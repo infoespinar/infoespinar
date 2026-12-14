@@ -382,6 +382,15 @@
             line-height: 1.7;
         }
         .footer a { color: #f0e2d3; text-decoration: none; font-weight: 600; }
+    
+        .dir-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin:9px 0;font:600 14px/1.6 system-ui}
+        .dir-links a{color:#145d42;text-decoration:underline;text-underline-offset:3px}
+        .alta-local .direccion-comercio{display:block;overflow-wrap:anywhere;line-height:1.55}
+        .alta-local .btn-maps{background:#e8f1ec;color:#174e37;border:1px solid #cbded2;flex:1}
+        .alta-local .btn-maps:hover{background:#164b36;color:white}
+        .alta-local .fila-contacto,.alta-local .btn-group{display:flex;flex-wrap:wrap;gap:8px}
+        .alta-local .btn{min-width:0;justify-content:center;flex:1}
+        .alta-local .nombre-comercio{overflow-wrap:anywhere}
     </style>
 </head>
 <body>
@@ -434,7 +443,15 @@
 
         <div class="grid-comercios" id="gridComercios">
 
-            <div class="tarjeta-comercio nucleo-le" data-search="vivero la estacion plantas jardineria arboles flores madrid la estacion de el espinar">
+            
+            <div class="tarjeta-comercio alta-local nucleo-ee" data-nombre="El Caloco Flores y Plantas El Espinar Floristería · Calle Bruno Ortega, 5 678605551" data-search="el caloco flores y plantas el espinar floristeria · calle bruno ortega, 5 678605551">
+                <div class="info-comercio"><div class="nombre-comercio">El Caloco Flores y Plantas</div><div class="direccion-comercio"><span class="chip-nucleo chip-ee">El Espinar</span> · Floristería · Calle Bruno Ortega, 5</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34678605551" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=El+Caloco+Flores+y+Plantas+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+
+            <div class="tarjeta-comercio alta-local nucleo-le" data-nombre="El Espinoflores La Estación de El Espinar Flores y plantas · La Estación 921093489" data-search="el espinoflores la estacion de el espinar flores y plantas · la estacion 921093489">
+                <div class="info-comercio"><div class="nombre-comercio">El Espinoflores</div><div class="direccion-comercio"><span class="chip-nucleo chip-le">La Estación de El Espinar</span> · Flores y plantas · La Estación</div><div class="dir-links"><a href="https://analisis.datosabiertos.jcyl.es/explore/dataset/establecimientos-comerciales/table/" rel="noopener noreferrer" target="_blank">Fuente</a></div></div><div class="bloque-botones"><div class="fila-contacto"><a href="tel:+34921093489" class="btn btn-llamar">Llamar</a><a href="https://www.google.com/maps/search/?api=1&amp;query=El+Espinoflores+La+Estaci%C3%B3n+de+El+Espinar+Segovia" class="btn btn-maps" target="_blank" rel="noopener noreferrer">Mapa</a></div></div>
+            </div>
+<div class="tarjeta-comercio nucleo-le" data-search="vivero la estacion plantas jardineria arboles flores madrid la estacion de el espinar">
                 <div class="info-comercio">
                     <div class="nombre-comercio">Vivero La Estación</div>
                     <a href="https://www.viverolaestacion.es/" target="_blank" rel="noopener" class="enlace-web"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>viverolaestacion.es</a>
