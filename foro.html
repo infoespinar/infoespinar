@@ -992,8 +992,30 @@ function bindFacebookLink(account) {
     try {
       const provider = new FacebookAuthProvider();
       provider.addScope("email");
-      provider.setCustomParameters({ auth_type: "reauthenticate" });
-      await linkWithPopup(account, provider);
+      try {
+        await linkWithPopup(account, provider);
+      } catch (error) {
+        // El cierre de la ventana no indica quién la cerró ni si se guardó el vínculo.
+        if (!["auth/popup-closed-by-user", "auth/network-request-failed", "auth/timeout"].includes(error.code)) throw error;
+        if (auth.currentUser !== account || !button.isConnected) return;
+        status.textContent = "Comprobando la vinculación con Firebase…";
+        try {
+          await account.reload();
+        } catch {
+          if (auth.currentUser === account && button.isConnected) {
+            status.textContent = "No se pudo consultar la vinculación. Comprueba tu conexión y actualiza Mi perfil. (" + error.code + ")";
+          }
+          return;
+        }
+        if (auth.currentUser !== account || !button.isConnected) return;
+        if (!account.providerData.some(p => p.providerId === "facebook.com")) {
+          const motivo = error.code === "auth/popup-closed-by-user"
+            ? "La ventana se cerró sin confirmar la autorización."
+            : "Se interrumpió la comunicación con Firebase.";
+          status.textContent = motivo + " Facebook aún no figura en tu perfil. Puedes volver a intentarlo. (" + error.code + ")";
+          return;
+        }
+      }
       if (auth.currentUser !== account || !button.isConnected) return;
       viewProfile();
       $("#profileStatus").textContent = "Facebook vinculado. Conservas tu usuario y tus temas.";
@@ -1004,7 +1026,6 @@ function bindFacebookLink(account) {
         "auth/email-already-in-use": "Ese correo pertenece a otra cuenta del foro.",
         "auth/provider-already-linked": "Ya tienes Facebook vinculado. Actualiza la página.",
         "auth/requires-recent-login": "Vuelve a iniciar sesión en el foro antes de vincular Facebook.",
-        "auth/popup-closed-by-user": "Has cancelado la vinculación.",
         "auth/popup-blocked": "Permite las ventanas emergentes y vuelve a intentarlo."
       };
       status.textContent = Object.hasOwn(mensajes, error.code)
