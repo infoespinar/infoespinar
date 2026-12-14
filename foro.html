@@ -116,6 +116,7 @@ dialog .row{justify-content:center}
 #zoneOptions label:has(:checked){background:var(--green-soft)}
 #zoneOptions input{width:19px;height:19px;flex:none;margin:0;accent-color:#24634e}
 @media(max-width:600px){#place{font-size:14px;padding:7px}}
+.mod-panel .row,.mod-panel article{margin:12px 0}.mod-panel button,.thread-actions button{white-space:normal}.mod-panel article{overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:16px}.mod-panel [aria-pressed=true]{outline:2px solid var(--green)}.mod-panel .reason{border-left:3px solid #d3a24e;background:var(--paper);padding:10px;margin:10px 0}.actions,.thread-actions{flex-wrap:wrap}.wa{font-size:14px}.mod-panel h3{margin:8px 0}
 </style>
 <script>
 (()=>{const root=document.documentElement;const media=matchMedia('(prefers-color-scheme: dark)');let choice;try{choice=localStorage.getItem('infoespinar-theme')}catch{};function apply(){const dark=(choice|| (media.matches?'dark':'light'))==='dark';root.dataset.theme=dark?'dark':'light';const btn=document.getElementById('themeToggle');if(btn){btn.innerHTML=dark?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg>';btn.setAttribute('aria-label',dark?'Activar modo claro':'Activar modo oscuro');btn.title=dark?'Activar modo claro':'Activar modo oscuro';btn.setAttribute('aria-pressed',String(dark));}document.querySelector('meta[name="theme-color"]').content=dark?'#102c20':'#164b36';}apply();document.addEventListener('DOMContentLoaded',()=>{apply();document.getElementById('themeToggle').addEventListener('click',()=>{choice=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('infoespinar-theme',choice)}catch{}apply()});});media.addEventListener?.('change',()=>{if(!choice)apply()});})();
@@ -154,16 +155,15 @@ import {
   signInWithEmailAndPassword,
   sendEmailVerification,
   sendPasswordResetEmail,
-  signOut
+  deleteUser, signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
   getFirestore,
   collection,
   doc,
-  getDoc,
+  Timestamp, startAt, endAt, getDoc,
   setDoc,
-  addDoc,
   deleteDoc,
   query,
   orderBy,
@@ -193,7 +193,7 @@ const $ = selector => document.querySelector(selector);
 
 let user = null;
 let profile = null;
-let isMod = false;
+let isMod = false, vecino = false;
 let viewVersion = 0;
 let selectedZones = [], savedCat = "todos";
 let listMode = "feed";
@@ -569,7 +569,7 @@ const reacted=new Map(), reading=new Map();
 function reaction(id,count=0){
  return `<button data-like="${esc(id)}" data-total="${Number(count)}" aria-label="Me gusta, ${Number(count)}" aria-pressed="${reacted.get(id)===true}">${heart} ${Number(count)}</button>`;
 }
-const shareButton=id=>`<button data-share="${esc(id)}">${share} Compartir</button>`;
+const shareButton=id=>`${wa(id)}<button data-share="${esc(id)}">${share} Compartir</button>`;
 function markLikes(){
  if(!user?.emailVerified)return;
  const uid=user.uid;
@@ -585,6 +585,7 @@ function markLikes(){
  }
 }
 async function toggleReaction(btn){
+ if(restricted())return alert("Esta cuenta no puede participar ahora.");
  if(!user?.emailVerified||necesitaUsername()){
   const login=$("#loginPanel")||document.querySelector("#app .auth-card");
   if(login){login.open=true;login.scrollIntoView({block:"start"})}
@@ -655,18 +656,18 @@ function topicHtml(t){
  (zones.length>2?` <button class="zones-more" data-zones="${esc(names.join(" · "))}">+${zones.length-2}</button>`:"");
  const meta=`<div class="topic-meta">${autorBoton(t.authorName||t.nombre,t.authorId)}<span>${label} · <time data-time="${id}">${esc(relative(t.createdAt))}</time></span></div>`;
  const tag=`<button class="category" style="--tint:${esc(etiqueta(t.categoria))}" data-cat="${esc(t.categoria||'general')}">${esc(catDe(t.categoria))}</button>`;
- const title=`<h2><a href="${href}">${esc(t.title||"Sin título")}</a></h2>`;
+ const title=`<h2>${t.pin?'📌 ':''}${t.closed?'🔒 ':''}<a href="${href}">${esc(t.title||"Sin título")}</a></h2>`;
  const photos=renderImagenes(t,t.title||"Foto del tema");
  const stats=`${reaction(t.id,t.likeCount)}<a href="${href}" aria-label="Respuestas">${chat} <span data-count>Responder</span></a>`;
  return `<article class="topic" data-topic="${id}">`+(listMode==="foro"?
-  `<div>${tag}${title}${meta}</div>${photos}<div class="stats">${stats}</div>`:
+  `<div>${tag}${title}${meta}</div>${photos}<div class="stats">${stats}${wa(t.id)}</div>`:
   `<div class="topic-meta">${meta}${tag}</div>${title}<div class="body">${textoConEnlaces(t.body||"")}</div>${photos}<div class="actions">${stats}${shareButton(t.id)}</div><a class="preview" href="${href}" hidden></a>`)+"</article>";
 }
 
 let pageEvents=new AbortController();
 onAuthStateChanged(auth, async currentUser => {
   reacted.clear();reading.clear();
-  user = currentUser;
+  vecino=false; user = currentUser;
   profile = null;
   isMod = false;
 
@@ -674,10 +675,11 @@ onAuthStateChanged(auth, async currentUser => {
     try {
       const ref = doc(db, "users", user.uid);
       const snap = await getDoc(ref);
+      if(currentUser!==auth.currentUser)return;
 
       if (snap.exists()) {
         profile = snap.data();
-        isMod = profile.role === "mod";
+        isMod = ["mod","admin"].includes(profile.role) && user.emailVerified;
       } else {
         await setDoc(ref, {
           role: "user",
@@ -714,13 +716,16 @@ function renderSession() {
 
   contenedor.innerHTML = `
     <details class="account-menu" id="accountMenu"><summary>@${esc(nombre)}</summary><div class="account-options"><button type="button" id="myProfile">Mi perfil</button><button type="button" id="myTopics">Mis temas</button><button type="button" id="logout">Cerrar sesión</button></div></details>
-    ${isMod ? '<button class="sec" id="moderation">Denuncias</button>' : ""}
+    ${isMod ? '<button class="sec" id="moderation">Moderación</button>' : ""}
 
   `;
 
   $("#myProfile").onclick = () => { $("#accountMenu").open=false; location.hash="#mi-perfil"; };
   $("#myTopics").onclick = () => { $("#accountMenu").open=false; location.hash="#autor-"+encodeURIComponent(user.uid); };
-  if ($("#moderation")) $("#moderation").onclick = () => { location.hash = "#moderacion"; };
+  if ($("#moderation")) $("#moderation").onclick = () => { vecino=false;renderSession();location.hash = "#moderacion"; };
+  if(vecino)$("#moderation").textContent="Salir de vista vecinal";
+  if(profile?.retired)contenedor.insertAdjacentHTML("beforeend",'<p class="err">Baja incompleta. Finalízala en Mi perfil.</p>');
+  if(profile?.until?.toMillis()>Date.now())contenedor.insertAdjacentHTML("beforeend",'<p class="err">Participación suspendida · '+esc(untilLabel(profile.until))+'</p>');
   $("#logout").onclick = async () => {
     await signOut(auth);
   };
@@ -978,6 +983,10 @@ function viewProfile() {
   $("#profileBack").onclick=()=>{location.hash=""};
   $("#profileTopics").onclick=()=>{location.hash="#autor-"+encodeURIComponent(account.uid)};
   if(necesitaUsername()) bindUsername();
+  if(profile?.role==="user"){
+    $("#profileStatus").insertAdjacentHTML("afterend",'<button class="link" id="removeAccount">Eliminar mi cuenta</button>');
+    $("#removeAccount").onclick=()=>removeAccount(account);
+  }
   const btn=$("#profilePassword");
   if(btn) btn.onclick=async()=>{btn.disabled=true;const status=$("#profileStatus");try{await sendPasswordResetEmail(auth,account.email);status.textContent="Te hemos enviado un correo para cambiar la contraseña.";}catch(e){status.textContent=errText(e);}finally{btn.disabled=false;}};
 }
@@ -991,7 +1000,9 @@ function route() {
   try { decodeURIComponent(hash); } catch { location.hash = ""; return; }
 
   if (hash === "#mi-perfil" && user) { viewProfile(); } else if (hash === "#moderacion" && isMod) { viewModeration(); } else if (hash.startsWith("#hilo-")) {
-    viewThread(decodeURIComponent(hash.replace("#hilo-", "")));
+    const [tid,pid]=hash.slice(6).split("/");
+    if(!/^[a-zA-Z0-9_-]+$/.test(tid) || (pid&&!/^[a-zA-Z0-9_-]+$/.test(pid)))return viewList();
+    viewThread(tid,pid);
   } else if (hash.startsWith("#autor-")) {
     viewAuthor(decodeURIComponent(hash.replace("#autor-", "")));
   } else {
@@ -1028,9 +1039,9 @@ async function viewList() {
     <button id="openCompose" aria-expanded="false">＋ Publicar</button></div>
     <div id="listContent"></div>
     <div class="filters">
-     <input type="search" id="search" placeholder="Buscar en el foro" aria-label="Buscar en los temas cargados">
+     <input type="search" id="search" placeholder="Buscar en los temas cargados" aria-label="Buscar en los temas cargados">
      <button id="place" aria-haspopup="dialog"><span></span> ▾</button>
-     <select id="sort" aria-label="Ordenar"><option value="recent">Más recientes</option><option value="comments">Más comentados</option><option value="likes">Más me gusta</option></select>
+     <select id="sort" aria-label="Ordenar"><option value="recent">Más recientes</option><option value="activity">Última actividad</option><option value="comments">Más comentados</option><option value="likes">Más me gusta</option></select>
     </div>
     <div class="view-switch" role="group" aria-label="Modo de visualización">
       <button type="button" data-mode="feed" aria-pressed="${listMode === "feed"}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="7" rx="1"/><rect x="4" y="14" width="16" height="7" rx="1"/></svg> Publicaciones</button>
@@ -1046,7 +1057,7 @@ async function viewList() {
   if (user && !user.emailVerified) bindVerify();
   if (necesitaUsername()) bindUsername();
 
-  const puedeEscribir = user && user.emailVerified && !necesitaUsername();
+  const puedeEscribir = !restricted() && user && user.emailVerified && !necesitaUsername();
 
   if (puedeEscribir) {
     $("#listContent").insertAdjacentHTML("afterbegin", `
@@ -1111,6 +1122,7 @@ async function viewList() {
 
 
   const composeButton=$("#openCompose"),composePanel=$("#composePanel");
+  composeButton.disabled=!!restricted();
   composeButton.onclick=()=>{
     if(composePanel){
      composePanel.hidden=!composePanel.hidden;
@@ -1132,7 +1144,7 @@ async function viewList() {
   more.insertAdjacentHTML("afterend", '<div id="feedStatus" class="feed-status" role="status"></div>');
   function syncObserver() {
     observer?.disconnect();
-    if (listMode === "feed" && hasMore && !failed && !loading && "IntersectionObserver" in window) {
+    if (!searchText && listMode === "feed" && hasMore && !failed && !loading && "IntersectionObserver" in window) {
       observer = new IntersectionObserver(entries => {
         if (version !== viewVersion || !more.isConnected) { observer.disconnect(); return; }
         if (entries.some(e => e.isIntersecting)) cargarTemas();
@@ -1148,32 +1160,26 @@ async function viewList() {
     syncObserver();
   });
 
-  function timestampMs(tema) {
-    if (!tema.createdAt) return 0;
-    const d = tema.createdAt.toDate ? tema.createdAt.toDate() : new Date(tema.createdAt);
-    return Number.isNaN(d.getTime()) ? 0 : d.getTime();
-  }
-
   async function cargarTemas() {
     if (loading || !hasMore || version !== viewVersion) return; loading = true; failed = false;
     observer?.disconnect(); more.disabled = true; more.textContent = "Cargando…";
     try {
       const consulta = query(
         collection(db, "threads"),
-        orderBy("createdAt", "desc"),
+        orderBy(order==="activity"?"activeAt":"createdAt", "desc"),
         ...(cursor ? [startAfter(cursor)] : []), limit(cursor?20:loaded)
       );
 
-      const resultado = await getDocs(consulta);
+      const [resultado,pins]=await Promise.all([getDocs(consulta),cursor?null:getDocs(query(collection(db,"threads"),where("pin","==",true),limit(10)))]);
       if (version !== viewVersion) return;
 
       hasMore=resultado.size===(cursor?20:loaded);cursor=resultado.docs.at(-1)||cursor;
       more.hidden = !hasMore;
-      temas = temas.concat(resultado.docs
-        .map(documento => ({ ...documento.data(), id: documento.id })))
-        .sort((a, b) => timestampMs(b) - timestampMs(a));
+      const merged=new Map(temas.map(t=>[t.id,t]));
+      for(const d of [...(pins?.docs||[]),...resultado.docs])merged.set(d.id,{...d.data(),id:d.id});
+      temas=[...merged.values()];
 
-      loaded=Math.max(20,temas.length);await pintarTemas();
+      loaded=Math.min(60,Math.max(20,temas.length));await pintarTemas();
     } catch (error) {
       if (version !== viewVersion) return;
       failed = true;
@@ -1230,6 +1236,7 @@ async function viewList() {
     visible.sort((a,b)=>b.total-a.total);
    }
    if(order==="likes")visible.sort((a,b)=>(b.likeCount||0)-(a.likeCount||0));
+   visible.sort((a,b)=>Number(!!b.pin)-Number(!!a.pin));
    $("#total").textContent=visible.length+(visible.length===1?" publicación":" publicaciones")+(hasMore?" entre los temas cargados":"");
    $("#clear").hidden=!selectedZones.length&&savedCat==="todos"&&!searchText&&order==="recent";
    $("#filterCat").querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cat===savedCat)));
@@ -1252,7 +1259,7 @@ async function viewList() {
    pintarTemas();
   }
   $("#search").value=searchText;zoneLabel();$("#sort").value=order;
-  $("#search").oninput=e=>{searchText=e.target.value;pintarTemas()};
+  $("#search").oninput=e=>{searchText=e.target.value;syncObserver();pintarTemas()};
   function zoneLabel(){
    const names=selectedZones.map(z=>z===municipal?"Solo temas para los cinco núcleos":NUCLEOS[z]);
    $("#place span").textContent=selectedZones.includes(municipal)?"Solo municipales":
@@ -1278,8 +1285,8 @@ async function viewList() {
     modal.close();apply();
    };
   };
-  $("#sort").onchange=e=>{order=e.target.value;apply()};
-  $("#clear").onclick=()=>{savedCat="todos";selectedZones=[];searchText="";order="recent";apply();$("#filterCat").scrollLeft=0};
+  $("#sort").onchange=e=>{order=e.target.value;loaded=20;route()};
+  $("#clear").onclick=()=>{savedCat="todos";selectedZones=[];searchText="";order="recent";route();$("#filterCat").scrollLeft=0};
   const strip=$("#filterCat");
   function showEdges(){
    strip.style.setProperty("--left",strip.scrollLeft>1?"transparent":"black");
@@ -1361,7 +1368,7 @@ async function publicarTema() {
 
     Object.assign(payload, imagenes);
 
-    const ref = await addDoc(collection(db, "threads"), payload);
+    const ref = await publish(payload);
     listY=0;searchText="";savedCat="todos";order="recent";
     location.hash = `hilo-${ref.id}`;
   } catch (error) {
@@ -1375,7 +1382,7 @@ async function publicarTema() {
    TEMAS POR USUARIO
 -------------------------- */
 
-async function viewAuthor(rawParam) {
+async function viewAuthor(rawParam,after=null) {
   const version = ++viewVersion;
   const app = $("#app");
   const isByName = rawParam.startsWith("nombre-");
@@ -1393,11 +1400,11 @@ async function viewAuthor(rawParam) {
   try {
     const consulta = query(
       collection(db, "threads"),
-      where(isByName ? "authorName" : "authorId", "==", targetValue)
+      where(isByName ? "authorName" : "authorId", "==", targetValue),...(after?[startAfter(after)]:[]),limit(21)
     );
     const snap = await getDocs(consulta);
     if (version !== viewVersion) return;
-    const todos = snap.docs.map(d => ({ ...d.data(), id: d.id })).sort((a,b)=>(b.createdAt?.seconds || 0)-(a.createdAt?.seconds || 0));
+    const todos = snap.docs.slice(0,20).map(d => ({ ...d.data(), id: d.id })).sort((a,b)=>(b.createdAt?.seconds || 0)-(a.createdAt?.seconds || 0));
 
     const temasAutor = todos.filter(t =>
       isByName
@@ -1437,6 +1444,10 @@ async function viewAuthor(rawParam) {
       </div>
     `;
 
+    if(snap.size>20){
+      $("#authorThreads").insertAdjacentHTML("afterend",'<button id="authorMore">Siguientes temas</button>');
+      $("#authorMore").onclick=()=>viewAuthor(rawParam,snap.docs[19]);
+    }
     $("#backList").onclick = () => { location.hash = ""; };
   } catch (error) {
     if (version !== viewVersion) return;
@@ -1450,7 +1461,7 @@ async function viewAuthor(rawParam) {
    VER UNA CONVERSACIÓN
 -------------------------- */
 
-async function viewThread(id) {
+async function viewThread(id, focusId="", after=null) {
   const version = ++viewVersion;
   const app = $("#app");
 
@@ -1479,21 +1490,22 @@ async function viewThread(id) {
 
     const tema = snap.data();
 
+    const anchor=focusId ? await getDoc(doc(ref,"posts",focusId)) : null;
     const postsQuery = query(
       collection(db, "threads", id, "posts"),
-      orderBy("createdAt", "asc")
+      orderBy("createdAt", "asc"), ...(anchor?.exists()?[startAt(anchor)]:after?[startAfter(after)]:[]),limit(21)
     );
 
     const postsSnap = await getDocs(postsQuery);
     if (version !== viewVersion) return;
-    const posts = postsSnap.docs.map(documento => ({
+    const posts = postsSnap.docs.slice(0,20).map(documento => ({
       id: documento.id,
       ...documento.data()
     }));
 
     const nombre = tema.authorName || tema.nombre || "Usuario";
     const color = etiqueta(tema.categoria);
-    const puedeResponder = user && user.emailVerified && !necesitaUsername();
+    const puedeResponder = !restricted() && !tema.closed && user && user.emailVerified && !necesitaUsername();
 
     app.innerHTML = `
       <div class="row" style="margin-bottom:12px">
@@ -1519,20 +1531,22 @@ async function viewThread(id) {
 
         <div class="thread-actions">
           ${user?.uid === tema.authorId && user.emailVerified ? '<button class="link" id="editThread">Editar tema</button>' : ""}
-          <button class="link" id="reportThread">Denunciar tema</button>
-          ${user && (isMod || user.uid === tema.authorId)
+          ${modActions(id,"",tema)}<button class="link" id="reportThread">Denunciar tema</button>
+          ${user && (!isMod || vecino) && user.uid === tema.authorId
             ? '<button class="link" id="deleteThread">Eliminar tema</button>'
             : ""}
         </div>
       </article>
 
-      <h3 class="reply-heading">Respuestas (${posts.length})</h3>
+      <h3 class="reply-heading">Respuestas</h3>
+      ${focusId||after?'<button class="sec" id="firstPage">Desde el principio</button>':""}
+      ${anchor&&!anchor.exists()?'<p class="hint">La respuesta enlazada ya no está disponible.</p>':""}
 
       <div id="posts">
         ${posts.length ? posts.map(post => {
           const autorPost = post.authorName || post.nombre || "Usuario";
           return `
-            <article class="post-card">
+            <article class="post-card" id="post-${esc(post.id)}">
               <div class="author-row">
                 ${autorBoton(autorPost, post.authorId)}
                 <span class="post-date">${esc(fmt(post.createdAt))}</span>
@@ -1542,10 +1556,13 @@ async function viewThread(id) {
               ${renderImagenes(post, "Imagen de respuesta")}
 
               <div class="thread-actions">
+                <button class="link" data-copy="${esc(id+'/'+post.id)}">Copiar enlace</button>
+                ${wa(id+'/'+post.id)}
+                ${modActions(id,post.id,post)}
                 ${puedeResponder?`<button class="link mention" data-name="${esc(autorPost)}">Responder</button>`:""}
                 ${user?.uid === post.authorId && user.emailVerified ? `<button class="link editPost" data-id="${esc(post.id)}">Editar</button>` : ""}
                 <button class="link reportPost" data-id="${esc(post.id)}">Denunciar</button>
-                ${user && (isMod || user.uid === post.authorId)
+                ${user && (!isMod || vecino) && user.uid === post.authorId
                   ? `<button class="link deletePost" data-id="${esc(post.id)}">Eliminar</button>`
                   : ""}
               </div>
@@ -1556,7 +1573,8 @@ async function viewThread(id) {
         `}
       </div>
 
-      ${!user ? `
+      ${postsSnap.size>20?'<button id="nextPage">Siguientes respuestas →</button>':""}
+      ${restricted()?'<p class="card">La participación de esta cuenta está desactivada.</p>':tema.closed?'<p class="card">Tema cerrado a nuevas respuestas.</p>':!user ? `
         ${loginPlegado()}
       ` : !user.emailVerified ? `
         ${verifyBox()}
@@ -1585,15 +1603,19 @@ async function viewThread(id) {
 
     $("#backList").onclick = () => { location.hash = ""; };
     activarEnlacesAutor(app);
+    if($("#firstPage"))$("#firstPage").onclick=()=>{history.replaceState(null,"","#hilo-"+id);viewThread(id)};
+    if($("#nextPage"))$("#nextPage").onclick=()=>viewThread(id,"",postsSnap.docs[19]);
+    if(focusId||after)$("#posts").scrollIntoView();
+    bindActions();
 
     markLikes();
     document.querySelectorAll(".mention").forEach(b=>b.onclick=()=>{
      const field=$("#replyBody");field.value="@"+b.dataset.name+" "+field.value;field.focus();
     });
 
-    if (!user) bindAuth();
-    if (user && !user.emailVerified) bindVerify();
-    if (user && user.emailVerified && necesitaUsername()) bindUsername();
+    if (!user && !tema.closed) bindAuth();
+    if (user && !user.emailVerified && !tema.closed && !restricted()) bindVerify();
+    if ($("#usernameInput") && user && user.emailVerified && necesitaUsername()) bindUsername();
 
     if ($("#replyImage")) {
       configurarImagenes($("#replyImage"));
@@ -1662,8 +1684,8 @@ async function publicarRespuesta(threadId) {
 
     Object.assign(payload, imagenes);
 
-    await addDoc(collection(db, "threads", threadId, "posts"), payload);
-    await viewThread(threadId);
+    const reply=await publish(payload,threadId);
+    location.hash="hilo-"+threadId+"/"+reply.id;
   } catch (error) {
     errorEl.innerHTML = `<p class="err">${esc(errText(error))}</p>`;
     boton.disabled = false;
@@ -1676,18 +1698,19 @@ async function publicarRespuesta(threadId) {
 -------------------------- */
 
 async function denunciar(tipo, elementoId, threadId) {
+  if(restricted())return alert("Esta cuenta no puede participar ahora.");
   if (!user || !user.emailVerified) {
     alert("Necesitas iniciar sesión y verificar tu correo para denunciar.");
     return;
   }
 
-  const motivo = prompt("Indica brevemente el motivo de la denuncia:");
+  const motivo = await ask("Denunciar publicación",["Insultos","Publicidad","Fraude","Contenido inapropiado","Otros"]);
   if (!motivo || !motivo.trim()) return;
 
   try {
     await setDoc(doc(db, "reports", `${user.uid}_${tipo}_${threadId}_${elementoId}`), {
       type: tipo,
-      elementId,
+      elementId: elementoId,
       threadId,
       reason: motivo.trim(),
       reporterId: user.uid,
@@ -1747,22 +1770,195 @@ async function editarPublicacion(tid, pid, data) {
   dialog.showModal();
 }
 
-async function viewModeration() {
-  const version = ++viewVersion;
-  const app = $("#app");
-  app.innerHTML = '<div class="card">Cargando denuncias…</div>';
-  try {
-    const snap = await getDocs(query(collection(db,"reports"),orderBy("createdAt","desc"),limit(100)));
-    if (version !== viewVersion || !isMod) return;
-    app.innerHTML = `<div class="card"><h2>Denuncias pendientes</h2><a href="#">Volver a los temas</a><p class="hint">Hasta 100 denuncias recientes. Revisa la publicación antes de eliminarla.</p>${snap.empty ? '<p>No hay denuncias.</p>' : snap.docs.map(d => {const r=d.data(); return `<div class="card"><p>${esc(r.type === "post" ? "Respuesta" : "Tema")} · ${esc(fmt(r.createdAt))}</p><p class="body">${esc(r.reason)}</p><a href="#hilo-${encodeURIComponent(r.threadId)}">Revisar conversación</a><div class="row"><button class="sec dismissReport" data-id="${esc(d.id)}">Archivar denuncia</button></div></div>`;}).join("")}</div>`;
-    app.querySelectorAll(".dismissReport").forEach(b => b.onclick = async () => {if (!confirm("¿Archivar esta denuncia?")) return; b.disabled=true; try {await deleteDoc(doc(db,"reports",b.dataset.id)); if(version===viewVersion) viewModeration();} catch(e){alert(errText(e));b.disabled=false;}});
-  } catch(e) {if(version===viewVersion) app.textContent=errText(e);}
+function restricted(){return profile?.retired||profile?.until?.toMillis()>Date.now()}
+function urlFor(id){return location.origin+location.pathname+"#hilo-"+id}
+function wa(id){
+ return '<a class="wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text='+encodeURIComponent(urlFor(id))+'">WhatsApp</a>';
+}
+document.addEventListener("click",async e=>{
+ const key=e.target.closest("[data-copy]")?.dataset.copy;
+ if(!key)return;
+ try{await navigator.clipboard.writeText(urlFor(key));e.target.textContent="Copiado"}
+ catch{prompt("Copia el enlace",urlFor(key))}
+});
+function ask(title,options=[]){
+ return new Promise(resolve=>{
+  showDialog(`<form id="reasonForm"><h2>${esc(title)}</h2>
+   ${options.length?'<label>Motivo<select>'+options.map(x=>'<option>'+esc(x)+'</option>').join("")+'</select></label>':""}
+   <label>${options.length?'Detalles (opcional)':'Motivo privado'}<textarea maxlength="450" ${options.length?'':'required'}></textarea></label>
+   <button>Confirmar</button></form>`);
+  let result="";
+  modal.addEventListener("close",()=>resolve(result),{once:true});
+  $("#reasonForm").onsubmit=e=>{
+   e.preventDefault();
+   const prefix=modal.querySelector("select")?.value||"";
+   result=[prefix,modal.querySelector("textarea").value.trim()].filter(Boolean).join(" · ");
+   if(result)modal.close();
+  };
+ });
+}
+async function publish(payload,tid){
+ const thread=tid?doc(db,"threads",tid):doc(collection(db,"threads"));
+ const ref=tid?doc(collection(thread,"posts")):thread;
+ const stamp=doc(db,"limits",user.uid);
+ await runTransaction(db,async tx=>{
+  const last=(await tx.get(stamp)).data();
+  if(last){
+   const same=normalize(last.body.trim())===normalize(payload.body.trim());
+   const wait=(same?300:30)-Math.floor((Date.now()-last.at.toMillis())/1000);
+   if(wait>0)throw Error((same?"Contenido repetido. ":"")+"Espera "+wait+" segundos antes de publicar.");
+  }
+  tx.set(stamp,{at:serverTimestamp(),body:payload.body,tid:thread.id,pid:tid?ref.id:""});
+  if(tid)tx.update(thread,{activeAt:serverTimestamp()});
+  else tx.set(doc(db,"used",ref.id),{at:serverTimestamp()});
+  tx.set(ref,tid?payload:{...payload,activeAt:serverTimestamp()});
+ });
+ return ref;
+}
+async function removeAccount(account){
+ if(!confirm("¿Eliminar tu acceso al foro? Tus publicaciones seguirán visibles con tu alias y este quedará reservado. Puedes borrar tus publicaciones antes de continuar."))return;
+ if(prompt("Escribe ELIMINAR para confirmar la baja definitiva")!=="ELIMINAR")return;
+ let retired=false;
+ try{
+  const token=await account.getIdTokenResult();
+  if(Date.now()-Date.parse(token.authTime)>240000)throw Error("Cierra sesión y vuelve a entrar para confirmar la baja.");
+  await updateDoc(doc(db,"users",account.uid),{retired:true});
+  retired=true;
+  profile.retired=true;renderSession();
+  await deleteUser(account);
+  location.hash="";
+ }catch(e){alert(retired?"Baja incompleta. Vuelve a entrar y repite la eliminación.":errText(e))}
+}
+function untilLabel(t){return t.toDate().getFullYear()>=9999?"Indefinida":fmt(t)}
+function modActions(tid,pid,data){
+ if(!isMod||vecino)return "";
+ const names=pid?[]:[data.pin?"Desfijar":"Fijar",data.closed?"Reabrir":"Cerrar tema"];
+ return '<details><summary>Moderar</summary><div class="row">'+[...names,"Ocultar","Papelera"].map(a=>`<button class="sec" data-moderate="${esc(a)}" data-tid="${esc(tid)}" data-pid="${esc(pid)}">${a}</button>`).join("")+'</div></details>';
+}
+function contentRef(tid,pid){
+ return pid?doc(db,"threads",tid,"posts",pid):doc(db,"threads",tid);
+}
+async function intervene(action,ref,callback){
+ const actor=user.uid,version=viewVersion;
+ const reason=await ask(action);
+ if(!reason||version!==viewVersion||actor!==user?.uid)return false;
+ try{
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(ref);
+   if(!snap.exists())throw Error("El elemento ya no existe.");
+   await callback(tx,snap.data());
+   tx.set(doc(collection(db,"history")),{actor,action,target:ref.path,createdAt:serverTimestamp(),reason});
+  });
+  return version===viewVersion;
+ }catch(e){alert(errText(e));return false}
+}
+function bindActions(){
+ document.querySelectorAll("[data-moderate]").forEach(b=>b.onclick=async()=>{
+  const {tid,pid,moderate:a}=b.dataset,ref=contentRef(tid,pid);
+  const move=["Ocultar","Papelera"].includes(a);
+  if(await intervene(a,ref,(tx,item)=>{
+   if(move){
+    tx.set(doc(db,"vault",pid?tid+"_"+pid:tid),{tid,pid,item,kind:a,createdAt:serverTimestamp()});
+    tx.delete(ref);
+   }else tx.update(ref,["Fijar","Desfijar"].includes(a)?{pin:a==="Fijar"}:{closed:a==="Cerrar tema"});
+  })){
+   if(move)location.hash="#moderacion";else route();
+  }
+ });
+}
+async function viewModeration(){
+ const version=++viewVersion;
+ const app=$("#app");
+ const tabs=["Denuncias","Usuarios","Ocultos y papelera","Historial"];
+ app.innerHTML=`<section class="card mod-panel"><div class="row"><h2>Moderación</h2><a href="#">Volver al foro</a><button class="sec" id="neighbor">Ver como vecino</button></div>
+ <div class="row">${tabs.map((t,i)=>'<button class="sec" data-tab="'+i+'">'+t+'</button>').join("")}</div>
+ <label id="findUser" hidden>Buscar por inicio del alias<input id="filterUsers" placeholder="Nombre de usuario"></label>
+ <div id="panel" aria-live="polite"></div><button id="modMore" hidden>Cargar más</button></section>`;
+ $("#neighbor").onclick=()=>{vecino=true;renderSession();location.hash=""};
+ const panel=$("#panel"),more=$("#modMore"),input=$("#filterUsers");
+ let page=0,cursor=null,request=0,timer;
+ const live=()=>version===viewVersion&&isMod;
+ const button=(name,cb)=>{
+  const b=document.createElement("button");b.className="sec";b.textContent=name;
+  b.onclick=async()=>{b.disabled=true;try{await cb()}catch(e){alert(errText(e))}finally{b.disabled=false}};
+  return b;
+ };
+ async function load(append=false){
+  if(!live())return;
+  const n=++request;
+  if(!append){panel.innerHTML="";cursor=null}
+  more.hidden=true;
+  const col=collection(db,["reports","users","vault","history"][page]);
+  const term=input.value.trim().toLowerCase().replace(/^@/,"");
+  const filters=page===1?[orderBy("usernameLower")]:[orderBy("createdAt","desc")];
+  if(cursor)filters.push(startAfter(cursor));
+  else if(page===1&&term)filters.push(startAt(term));
+  if(page===1&&term)filters.push(endAt(term+"\uf8ff"));
+  try{
+   const snap=await getDocs(query(col,...filters,limit(21)));
+   if(n!==request||!live())return;
+   for(const d of snap.docs.slice(0,20))render(d);
+   cursor=snap.docs[19];more.hidden=snap.size<=20;
+   if(!panel.childElementCount)panel.textContent="No hay resultados.";
+  }catch(e){if(live()&&n===request)panel.textContent=errText(e)}
+ }
+ function count(){
+  getCountFromServer(collection(db,"reports")).then(s=>{
+   if(live())$('[data-tab="0"]').textContent="Denuncias · "+s.data().count;
+  }).catch(()=>{});
+ }
+ function render(d){
+  const r=d.data(),card=document.createElement("article"),row=document.createElement("div");
+  row.className="row";
+  const act=(label,fn,action=label)=>row.append(button(label,async()=>{
+   if(await intervene(action,d.ref,fn)){load();if(!page)count()}
+  }));
+  if(page===0){
+   const pid=r.type==="post"?r.elementId:"";
+   card.innerHTML=`<small>${pid?"Respuesta":"Tema"} · ${esc(fmt(r.createdAt))}</small><div class="reason">${esc(r.reason)}</div><a href="#hilo-${encodeURIComponent(r.threadId)}${pid?"/"+encodeURIComponent(pid):""}">Revisar publicación</a>`;
+   row.append(button("Ver contenido",async()=>{
+    const item=(await getDoc(contentRef(r.threadId,pid))).data();
+    if(live())showDialog(item?`<h2>${esc(item.title||"Respuesta")}</h2><p>@${esc(item.authorName)}</p><p class="body">${esc(item.body)}</p>${renderImagenes(item,"Adjunto")}`:"Publicación retirada.");
+   }));
+   act("Descartar denuncia",tx=>tx.delete(d.ref));
+  }else if(page===1){
+   const suspended=r.until?.toMillis()>Date.now();
+   card.innerHTML=`<h3>${r.username?"@"+esc(r.username):"Sin alias"}</h3><small>${r.retired?"Baja":suspended?"Suspensión · "+esc(untilLabel(r.until)):r.role==="user"?"Activo":"Cuenta protegida"}</small>`;
+   if(r.role==="user"&&!r.retired){
+    const select=document.createElement("select");select.setAttribute("aria-label","Duración");
+    select.innerHTML='<option value="1">24 horas</option><option value="7">7 días</option><option value="0">Indefinida</option>';
+    if(!suspended)row.append(select);
+    row.append(button(suspended?"Reactivar":"Suspender",async()=>{
+     const days=Number(select.value),a=suspended?"Reactivar":"Suspender · "+select.selectedOptions[0].textContent;
+     if(await intervene(a,d.ref,tx=>tx.update(d.ref,{until:Timestamp.fromMillis(suspended?0:days?Date.now()+days*86400000:253402300799000)})))load();
+    }));
+    act("Añadir nota interna",()=>{},"Nota interna");
+    row.append(button("Ver notas",async()=>{
+     const entries=await getDocs(query(collection(db,"history"),where("target","==",d.ref.path),orderBy("createdAt","desc"),limit(20)));
+     if(live())showDialog("<h2>Últimas intervenciones</h2>"+(entries.docs.map(x=>'<p class="reason">'+esc(x.data().action)+" · "+esc(x.data().reason)+'</p>').join("")||"Sin anotaciones."));
+    }));
+   }
+  }else if(page===2){
+   card.innerHTML=`<small>${esc(r.kind)} · ${esc(fmt(r.createdAt))}</small><h3>${esc(r.item.title||"Respuesta")}</h3><p>${esc(r.item.body)}</p>`;
+   act("Restaurar",async(tx,data)=>{
+    const ref=contentRef(data.tid,data.pid);
+    if(data.pid&&!(await tx.get(contentRef(data.tid))).exists())throw Error("Restaura antes el tema.");
+    if((await tx.get(ref)).exists())throw Error("Ya existe una publicación en ese lugar.");
+    tx.set(ref,data.item);tx.delete(d.ref);
+   });
+   if(r.kind==="Ocultar")act("Mover a papelera",tx=>tx.update(d.ref,{kind:"Papelera"}));
+   else row.append(button("Eliminar definitivamente",async()=>{
+    if(confirm("¿Eliminar el contenido de la papelera? No se podrá restaurar. Las imágenes externas y subcolecciones requieren limpieza aparte.")&&await intervene("Eliminar definitivamente",d.ref,tx=>tx.delete(d.ref)))load();
+   }));
+  }else card.innerHTML=`<small>${esc(fmt(r.createdAt))}</small><h3>${esc(r.action)}</h3><p>${esc(r.reason)}</p><small>Moderador · ${esc(r.actor)}<br>${esc(r.target)}</small>`;
+  card.append(row);panel.append(card);
+ }
+ app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+  clearTimeout(timer);page=Number(b.dataset.tab);$("#findUser").hidden=page!==1;
+  app.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-pressed",x===b));load();
+ });
+ input.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>load(),350)};
+ more.onclick=()=>load(true);count();$('[data-tab="0"]').click();
 }
 
-/* -------------------------
-   INICIO
--------------------------- */
-
-</script>
-</body>
-</html>
+</script></body></html>
