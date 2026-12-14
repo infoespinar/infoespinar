@@ -394,7 +394,7 @@ function autorBoton(nombre, authorId) {
   `;
 }
 
-function errText(error) {
+function errText(error, metodo) {
   const errores = {
     "auth/invalid-credential": "El correo o la contraseña no son correctos.",
     "auth/email-already-in-use": "Ya existe una cuenta con ese correo electrónico.",
@@ -410,12 +410,32 @@ function errText(error) {
     "permission-denied": "No tienes permiso para realizar esta acción."
   };
 
+  if (metodo) {
+    const codigo = error?.code;
+    const conocido = Object.prototype.hasOwnProperty.call(errores, codigo);
+    let detalle = conocido ? errores[codigo] : "No se pudo completar el inicio de sesión.";
+    let referencia = conocido ? codigo : "";
+    if (metodo !== "correo" && codigo === "auth/invalid-credential") {
+      detalle = "Firebase no pudo validar la credencial de " + metodo + ".";
+      // El mensaje original puede contener tokens. Solo mostramos motivos conocidos.
+      const mensaje = String(error.message || "");
+      if (/invalid app secret|error validating client secret/i.test(mensaje)) {
+        detalle = "El proveedor rechazó la clave de la aplicación.";
+      } else if (/expired access token|session has expired|token has expired/i.test(mensaje)) {
+        detalle = "La autorización ha caducado. Vuelve a iniciar sesión.";
+      } else if (/invalid access token|error validating access token/i.test(mensaje)) {
+        detalle = "El proveedor rechazó el token de acceso.";
+      }
+    }
+    return "Acceso con " + metodo + ". " + detalle + (referencia ? " (" + referencia + ")" : "");
+  }
+
   return errores[error.code] || error.message || "Ha ocurrido un error inesperado.";
 }
 
-function mostrarError(elemento, error) {
+function mostrarError(elemento, error, metodo) {
   const destino = $(elemento);
-  if (destino) destino.innerHTML = `<p class="err">${esc(errText(error))}</p>`;
+  if (destino) destino.innerHTML = `<p class="err">${esc(errText(error, metodo))}</p>`;
 }
 
 function validarArchivoImagen(file) {
@@ -825,13 +845,13 @@ function bindAuth() {
   const facebook = $("#fb");
 
   if (google) {
-    google.onclick = () => ejecutarAuth(
+    google.onclick = () => ejecutarAuth("Google",
       () => signInWithPopup(auth, new GoogleAuthProvider())
     );
   }
 
   if (facebook) {
-    facebook.onclick = () => ejecutarAuth(() => {
+    facebook.onclick = () => ejecutarAuth("Facebook", () => {
       const provider = new FacebookAuthProvider();
       provider.addScope("email");
       return signInWithPopup(auth, provider);
@@ -840,7 +860,7 @@ function bindAuth() {
 
   const login = $("#login");
   if (login) {
-    login.onclick = () => ejecutarAuth(() =>
+    login.onclick = () => ejecutarAuth("correo", () =>
       signInWithEmailAndPassword(
         auth,
         $("#email").value.trim(),
@@ -893,11 +913,11 @@ function bindAuth() {
   }
 }
 
-async function ejecutarAuth(accion) {
+async function ejecutarAuth(metodo, accion) {
   try {
     await accion();
   } catch (error) {
-    mostrarError("#authError", error);
+    mostrarError("#authError", error, metodo);
   }
 }
 
