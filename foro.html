@@ -149,6 +149,7 @@ import {
   getAuth,
   onAuthStateChanged,
   signInWithPopup,
+  linkWithPopup,
   GoogleAuthProvider,
   FacebookAuthProvider,
   createUserWithEmailAndPassword,
@@ -980,12 +981,53 @@ function bindVerify() {
    NAVEGACIÓN
 -------------------------- */
 
+function bindFacebookLink(account) {
+  const button = $("#linkFacebook");
+  if (!button) return;
+  const status = $("#facebookStatus");
+  button.onclick = async () => {
+    if (button.disabled || auth.currentUser !== account) return;
+    button.disabled = true;
+    status.textContent = "Esperando la autorización de Facebook…";
+    try {
+      const provider = new FacebookAuthProvider();
+      provider.addScope("email");
+      provider.setCustomParameters({ auth_type: "reauthenticate" });
+      await linkWithPopup(account, provider);
+      if (auth.currentUser !== account || !button.isConnected) return;
+      viewProfile();
+      $("#profileStatus").textContent = "Facebook vinculado. Conservas tu usuario y tus temas.";
+    } catch (error) {
+      if (auth.currentUser !== account || !button.isConnected) return;
+      const mensajes = {
+        "auth/credential-already-in-use": "Ese Facebook ya está vinculado a otra cuenta del foro.",
+        "auth/email-already-in-use": "Ese correo pertenece a otra cuenta del foro.",
+        "auth/provider-already-linked": "Ya tienes Facebook vinculado. Actualiza la página.",
+        "auth/requires-recent-login": "Vuelve a iniciar sesión en el foro antes de vincular Facebook.",
+        "auth/popup-closed-by-user": "Has cancelado la vinculación.",
+        "auth/popup-blocked": "Permite las ventanas emergentes y vuelve a intentarlo."
+      };
+      status.textContent = Object.hasOwn(mensajes, error.code)
+        ? mensajes[error.code] + " (" + error.code + ")"
+        : errText(error, "Facebook");
+    } finally {
+      button.disabled = false;
+    }
+  };
+}
+
 function viewProfile() {
   ++viewVersion;
   const account = user;
+  const linked = account.providerData.some(p => p.providerId === "facebook.com");
+  const facebookOption = linked ? "" : `
+    <p class="hint">Facebook está en pruebas. Vincula solo tu propia cuenta. Quien tenga acceso a ella podrá entrar en tu perfil del foro.</p>
+    <button type="button" class="sec" id="linkFacebook">Vincular Facebook</button>
+    <p id="facebookStatus" role="status" class="hint"></p>`;
   const password = account.providerData.some(p => p.providerId === "password");
   const providers = account.providerData.map(p => ({"google.com":"Google","facebook.com":"Facebook","password":"Correo electrónico"}[p.providerId] || p.providerId)).join(", ");
-  $("#app").innerHTML = `<button class="sec" id="profileBack">← Volver a los temas</button><section class="card profile-card"><h2>Mi perfil</h2><p class="hint">Estos datos de acceso solo se muestran en tu área personal.</p><label>Nombre de usuario</label><p><strong>@${esc(obtenerNombreVisible())}</strong></p><p class="hint">El nombre registrado es permanente para evitar confusiones entre vecinos.</p><label>Correo electrónico</label><p class="profile-email">${esc(account.email || "No disponible")}</p><label>Método de acceso</label><p>${esc(providers || "No disponible")}</p><div class="row"><button id="profileTopics">Mis temas</button>${password && account.email ? '<button class="sec" id="profilePassword">Cambiar contraseña</button>' : ''}</div><p id="profileStatus" role="status" class="hint"></p></section>${necesitaUsername() ? usernameBox() : ""}`;
+  $("#app").innerHTML = `<button class="sec" id="profileBack">← Volver a los temas</button><section class="card profile-card"><h2>Mi perfil</h2><p class="hint">Estos datos de acceso solo se muestran en tu área personal.</p><label>Nombre de usuario</label><p><strong>@${esc(obtenerNombreVisible())}</strong></p><p class="hint">El nombre registrado es permanente para evitar confusiones entre vecinos.</p><label>Correo electrónico</label><p class="profile-email">${esc(account.email || "No disponible")}</p><label>Métodos de acceso</label><p>${esc(providers || "No disponible")}</p>${facebookOption}<div class="row"><button id="profileTopics">Mis temas</button>${password && account.email ? '<button class="sec" id="profilePassword">Cambiar contraseña</button>' : ''}</div><p id="profileStatus" role="status" class="hint"></p></section>${necesitaUsername() ? usernameBox() : ""}`;
+  bindFacebookLink(account);
   $("#profileBack").onclick=()=>{location.hash=""};
   $("#profileTopics").onclick=()=>{location.hash="#autor-"+encodeURIComponent(account.uid)};
   if(necesitaUsername()) bindUsername();
