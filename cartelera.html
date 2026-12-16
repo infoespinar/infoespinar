@@ -501,7 +501,7 @@ async function cargarEventos() {
 
             cartel.innerHTML = `
                 <div class="cartel-img-wrap">
-                    <img src="${ev.imagen || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&q=80'}" alt="${ev.titulo}" loading="lazy">
+                    <img loading="lazy" alt="">
                 </div>
                 <${bodyTag} class="cartel-body${ev.url ? ' cartel-body--link' : ''}" ${bodyAttr}>
                     <div class="cartel-meta">
@@ -520,10 +520,18 @@ async function cargarEventos() {
                 <button class="cartel-share" title="Compartir evento" aria-label="Compartir ${ev.titulo}"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>`;
 
             // Listener botón compartir
+            const portada = new URL('agenda-local.webp', document.baseURI).href;
+            const foto = cartel.querySelector('.cartel-img-wrap img');
+            foto.alt = ev.titulo;
+            foto.addEventListener('error', () => {
+                if (foto.src !== portada) foto.src = portada;
+            }, { once: true });
+            foto.src = ev.imagen?.trim() || portada;
+
             cartel.querySelector('.cartel-share').addEventListener('click', async (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                const imagenUrl = ev.imagen && !ev.imagen.includes('unsplash') ? ev.imagen : null;
+                const imagenUrl = foto.src !== portada && !foto.src.includes('unsplash') ? foto.src : ev.url || location.href;
 const shareData = {
     title: ev.titulo,
     text: `📅 ${ev.titulo}\n📍 ${lugar} · ${String(fecha.getDate()).padStart(2,'0')} de ${MESES_LARGO[fecha.getMonth()]}${hora ? ' · ' + hora + 'h' : ''}`,
