@@ -860,6 +860,7 @@
 
     <!-- GRID -->
     <p class="section-label">Viajes disponibles</p>
+    <div class="ie-account-tools" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0"><button type="button" id="btnMisPublicaciones" disabled>Mis viajes</button><span id="estadoCuentaPublicaciones" role="status"></span></div>
     <div id="grid" class="grid">
         <div class="loading-state">
             <div class="loading-car">🚗</div>
@@ -955,6 +956,7 @@
 </footer>
 
 <script>
+let cococheAccountVersion=false, cococheOwned=new Set(), cococheMineOnly=false;
 const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwjuHCwcSSBL4AGzlYiTTzCwdAqwpqKLUZSYmOpUm1uOl_yx9iXCOLsxu3CAWf3lUeB/exec";
 let todosLosViajes = [];
 let recurrenciaActual = 'unica';
@@ -1086,7 +1088,7 @@ async function cargar() {
             throw new Error("La API devolvió HTML en vez de JSON.");
         }
 
-        const todos = JSON.parse(text);
+        const parsed = JSON.parse(text); const todos = Array.isArray(parsed) ? parsed : (parsed.items||parsed.viajes||[]); if(!Array.isArray(parsed)) cococheAccountVersion=parsed.accountVersion===1; actualizarCuentaCocoche();
 
         const hoy = new Date();
         hoy.setHours(0,0,0,0);
@@ -1131,7 +1133,7 @@ function renderizar(data) {
 
         return `
         <div class="card">
-            <button class="btn-delete" title="Borrar anuncio" onclick="borrarViaje('${base.anuncio}')">🗑️</button>
+            <button class="btn-delete" title="Borrar anuncio" onclick="borrarViaje('${base.anuncio}')">🗑️</button><button type="button" class="btn-vincular-cuenta" onclick="vincularViaje('${base.anuncio}')">Vincular a mi cuenta</button>
             <div class="card-badge ${esConductor ? 'badge-conductor' : 'badge-pasajero'}">
                 ${esConductor ? '🚘 Conductor' : '🙋 Pasajero'}
             </div>
@@ -1163,6 +1165,7 @@ function renderizar(data) {
 
 /* ── BORRAR ── */
 async function borrarViaje(id) {
+    if(cococheOwned.has(String(id)) && confirm('¿Borrar este viaje de tu cuenta?')){try{const r=await window.InfoEspinarPublicaciones.deleteOwnPublication(URL_SCRIPT,id);if(r.status==='ok'){todosLosViajes=todosLosViajes.filter(v=>String(v.anuncio)!==String(id));cococheOwned.delete(String(id));renderizar(todosLosViajes);alert('✅ Anuncio eliminado correctamente.');return;}alert('No se pudo borrar con la cuenta. Puedes usar el PIN.');}catch{alert('No se pudo borrar con la cuenta. Puedes usar el PIN.');}}
     const pin = prompt('🗑️ Introduce tu PIN de 6 dígitos para borrar este anuncio:');
     if (!pin) return;
     try {
@@ -1366,7 +1369,8 @@ async function publicarViaje() {
     };
 
     const pinCompartido = generarPIN();
-    const payload = fechas.map(f => ({ ...base, fecha: f, pin: pinCompartido }));
+    const tokenCuenta = await window.InfoEspinarPublicaciones?.verifiedToken().catch(()=> '');
+    const payload = fechas.map(f => ({ ...base, fecha: f, pin: pinCompartido, ...(tokenCuenta?{idToken:tokenCuenta}:{}) }));
 
     try {
         const resIda = await fetch(URL_SCRIPT, {
@@ -1387,6 +1391,7 @@ async function publicarViaje() {
                 hora: horaVuelta,
                 fecha: fechas[0],
                 pin: pinCompartido,
+                ...(tokenCuenta?{idToken:tokenCuenta}:{}),
                 sendEmail: false,
                 paradas: getParadasVuelta()
             };
@@ -1638,6 +1643,13 @@ if (params.get('baja') === 'ok') {
 
 cargar();
 </script>
+<script>
+async function actualizarCuentaCocoche(){const btn=document.getElementById('btnMisPublicaciones'),st=document.getElementById('estadoCuentaPublicaciones');const user=await window.InfoEspinarPublicaciones?.currentAccount().catch(()=>null);if(!user){btn.disabled=true;st.textContent='Entra en Mi cuenta para ver tus viajes; sin cuenta puedes publicar y borrar con PIN.';return;}if(!user.emailVerified){btn.disabled=true;st.textContent='Verifica tu correo en el foro para vincular viajes a tu cuenta.';return;}if(!cococheAccountVersion){btn.disabled=true;st.textContent='Vinculación con cuenta pendiente de activar en el servicio; el PIN sigue funcionando.';return;}try{cococheOwned=await window.InfoEspinarPublicaciones.mineIds(URL_SCRIPT);btn.disabled=false;st.textContent=cococheOwned.size+' viaje(s) en tu cuenta';if(location.hash==='#mis-viajes'&&!cococheMineOnly)btn.click();}catch{btn.disabled=true;st.textContent='No se pudieron comprobar tus viajes.';}}
+document.getElementById('btnMisPublicaciones').onclick=()=>{cococheMineOnly=!cococheMineOnly;renderizar(cococheMineOnly?todosLosViajes.filter(v=>cococheOwned.has(String(v.anuncio))):todosLosViajes);document.getElementById('btnMisPublicaciones').textContent=cococheMineOnly?'Todos los viajes':'Mis viajes';};
+async function vincularViaje(id){const pin=prompt('Introduce el PIN de 6 dígitos para vincular este viaje a tu cuenta:');if(!pin)return;try{const r=await window.InfoEspinarPublicaciones.claimPublication(URL_SCRIPT,id,pin.trim());if(r.status!=='ok')throw Error(r.status);alert('✅ Viaje vinculado a tu cuenta.');await actualizarCuentaCocoche();}catch{alert('No se pudo vincular. Entra con tu cuenta verificada y comprueba el PIN.');}}
+window.addEventListener('ie-cuenta',actualizarCuentaCocoche);
+</script>
 <script src="infoespinar-tema.js?v=20261217m" defer></script>
+<script type="module" src="infoespinar-publicaciones.js?v=20261217n"></script>
 </body>
 </html>
