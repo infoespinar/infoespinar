@@ -19,6 +19,11 @@
 .cuenta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .cuenta-card{display:flex;flex-direction:column;gap:8px;min-height:168px;padding:20px;border:1px solid var(--ie-card-line);border-top:7px solid var(--acento);border-radius:18px;background:var(--ie-surface);color:var(--ie-ink);text-decoration:none}
 .cuenta-card:hover{border-color:var(--acento)}.cuenta-card h2{font-size:1.35rem;margin:0}.cuenta-card p{margin:0;color:var(--ie-muted);font-size:.95rem;line-height:1.5}.cuenta-card span{margin-top:auto;font-weight:800;color:color-mix(in srgb,var(--acento),#fff var(--ie-ac-boost))}
+.cuenta-seccion{border:1px solid var(--ie-card-line);border-top:7px solid var(--acento);border-radius:18px;background:var(--ie-surface);color:var(--ie-ink);padding:18px 20px;margin-bottom:14px}
+.cuenta-seccion-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}.cuenta-seccion-head h2{font-size:1.3rem;margin:0}.cuenta-seccion-head a{margin-left:auto;font-weight:800;color:color-mix(in srgb,var(--acento),#fff var(--ie-ac-boost));text-decoration:none}
+.cuenta-lista{list-style:none;margin:12px 0 0;padding:0}.cuenta-lista li{border-top:1px solid var(--ie-line);padding:10px 0}.cuenta-lista li:first-child{border-top:0}
+.cuenta-lista a{color:var(--ie-ink);font-weight:700;text-decoration:none}.cuenta-lista a:hover{text-decoration:underline}
+.cuenta-meta{display:block;color:var(--ie-muted);font-size:.92rem;margin-top:2px}.cuenta-vacio{color:var(--ie-muted);margin:12px 0 0;line-height:1.5}
 .cuenta-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.cuenta-actions a,.cuenta-actions button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:999px;border:1px solid var(--ie-line);background:var(--ie-surface);color:var(--ie-ink);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
 .cuenta-actions .primary{background:#123327;color:#EEF2EC;border-color:#123327}.cuenta-note{margin:16px 0 0;color:var(--ie-muted);font-size:.92rem}
 .cuenta-login{max-width:460px;margin:0 auto}
@@ -60,12 +65,12 @@
       </div>
       <button type="button" class="link" id="cuentaReset">He olvidado mi contraseña</button>
     </div>
-    <div class="cuenta-grid" id="cuentaGrid" hidden>
-      <a class="cuenta-card" id="misTemas" href="foro.html" style="--acento:#33691E"><h2>Mis temas</h2><p>Los temas que has creado en el foro vecinal.</p><span>Ver mis temas →</span></a>
-      <a class="cuenta-card" href="particulares.html#mis-anuncios" style="--acento:#1E7A3C"><h2>Mis anuncios</h2><p>Anuncios vinculados a tu cuenta. Si publicas identificado se añaden solos; si publicaste con PIN, puedes vincularlos con ese PIN.</p><span>Ir a compra-venta →</span></a>
-      <a class="cuenta-card" href="actividades.html#mis-actividades" style="--acento:#0D7A68"><h2>Mis actividades</h2><p>Actividades vinculadas a tu cuenta. Publica identificado para añadirlas solas o vincula una anterior con su PIN.</p><span>Ir a actividades →</span></a>
-      <a class="cuenta-card" href="cocoche.html#mis-viajes" style="--acento:#B45309"><h2>Mis viajes</h2><p>Viajes vinculados a tu cuenta. Publica identificado para añadirlos solos o vincula uno anterior con su PIN.</p><span>Ir a compartir coche →</span></a>
-      <a class="cuenta-card" href="empleo.html#mis-ofertas" style="--acento:#3B4FA0"><h2>Mis ofertas de empleo</h2><p>Ofertas vinculadas a tu cuenta. Publica identificado para añadirlas solas o vincula una anterior con su PIN.</p><span>Ir a empleo →</span></a>
+    <div id="cuentaGrid" hidden>
+      <section class="cuenta-seccion" style="--acento:#33691E"><div class="cuenta-seccion-head"><h2>Mis temas</h2><a href="foro.html">Ir al foro →</a></div><div id="listaTemas"><p class="cuenta-vacio">Cargando tus temas…</p></div></section>
+      <section class="cuenta-seccion" style="--acento:#1E7A3C"><div class="cuenta-seccion-head"><h2>Mis anuncios</h2><a href="particulares.html#mis-anuncios">Ir a compra-venta →</a></div><div id="listaAnuncios"><p class="cuenta-vacio">Cargando tus anuncios…</p></div></section>
+      <section class="cuenta-seccion" style="--acento:#0D7A68"><div class="cuenta-seccion-head"><h2>Mis actividades</h2><a href="actividades.html#mis-actividades">Ir a actividades →</a></div><div id="listaActividades"><p class="cuenta-vacio">Cargando tus actividades…</p></div></section>
+      <section class="cuenta-seccion" style="--acento:#B45309"><div class="cuenta-seccion-head"><h2>Mis viajes</h2><a href="cocoche.html#mis-viajes">Ir a compartir coche →</a></div><div id="listaViajes"><p class="cuenta-vacio">Cargando tus viajes…</p></div></section>
+      <section class="cuenta-seccion" style="--acento:#3B4FA0"><div class="cuenta-seccion-head"><h2>Mis ofertas de empleo</h2><a href="empleo.html#mis-ofertas">Ir a empleo →</a></div><div id="listaEmpleo"><p class="cuenta-vacio">Cargando tus ofertas…</p></div></section>
     </div>
     <div class="cuenta-actions" id="cuentaActions"></div>
     <p class="cuenta-note" id="cuentaNote"></p>
@@ -74,7 +79,8 @@
 <footer class="cuenta-footer">© 2026 InfoEspinar. Todos los derechos reservados.<br>Contacto: <a href="mailto:infoespinaroficial@gmail.com">infoespinaroficial@gmail.com</a></footer>
 <script src="infoespinar-tema.js?v=20261217m" defer></script>
 <script type="module">
-import { auth, observeSession, endSession } from "./infoespinar-cuenta.js?v=20261218b";
+import { auth, appFirebase, observeSession, endSession, accountToken } from "./infoespinar-cuenta.js?v=20261218b";
+import { getFirestore, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { signInWithPopup, GoogleAuthProvider, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 const estado=document.getElementById("cuentaEstado");
 const grid=document.getElementById("cuentaGrid");
@@ -95,9 +101,99 @@ document.getElementById("cuentaPassword").addEventListener("keydown",e=>{if(e.ke
 function action(label,href,primary=false){
   const a=document.createElement("a");a.textContent=label;a.href=href;if(primary)a.className="primary";return a;
 }
+const SERVICIOS={
+  anuncios:"https://script.google.com/macros/s/AKfycbycfMG8FlVzgJrrjZZN4oTAjp25iVWswWr7x8DKobdjXxlvZxzNCfueMJFB9toxlR7W/exec",
+  actividades:"https://script.google.com/macros/s/AKfycbxCXCvJWyr25hr9pUf3i5dKbKXqJDDEuZVAs6-mWeFhba6uXVUmRgT1GAiZ_P8_T_7zYw/exec",
+  viajes:"https://script.google.com/macros/s/AKfycbwjuHCwcSSBL4AGzlYiTTzCwdAqwpqKLUZSYmOpUm1uOl_yx9iXCOLsxu3CAWf3lUeB/exec",
+  empleo:"https://script.google.com/macros/s/AKfycbxYYe_KcumXkwn_FYgrXOzIjioAK6VroEfklMnSKaR153Fqji6mr2eSwguiT1WI65az/exec"
+};
+let cargaSeq=0;
+function pintarLista(id,items,vacio){
+  const box=document.getElementById(id);box.replaceChildren();
+  if(!items.length){const p=document.createElement("p");p.className="cuenta-vacio";p.textContent=vacio;box.append(p);return;}
+  const ul=document.createElement("ul");ul.className="cuenta-lista";
+  for(const it of items){
+    const li=document.createElement("li"),a=document.createElement("a");
+    a.href=it.href;a.textContent=it.titulo;li.append(a);
+    if(it.meta){const m=document.createElement("span");m.className="cuenta-meta";m.textContent=it.meta;li.append(m);}
+    ul.append(li);
+  }
+  box.append(ul);
+}
+function pintarError(id,texto){const box=document.getElementById(id);box.replaceChildren();const p=document.createElement("p");p.className="cuenta-vacio";p.textContent=texto;box.append(p);}
+const fechaCorta=v=>{if(!v)return "";const d=new Date(v);return isNaN(d)?String(v):d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"});};
+async function misIds(url,uid){
+  const token=await accountToken(uid);
+  const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({action:"mine",idToken:token})});
+  const data=await res.json();
+  if(data.status!=="ok"||!Array.isArray(data.ids))throw Error(data.status||"ERROR");
+  return new Set(data.ids.map(String));
+}
+async function listaPublica(url,clave){
+  const res=await fetch(url);const data=await res.json();
+  const items=Array.isArray(data)?data:(data[clave]||data.items||[]);
+  if(!Array.isArray(items))throw Error("ERROR");
+  return items;
+}
+async function cargarSeccion(seq,id,fn,vacio,error){
+  try{const items=await fn();if(seq===cargaSeq)pintarLista(id,items,vacio);}
+  catch{if(seq===cargaSeq)pintarError(id,error);}
+}
+function cargarPublicaciones(account){
+  const seq=++cargaSeq;
+  for(const id of ["listaTemas","listaAnuncios","listaActividades","listaViajes","listaEmpleo"])pintarError(id,"Cargando…");
+  cargarSeccion(seq,"listaTemas",async()=>{
+    const db=getFirestore(appFirebase);
+    const snap=await getDocs(query(collection(db,"threads"),where("authorId","==",account.uid),limit(50)));
+    return snap.docs.map(d=>({id:d.id,...d.data()}))
+      .sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))
+      .map(t=>({titulo:t.title||"Sin título",meta:[t.categoria,fechaCorta(t.createdAt?.seconds?t.createdAt.seconds*1000:"")].filter(Boolean).join(" · "),href:"foro.html#hilo-"+encodeURIComponent(t.id)}));
+  },"Todavía no has creado temas en el foro.","No se pudieron cargar tus temas.");
+  if(!account.emailVerified){
+    for(const id of ["listaAnuncios","listaActividades","listaViajes","listaEmpleo"])
+      pintarError(id,"Verifica tu correo para ver aquí tus publicaciones vinculadas.");
+    return;
+  }
+  cargarSeccion(seq,"listaAnuncios",async()=>{
+    const [ids,ads]=await Promise.all([misIds(SERVICIOS.anuncios,account.uid),listaPublica(SERVICIOS.anuncios,"ads")]);
+    return ads.filter(a=>ids.has(String(a.id))).map(a=>({
+      titulo:a.titulo||"Anuncio",
+      meta:[a.precio!=null&&a.precio!==""?Number(a.precio).toLocaleString("es-ES")+" €":"",a.recogida,a.estado].filter(Boolean).join(" · "),
+      href:"particulares.html#anuncio-"+encodeURIComponent(a.id)}));
+  },"No tienes anuncios vinculados. Si publicas identificado se añaden solos; si publicaste con PIN, vincúlalo desde compra-venta.","No se pudieron cargar tus anuncios.");
+  cargarSeccion(seq,"listaActividades",async()=>{
+    const [ids,items]=await Promise.all([misIds(SERVICIOS.actividades,account.uid),listaPublica(SERVICIOS.actividades,"items")]);
+    return items.filter(p=>ids.has(String(p.id))).map(p=>({
+      titulo:p.actividad||"Actividad",
+      meta:[p.fecha?fechaCorta(p.fecha+"T12:00:00"):"Sin fecha fija",p.hora,p.lugar].filter(Boolean).join(" · "),
+      href:"actividades.html#mis-actividades"}));
+  },"No tienes actividades vinculadas. Si publicas identificado se añaden solas; si publicaste con PIN, vincúlala desde actividades.","No se pudieron cargar tus actividades.");
+  cargarSeccion(seq,"listaViajes",async()=>{
+    const [ids,items]=await Promise.all([misIds(SERVICIOS.viajes,account.uid),listaPublica(SERVICIOS.viajes,"items")]);
+    const grupos=new Map();
+    for(const v of items.filter(v=>ids.has(String(v.anuncio)))){
+      if(!grupos.has(String(v.anuncio)))grupos.set(String(v.anuncio),[]);
+      grupos.get(String(v.anuncio)).push(v);
+    }
+    return [...grupos.values()].map(g=>{
+      const v=g[0],fechas=[...new Set(g.map(x=>x.fecha).filter(Boolean))].sort();
+      return {titulo:(v.desde||"?")+" → "+(v.hasta||"?"),
+        meta:[fechas.length?fechaCorta(fechas[0]+"T12:00:00")+(fechas.length>1?" y "+(fechas.length-1)+" fecha(s) más":""):"",v.hora,g.length>1?g.length+" viajes":""].filter(Boolean).join(" · "),
+        href:"cocoche.html#mis-viajes"};
+    });
+  },"No tienes viajes vinculados. Si publicas identificado se añaden solos; si publicaste con PIN, vincúlalo desde compartir coche.","No se pudieron cargar tus viajes.");
+  cargarSeccion(seq,"listaEmpleo",async()=>{
+    const [ids,items]=await Promise.all([misIds(SERVICIOS.empleo,account.uid),listaPublica(SERVICIOS.empleo,"items")]);
+    return items.filter(a=>ids.has(String(a.id))).map(a=>({
+      titulo:a.titulo||a.actividad||"Oferta de empleo",
+      meta:[a.buscasUOfreces,a.lugar,a.jornada].filter(Boolean).join(" · "),
+      href:"empleo.html#mis-ofertas"}));
+  },"No tienes ofertas vinculadas. Si publicas identificado se añaden solas; si publicaste con PIN, vincúlala desde empleo.","No se pudieron cargar tus ofertas.");
+}
 observeSession(account=>{
   actions.replaceChildren();note.textContent="";
   if(!account){
+    cargaSeq++;
     grid.hidden=true;
     loginBox.hidden=false;
     estado.textContent="";
@@ -106,7 +202,7 @@ observeSession(account=>{
   }
   loginBox.hidden=true;
   grid.hidden=false;
-  document.getElementById("misTemas").href="foro.html#autor-"+encodeURIComponent(account.uid);
+  cargarPublicaciones(account);
   estado.innerHTML=account.emailVerified
     ? "Sesión iniciada como <strong></strong>."
     : "Sesión iniciada como <strong></strong>. Verifica tu correo en el foro para gestionar publicaciones con la cuenta.";
