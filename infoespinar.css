@@ -840,3 +840,82 @@ body.ie-privacidad .btn-volver{
 /* redeploy fase 3 */
 
 /* redeploy fase 3 bis */
+
+/* ============================================================
+   Taxi · armonización de color (17/12/2026)
+   Antes: franjas de tarjeta muy saturadas de seis colores,
+   botón de llamar terracota a todo ancho en cada tarjeta,
+   título dorado apagado sobre la cabecera verde pino, etiqueta
+   del banner verde vivo y pie azul pizarra. Ahora el color de
+   cada taxi se conserva, atenuado a tonos tierra que conviven
+   con el verde pino y la crema del sistema, y el botón de
+   llamar pasa a contorno terracota suave que se rellena al
+   pasar por encima, para que la fila no parezca un arcoíris.
+   ============================================================ */
+body.ie-taxi .titulo-seccion h1{color:#F2D492}
+body.ie-taxi .titulo-seccion p{color:#D9E4DC}
+body.ie-taxi .banner-comercio{background:#123327}
+body.ie-taxi .banner-label{background:#E8C15A;color:#2A2008}
+body.ie-taxi .tarjeta-comercio{--taxi-ac:var(--acento)}
+body.ie-taxi .tarjeta-comercio.borde-taxi-verde{--taxi-ac:#2F7D5B}
+body.ie-taxi .tarjeta-comercio.borde-taxi-azul{--taxi-ac:#3E6FA3}
+body.ie-taxi .tarjeta-comercio.borde-taxi-naranja{--taxi-ac:#C46A2B}
+body.ie-taxi .tarjeta-comercio.borde-taxi-amarillo{--taxi-ac:#C99A1B}
+body.ie-taxi .tarjeta-comercio.borde-taxi-carmin{--taxi-ac:#B84A62}
+body.ie-taxi .tarjeta-comercio.borde-taxi-turquesa{--taxi-ac:#2E8C8C}
+body.ie-taxi .tarjeta-comercio[class*="borde-taxi-"]{
+  border-top:7px solid var(--taxi-ac);
+}
+body.ie-taxi .nombre-comercio::before{
+  content:"";display:inline-block;width:10px;height:10px;
+  border-radius:50%;background:var(--taxi-ac);
+  margin-right:9px;vertical-align:2px;
+}
+body.ie-taxi .burbuja-nucleo{
+  background:color-mix(in srgb,var(--taxi-ac,var(--acento)) 13%,var(--ie-card));
+  color:color-mix(in srgb,var(--taxi-ac,var(--acento)) 78%,#000);
+  border:1px solid color-mix(in srgb,var(--taxi-ac,var(--acento)) 30%,var(--ie-card));
+}
+body.ie-taxi .btn-verde-suave,body.ie-taxi .btn-azul-suave,
+body.ie-taxi .btn-naranja-suave,body.ie-taxi .btn-amarillo-suave,
+body.ie-taxi .btn-carmin-suave,body.ie-taxi .btn-turquesa-suave{
+  background:color-mix(in srgb,var(--ie-btn-call) 9%,var(--ie-card));
+  color:color-mix(in srgb,var(--ie-btn-call) 88%,#000);
+  border:1.5px solid color-mix(in srgb,var(--ie-btn-call) 55%,var(--ie-card));
+  box-shadow:none;
+}
+body.ie-taxi .btn-verde-suave:hover,body.ie-taxi .btn-azul-suave:hover,
+body.ie-taxi .btn-naranja-suave:hover,body.ie-taxi .btn-amarillo-suave:hover,
+body.ie-taxi .btn-carmin-suave:hover,body.ie-taxi .btn-turquesa-suave:hover{
+  background:var(--ie-btn-call);color:#fff;filter:none;
+}
+body.ie-taxi footer{background:#123327;color:#D9E4DC;border-top:none}
+body.ie-taxi footer a{color:#E8C15A}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) body.ie-taxi .burbuja-nucleo{
+    color:color-mix(in srgb,var(--taxi-ac,var(--acento)),#fff 45%);
+  }
+  :root:not([data-theme="light"]) body.ie-taxi .btn-verde-suave,
+  :root:not([data-theme="light"]) body.ie-taxi .btn-azul-suave,
+  :root:not([data-theme="light"]) body.ie-taxi .btn-naranja-suave,
+  :root:not([data-theme="light"]) body.ie-taxi .btn-amarillo-suave,
+  :root:not([data-theme="light"]) body.ie-taxi .btn-carmin-suave,
+  :root:not([data-theme="light"]) body.ie-taxi .btn-turquesa-suave{
+    background:color-mix(in srgb,var(--ie-btn-call) 16%,var(--ie-card));
+    color:#F0B48F;
+    border-color:color-mix(in srgb,var(--ie-btn-call) 65%,var(--ie-card));
+  }
+}
+:root[data-theme="dark"] body.ie-taxi .burbuja-nucleo{
+  color:color-mix(in srgb,var(--taxi-ac,var(--acento)),#fff 45%);
+}
+:root[data-theme="dark"] body.ie-taxi .btn-verde-suave,
+:root[data-theme="dark"] body.ie-taxi .btn-azul-suave,
+:root[data-theme="dark"] body.ie-taxi .btn-naranja-suave,
+:root[data-theme="dark"] body.ie-taxi .btn-amarillo-suave,
+:root[data-theme="dark"] body.ie-taxi .btn-carmin-suave,
+:root[data-theme="dark"] body.ie-taxi .btn-turquesa-suave{
+  background:color-mix(in srgb,var(--ie-btn-call) 16%,var(--ie-card));
+  color:#F0B48F;
+  border-color:color-mix(in srgb,var(--ie-btn-call) 65%,var(--ie-card));
+}
