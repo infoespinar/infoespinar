@@ -85,15 +85,10 @@ function save_(p) {
   let imagen = create ? '' : row.ad.imagen;
   if (p.photo) {
     if (p.photo.length>4000000 || !p.photo.startsWith('/9j/')) return invalid;
-    const upload = UrlFetchApp.fetch('https://api.imgbb.com/1/upload',{
-      method:'post',muteHttpExceptions:true,
-      payload:{key:props.getProperty('IMGBB_KEY'),image:p.photo,
-        expiration:String(Math.max(60,Math.ceil(((create?now:row.ad.created)+60*DAY-now)/1000)))}
-    });
-    if (upload.getResponseCode()!==200) return {status:'PHOTO'};
-    const result = JSON.parse(upload.getContentText());
-    if (!result.success || !/^https:\/\/i\.ibb\.co\//.test(result.data.url)) return {status:'PHOTO'};
-    imagen = result.data.url;
+    const seconds = Math.max(60, Math.ceil(((create ? now : row.ad.created)+60*DAY-now)/1000));
+    const upload = subirFoto_(p.photo,seconds);
+    if (upload.status !== 'ok') return {status:'PHOTO'};
+    imagen = upload.url;
   }
   if (!imagen) return invalid;
   const id = create ? Utilities.getUuid() : row.ad.id;
@@ -114,4 +109,52 @@ function save_(p) {
     } catch (err) { sent = false; }
   }
   return {status:'ok',pin,sent};
+}
+
+// No registrar la petición, su URL, el archivo ni la respuesta completa.
+function subirFoto_(photo, seconds) {
+  function fallo(tipo, http, code) {
+    const motivo = tipo + (http ? ' HTTP '+http : '') +
+      (/^\d{1,6}$/.test(String(code)) ? ' código '+code : '');
+    console.warn('ImgBB: '+motivo);
+    return {status:'PHOTO',motivo};
+  }
+  const key = (props.getProperty('IMGBB_KEY') || '').trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+  if (!key || /\s/.test(key)) return fallo('Revisa IMGBB_KEY');
+  let file;
+  try {
+    file = Utilities.newBlob(Utilities.base64Decode(photo), 'image/jpeg', 'anuncio.jpg');
+  } catch (_) { return fallo('JPEG no válido'); }
+  let response;
+  try {
+    const endpoint = 'https://api.imgbb.com/1/upload?expiration='+seconds+'&key='+encodeURIComponent(key);
+    response = UrlFetchApp.fetch(endpoint, {
+      method:'post', payload:{image:file}, muteHttpExceptions:true, followRedirects:false
+    });
+  } catch (_) { return fallo('Fallo de conexión o cuota de Apps Script'); }
+  const http = response.getResponseCode();
+  let result;
+  try { result = JSON.parse(response.getContentText()); } catch (_) {}
+  const error = result && result.error || {};
+  const message = String(error.message || '');
+  if (http === 429 || /rate limit|quota/i.test(message)) return fallo('Límite de subidas',http,error.code);
+  if (http === 401 || /api key|invalid key/i.test(message)) return fallo('Revisa IMGBB_KEY',http,error.code);
+  if (http === 403) return fallo('Acceso denegado por ImgBB',http,error.code);
+  if (!result) return fallo('Respuesta no válida',http);
+  if (http<200 || http>=300 || !result.success) {
+    const reason = /expir/i.test(message) ? 'Caducidad rechazada' :
+      /format|image|file/i.test(message) ? 'Archivo rechazado' : 'Subida rechazada';
+    return fallo(reason,http,error.code);
+  }
+  const data = result.data || {};
+  const url = [data.url, data.image && data.image.url, data.display_url]
+    .find(value=>typeof value==='string' && /^https:\/\/i\.ibb\.co\/[^\s]+$/i.test(value));
+  return url ? {status:'ok',url} : fallo('Falta una URL de imagen compatible',http);
+}
+
+// Ejecutar manualmente desde el editor. Solo sube un JPEG de prueba de 10 minutos.
+function probarFoto() {
+  const test = subirFoto_('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCABAAEADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAMG/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AlgFmOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/9k=',600);
+  if (test.status !== 'ok') throw new Error(test.motivo);
+  console.log('Foto OK');
 }
