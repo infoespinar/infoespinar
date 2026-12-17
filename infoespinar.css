@@ -1016,3 +1016,47 @@ body.ie-actividades .footer{
 :root[data-theme="dark"] body.ie-actividades .card-actividad-badge{
   color:color-mix(in srgb,var(--acento),#fff 45%);
 }
+
+/* ============================================================
+   Portada · hero azul con rotación suave de color (17/12/2026)
+   José echaba de menos el azul original del hero (#1e3a8a a
+   #3b82f6) y sugirió que fuera cambiando entre colores
+   elegantes que peguen. Gradiente amplio que se desplaza muy
+   despacio entre azul, verde pino, turquesa, morado cartelera
+   y dorado oscuro, siempre tonos profundos para que el texto
+   claro se lea en claro y en oscuro. Sin movimiento si el
+   dispositivo pide reducirlo.
+   ============================================================ */
+body.ie-home .header{
+  background:linear-gradient(120deg,
+    #1E3A8A 0%, #2563EB 14%, #123327 32%, #0D5C55 48%,
+    #4A2A5A 64%, #7A4A12 80%, #1E3A8A 100%);
+  background-size:280% 280%;
+  animation:ie-hero-color 56s ease-in-out infinite alternate;
+  color:#EEF2EC;
+}
+@keyframes ie-hero-color{
+  0%{background-position:0% 40%}
+  50%{background-position:55% 60%}
+  100%{background-position:100% 40%}
+}
+body.ie-home .header p{color:#E6EDF7}
+@media (prefers-reduced-motion:reduce){
+  body.ie-home .header{animation:none;background-position:0% 40%}
+}
+
+/* Empleo · estado vacío centrado (17/12/2026)
+   Sin ofertas, la cartera y el texto se descuadraban porque
+   el bloque no ocupaba todo el ancho de la rejilla ni
+   alineaba icono y texto en columna. */
+body.ie-empleo .empty-state{
+  grid-column:1/-1;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;gap:12px;
+  padding:52px 20px;color:var(--ie-card-muted);
+  font-family:var(--ie-font-body);font-size:.95rem;line-height:1.5;
+}
+body.ie-empleo .empty-icon{
+  font-size:40px;line-height:1;margin:0;
+  display:flex;align-items:center;justify-content:center;
+}
