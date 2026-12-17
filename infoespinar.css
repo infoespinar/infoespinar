@@ -1118,3 +1118,39 @@ body.ie-empleo .empty-icon{
 }
 
 /* redeploy taxis empleo */
+
+/* Taxis · botón de llamar azul noche (17/12/2026)
+   José: el terracota no cuadra en taxis. Azul profundo elegante,
+   sólido, que pega con cabecera verde pino, fondo crema y acento
+   ámbar, y se distingue del verde de WhatsApp y del azul claro
+   de Maps. Solo afecta a la página de taxis. */
+body.ie-taxi .btn-verde-suave,body.ie-taxi .btn-azul-suave,
+body.ie-taxi .btn-naranja-suave,body.ie-taxi .btn-amarillo-suave,
+body.ie-taxi .btn-carmin-suave,body.ie-taxi .btn-turquesa-suave{
+  background:linear-gradient(180deg,#24466E,#1A3355);
+  color:#fff;border:1.5px solid #12263F;
+  box-shadow:0 2px 8px rgba(26,51,85,.30);font-weight:700;
+}
+body.ie-taxi .btn-verde-suave:hover,body.ie-taxi .btn-azul-suave:hover,
+body.ie-taxi .btn-naranja-suave:hover,body.ie-taxi .btn-amarillo-suave:hover,
+body.ie-taxi .btn-carmin-suave:hover,body.ie-taxi .btn-turquesa-suave:hover{
+  background:linear-gradient(180deg,#1A3355,#12263F);color:#fff;filter:none;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) body.ie-taxi .btn-verde-suave,
+  :root:not([data-theme="light"]) body.ie-taxi .btn-azul-suave,
+  :root:not([data-theme="light"]) body.ie-taxi .btn-naranja-suave,
+  :root:not([data-theme="light"]) body.ie-taxi .btn-amarillo-suave,
+  :root:not([data-theme="light"]) body.ie-taxi .btn-carmin-suave,
+  :root:not([data-theme="light"]) body.ie-taxi .btn-turquesa-suave{
+    background:linear-gradient(180deg,#2E5280,#21405F);color:#fff;border-color:#162C49;
+  }
+}
+:root[data-theme="dark"] body.ie-taxi .btn-verde-suave,
+:root[data-theme="dark"] body.ie-taxi .btn-azul-suave,
+:root[data-theme="dark"] body.ie-taxi .btn-naranja-suave,
+:root[data-theme="dark"] body.ie-taxi .btn-amarillo-suave,
+:root[data-theme="dark"] body.ie-taxi .btn-carmin-suave,
+:root[data-theme="dark"] body.ie-taxi .btn-turquesa-suave{
+  background:linear-gradient(180deg,#2E5280,#21405F);color:#fff;border-color:#162C49;
+}
