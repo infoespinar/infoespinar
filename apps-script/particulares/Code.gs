@@ -29,8 +29,13 @@ function lock_(fn) {
 function expireAds() {
   lock_(()=>{
     const sheet = db_();
+    props.getKeys().filter(k=>k.startsWith('DELETE_')).slice(0,10)
+      .forEach(k=>removeCloud_(props.getProperty(k)));
     rows_(sheet).reverse().forEach(row=>{
-      if (row.ad.created <= Date.now()-60*DAY) sheet.deleteRow(row.index);
+      if (row.ad.created <= Date.now()-60*DAY) {
+        sheet.deleteRow(row.index);
+        removeCloud_(row.ad.imagen);
+      }
     });
   });
 }
@@ -42,7 +47,7 @@ function json_(obj) {
 }
 function doGet(e) {
   const ads = rows_(db_()).map(r=>r.ad).filter(a=>a.created>Date.now()-60*DAY).reverse();
-  return json_(e.parameter.version==='2' ? {version:2,ads} : ads);
+  return json_(e.parameter.version==='2' ? {version:2,ads,optionalPhoto:true} : ads);
 }
 function doPost(e) {
   try {
@@ -69,6 +74,7 @@ function save_(p) {
     }
     if (p.action==='delete') {
       sheet.deleteRow(row.index);
+      removeCloud_(row.ad.imagen);
       return {status:'ok'};
     }
   }
@@ -86,16 +92,19 @@ function save_(p) {
   if (p.photo) {
     if (p.photo.length>4000000 || !p.photo.startsWith('/9j/')) return invalid;
     const seconds = Math.max(60, Math.ceil(((create ? now : row.ad.created)+60*DAY-now)/1000));
-    const upload = subirFoto_(p.photo,seconds);
+    let upload = subirFoto_(p.photo,seconds);
+    if (upload.status !== 'ok') upload = cloudUpload_(p.photo);
     if (upload.status !== 'ok') return {status:'PHOTO'};
     imagen = upload.url;
   }
-  if (!imagen) return invalid;
+  if (!imagen && create && p.withoutPhoto!=='yes') return invalid;
   const id = create ? Utilities.getUuid() : row.ad.id;
   const ad = {id,created:create?now:row.ad.created,titulo,descripcion,precio:Number(p.precio),
     contacto:p.contacto,recogida:p.recogida,estado:p.estado,imagen};
   if (!create) {
     sheet.getRange(row.index,1,1,5).setValues([[JSON.stringify(ad),row.cells[1],0,0,phone]]);
+    SpreadsheetApp.flush();
+    if (imagen !== row.ad.imagen) removeCloud_(row.ad.imagen);
     return {status:'ok'};
   }
   const pin = String(parseInt(Utilities.getUuid().slice(0,8),16)%1000000).padStart(6,'0');
@@ -154,7 +163,64 @@ function subirFoto_(photo, seconds) {
 
 // Ejecutar manualmente desde el editor. Solo sube un JPEG de prueba de 10 minutos.
 function probarFoto() {
-  const test = subirFoto_('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCABAAEADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAMG/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AlgFmOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/9k=',600);
+  const test = subirFoto_(jpegPrueba_(),600);
   if (test.status !== 'ok') throw new Error(test.motivo);
   console.log('Foto OK');
+}
+
+function jpegPrueba_() { return '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCABAAEADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAMG/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AlgFmOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/9k='; }
+
+// Las credenciales solo se guardan en las propiedades privadas del proyecto.
+const CLOUD_NAME = 'yek2iuke';
+const CLOUD_PATH = 'infoespinar/particulares/';
+const CLOUD_ROOT = 'https://res.cloudinary.com/'+CLOUD_NAME+'/image/upload/';
+function cloudRequest_(action, fields, file) {
+  const key = (props.getProperty('CLOUDINARY_API_KEY') || '').trim();
+  const secret = (props.getProperty('CLOUDINARY_API_SECRET') || '').trim();
+  if (!key || !secret) return {error:'Faltan propiedades de Cloudinary'};
+  const params = Object.assign({timestamp:String(Math.floor(Date.now()/1000))}, fields);
+  const base = Object.keys(params).sort().map(k=>k+'='+params[k]).join('&');
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,base+secret,Utilities.Charset.UTF_8);
+  params.signature = bytes.map(n=>(n&255).toString(16).padStart(2,'0')).join('');
+  params.api_key = key;
+  if (file) params.file = file;
+  try {
+    const res = UrlFetchApp.fetch('https://api.cloudinary.com/v1_1/'+CLOUD_NAME+'/image/'+action,
+      {method:'post',payload:params,followRedirects:false,muteHttpExceptions:true});
+    const http = res.getResponseCode();
+    if (http!==200) return {error:'Cloudinary HTTP '+http};
+    return JSON.parse(res.getContentText());
+  } catch (_) { return {error:'Cloudinary sin respuesta válida'}; }
+}
+function cloudId_(url) {
+  if (!url || !url.startsWith(CLOUD_ROOT)) return '';
+  const path = url.slice(CLOUD_ROOT.length).replace(/^v\d+\//,'');
+  return /^infoespinar\/particulares\/[0-9a-f-]{36}\.jpg$/.test(path) ? path.slice(0,-4) : '';
+}
+function removeCloud_(url) {
+  const id = cloudId_(url);
+  if (!id) return true;
+  const r = cloudRequest_('destroy',{public_id:id,invalidate:'true'});
+  const done = r.result==='ok' || r.result==='not found';
+  const retry = 'DELETE_'+id.slice(CLOUD_PATH.length);
+  if (done) props.deleteProperty(retry);
+  else props.setProperty(retry,url);
+  return done;
+}
+function cloudUpload_(photo) {
+  const id = CLOUD_PATH+Utilities.getUuid();
+  const file = Utilities.newBlob(Utilities.base64Decode(photo),'image/jpeg','anuncio.jpg');
+  const result = cloudRequest_('upload',{public_id:id,overwrite:'false',format:'jpg'},file);
+  if (result.public_id===id && cloudId_(result.secure_url)===id)
+    return {status:'ok',url:result.secure_url};
+  if (result.public_id===id) removeCloud_(CLOUD_ROOT+id+'.jpg');
+  const motivo = typeof result.error==='string' ? result.error : 'Revisa la configuración de Cloudinary';
+  console.warn(motivo);
+  return {status:'PHOTO',motivo};
+}
+function probarCloudinary() {
+  const result = cloudUpload_(jpegPrueba_());
+  if (result.status!=='ok') throw Error(result.motivo);
+  if (!removeCloud_(result.url)) throw Error('Subida correcta. Borrado pendiente.');
+  console.log('Cloudinary OK: foto subida y eliminada');
 }
