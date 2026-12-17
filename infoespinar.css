@@ -1154,3 +1154,15 @@ body.ie-taxi .btn-carmin-suave:hover,body.ie-taxi .btn-turquesa-suave:hover{
 :root[data-theme="dark"] body.ie-taxi .btn-turquesa-suave{
   background:linear-gradient(180deg,#2E5280,#21405F);color:#fff;border-color:#162C49;
 }
+
+/* Mi cuenta: único acceso, solo en portada y secciones con publicaciones */
+#ie-account-bar{
+  display:flex;align-items:center;justify-content:flex-end;
+  padding:8px 3%;background:var(--ie-surface);color:var(--ie-ink);
+  border-bottom:1px solid var(--ie-line);font:700 14px/1.5 var(--ie-font-body);
+}
+#ie-account-bar a{
+  color:inherit;text-decoration:none;border:1px solid var(--ie-line);
+  border-radius:999px;padding:7px 14px;background:var(--ie-card);
+}
+#ie-account-bar a:hover{border-color:var(--acento);text-decoration:underline;text-underline-offset:3px}

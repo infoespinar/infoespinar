@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#123327">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>try{var t=localStorage.getItem('ie-tema');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="icon" type="image/png" href="favicon.png">
+<title>Mi cuenta | infoespinar.com</title>
+<link rel="stylesheet" href="infoespinar.css?v=20261217m">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh}
+.cuenta-header{position:relative;background:linear-gradient(135deg,#123327,#1D4A38 60%,#265C44);color:#EEF2EC;padding:18px 3% 34px}
+.cuenta-header a{color:inherit;text-decoration:none}.cuenta-brand{display:inline-flex;align-items:center;gap:10px;font-weight:800}.cuenta-brand img{width:36px;height:36px;object-fit:contain;border-radius:6px}
+.cuenta-hero{max-width:920px;margin:34px auto 0}.cuenta-hero h1{font-size:clamp(34px,7vw,56px);margin:0 0 8px}.cuenta-hero p{margin:0;max-width:680px;color:#DCE9DF}
+.cuenta-main{max-width:920px;margin:-18px auto 0;padding:0 16px 42px;position:relative;z-index:1}
+.cuenta-panel{background:var(--ie-card);color:var(--ie-card-ink);border:1px solid var(--ie-card-line);border-radius:20px;box-shadow:var(--ie-shadow-card);padding:22px}
+.cuenta-status{margin:0 0 18px;color:var(--ie-card-muted)}.cuenta-status strong{color:var(--ie-card-ink)}
+.cuenta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cuenta-card{display:flex;flex-direction:column;gap:8px;min-height:168px;padding:20px;border:1px solid var(--ie-card-line);border-top:7px solid var(--acento);border-radius:18px;background:var(--ie-surface);color:var(--ie-ink);text-decoration:none}
+.cuenta-card:hover{border-color:var(--acento)}.cuenta-card h2{font-size:1.35rem;margin:0}.cuenta-card p{margin:0;color:var(--ie-muted);font-size:.95rem;line-height:1.5}.cuenta-card span{margin-top:auto;font-weight:800;color:color-mix(in srgb,var(--acento),#fff var(--ie-ac-boost))}
+.cuenta-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.cuenta-actions a,.cuenta-actions button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:999px;border:1px solid var(--ie-line);background:var(--ie-surface);color:var(--ie-ink);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.cuenta-actions .primary{background:#123327;color:#EEF2EC;border-color:#123327}.cuenta-note{margin:16px 0 0;color:var(--ie-muted);font-size:.92rem}
+.cuenta-footer{background:#123327;color:#EEF2EC;text-align:center;padding:22px 16px}.cuenta-footer a{color:#F0B27A}
+@media(max-width:640px){.cuenta-grid{grid-template-columns:1fr}.cuenta-panel{padding:16px}.cuenta-card{min-height:0}.cuenta-header{padding-bottom:30px}}
+</style>
+</head>
+<body class="ie ie-cuenta" style="--acento:#123327">
+<header class="header cuenta-header">
+  <a class="cuenta-brand" href="index.html"><img src="bandera-espinar.png" alt="">infoespinar.com</a>
+  <div class="cuenta-hero"><h1>Mi cuenta</h1><p>Tus publicaciones de InfoEspinar, reunidas en un solo sitio.</p></div>
+</header>
+<main class="cuenta-main">
+  <section class="cuenta-panel" aria-labelledby="cuentaEstado">
+    <p class="cuenta-status" id="cuentaEstado" role="status">Comprobando tu sesión…</p>
+    <div class="cuenta-grid" id="cuentaGrid" hidden>
+      <a class="cuenta-card" id="misTemas" href="foro.html" style="--acento:#33691E"><h2>Mis temas</h2><p>Los temas que has creado en el foro vecinal.</p><span>Ver mis temas →</span></a>
+      <a class="cuenta-card" href="particulares.html#mis-anuncios" style="--acento:#1E7A3C"><h2>Mis anuncios</h2><p>Anuncios de compra-venta vinculados a tu cuenta. La gestión con cuenta está pendiente de activar en el servicio; mientras tanto, el PIN sigue sirviendo para editar o borrar.</p><span>Ir a compra-venta →</span></a>
+      <a class="cuenta-card" href="actividades.html#grid" style="--acento:#0D7A68"><h2>Mis actividades</h2><p>Esta sección aún no lista actividades por cuenta. Tus propuestas se siguen borrando con el PIN que recibiste al publicar.</p><span>Ir a actividades →</span></a>
+      <a class="cuenta-card" href="cocoche.html#grid" style="--acento:#B45309"><h2>Mis viajes</h2><p>Esta sección aún no lista viajes por cuenta. Tus viajes se siguen borrando con el PIN que recibiste al publicar.</p><span>Ir a compartir coche →</span></a>
+      <a class="cuenta-card" href="empleo.html#tablon" style="--acento:#3B4FA0"><h2>Mis ofertas de empleo</h2><p>Esta sección aún no lista ofertas por cuenta. Tus anuncios se siguen borrando con el PIN que recibiste al publicar.</p><span>Ir a empleo →</span></a>
+    </div>
+    <div class="cuenta-actions" id="cuentaActions"></div>
+    <p class="cuenta-note" id="cuentaNote"></p>
+  </section>
+</main>
+<footer class="cuenta-footer">© 2026 InfoEspinar. Todos los derechos reservados.<br>Contacto: <a href="mailto:infoespinaroficial@gmail.com">infoespinaroficial@gmail.com</a></footer>
+<script src="infoespinar-tema.js?v=20261217m" defer></script>
+<script type="module">
+import { observeSession, endSession } from "./infoespinar-cuenta.js?v=20261217m";
+const estado=document.getElementById("cuentaEstado");
+const grid=document.getElementById("cuentaGrid");
+const actions=document.getElementById("cuentaActions");
+const note=document.getElementById("cuentaNote");
+function action(label,href,primary=false){
+  const a=document.createElement("a");a.textContent=label;a.href=href;if(primary)a.className="primary";return a;
+}
+observeSession(account=>{
+  actions.replaceChildren();note.textContent="";
+  if(!account){
+    grid.hidden=true;
+    estado.innerHTML="<strong>Entra con tu cuenta de InfoEspinar</strong> para ver tus temas y llegar a tus publicaciones.";
+    actions.append(action("Entrar o crear cuenta","foro.html?volver=cuenta.html",true));
+    note.textContent="Es la misma cuenta del foro. Puedes seguir publicando en compra-venta, actividades, viajes y empleo sin cuenta, con PIN.";
+    return;
+  }
+  grid.hidden=false;
+  document.getElementById("misTemas").href="foro.html#autor-"+encodeURIComponent(account.uid);
+  estado.innerHTML=account.emailVerified
+    ? "Sesión iniciada como <strong></strong>."
+    : "Sesión iniciada como <strong></strong>. Verifica tu correo en el foro para gestionar publicaciones con la cuenta.";
+  estado.querySelector("strong").textContent=account.email||"vecino de InfoEspinar";
+  actions.append(action("Mi perfil","foro.html?volver=cuenta.html#mi-perfil"));
+  if(!account.emailVerified)actions.append(action("Verificar mi correo","foro.html?volver=cuenta.html#mi-perfil",true));
+  const out=document.createElement("button");out.type="button";out.textContent="Cerrar sesión";
+  out.onclick=async()=>{out.disabled=true;try{await endSession()}catch{out.disabled=false;note.textContent="No se pudo cerrar sesión. Inténtalo de nuevo."}};
+  actions.append(out);
+});
+</script>
+</body>
+</html>

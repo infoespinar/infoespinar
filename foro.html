@@ -123,7 +123,7 @@ dialog .row{justify-content:center}
 (()=>{const root=document.documentElement;const media=matchMedia('(prefers-color-scheme: dark)');let choice;try{choice=localStorage.getItem('ie-tema')||localStorage.getItem('infoespinar-theme')}catch{};function apply(){const dark=(choice|| (media.matches?'dark':'light'))==='dark';root.dataset.theme=dark?'dark':'light';const btn=document.getElementById('themeToggle');if(btn){btn.innerHTML=dark?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg>';btn.setAttribute('aria-label',dark?'Activar modo claro':'Activar modo oscuro');btn.title=dark?'Activar modo claro':'Activar modo oscuro';btn.setAttribute('aria-pressed',String(dark));}document.querySelector('meta[name="theme-color"]').content=dark?'#102c20':'#164b36';}apply();document.addEventListener('DOMContentLoaded',()=>{apply();document.getElementById('themeToggle').addEventListener('click',()=>{choice=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('ie-tema',choice)}catch{}apply()});});media.addEventListener?.('change',()=>{if(!choice)apply()});})();
 </script>
     <!-- Sistema de diseño común (fase 3): al cambiar infoespinar.css o infoespinar-tema.js, sube la versión ?v= en todas las páginas que los enlazan. -->
-    <link rel="stylesheet" href="infoespinar.css?v=20261217l">
+    <link rel="stylesheet" href="infoespinar.css?v=20261217m">
 </head>
 <body class="ie ie-fase3 ie-foro" style="--acento:#33691E">
 <header class="header">
@@ -148,7 +148,7 @@ dialog .row{justify-content:center}
 </footer>
 
 <script type="module">
-import { appFirebase, auth } from "./infoespinar-cuenta.js";
+import { appFirebase, auth } from "./infoespinar-cuenta.js?v=20261217m";
 
 import {
   onAuthStateChanged,
@@ -703,28 +703,22 @@ function renderSession() {
   const contenedor = $("#session");
 
   if (!user) {
-    contenedor.innerHTML = ``;
+    contenedor.innerHTML = `<button class="sec" type="button" id="myAccount">Mi cuenta</button>`;
+    $("#myAccount").onclick = () => { location.href = "cuenta.html"; };
     return;
   }
 
-  const nombre = obtenerNombreVisible();
-
   contenedor.innerHTML = `
-    <details class="account-menu" id="accountMenu"><summary>@${esc(nombre)}</summary><div class="account-options"><button type="button" id="myProfile">Mi perfil</button><button type="button" id="myTopics">Mis temas</button><button type="button" id="myAds">Mis anuncios</button><button type="button" id="logout">Cerrar sesión</button></div></details>
+    <button class="sec" type="button" id="myAccount">Mi cuenta</button>
     ${isMod ? '<button class="sec" id="moderation">Moderación</button>' : ""}
 
   `;
 
-  $("#myProfile").onclick = () => { $("#accountMenu").open=false; location.hash="#mi-perfil"; };
-  $("#myAds").onclick = () => { location.href = "particulares.html#mis-anuncios"; };
-  $("#myTopics").onclick = () => { $("#accountMenu").open=false; location.hash="#autor-"+encodeURIComponent(user.uid); };
+  $("#myAccount").onclick = () => { location.href = "cuenta.html"; };
   if ($("#moderation")) $("#moderation").onclick = () => { vecino=false;renderSession();location.hash = "#moderacion"; };
   if(vecino)$("#moderation").textContent="Salir de vista vecinal";
   if(profile?.retired)contenedor.insertAdjacentHTML("beforeend",'<p class="err">Baja incompleta. Finalízala en Mi perfil.</p>');
   if(profile?.until?.toMillis()>Date.now())contenedor.insertAdjacentHTML("beforeend",'<p class="err">Participación suspendida · '+esc(untilLabel(profile.until))+'</p>');
-  $("#logout").onclick = async () => {
-    await signOut(auth);
-  };
 }
 
 function usernameBox() {
@@ -1957,5 +1951,5 @@ async function viewModeration(){
  more.onclick=()=>load(true);count();$('[data-tab="0"]').click();
 }
 
-</script><script src="infoespinar-tema.js?v=20261217l" defer></script>
+</script><script src="infoespinar-tema.js?v=20261217m" defer></script>
 </body></html>
