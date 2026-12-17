@@ -383,3 +383,145 @@ body.ie-home .telf-112 .numero-telf{color:#fff;background:rgba(255,255,255,.22);
   body.ie-home .header{padding-top:64px}
   .ie-theme-toggle{top:10px;right:10px}
 }
+
+/* ============================================================
+   Fase 2 · Páginas de sección del directorio.
+   Misma base que la portada: cabecera verde pino, tipografía
+   común, tarjetas con franja del acento de la sección (cada
+   página declara --acento en el body) y botones de acción
+   unificados. Solo se redefinen estilos existentes; la
+   estructura, los datos y el JavaScript no cambian.
+   ============================================================ */
+body.ie-seccion .header,
+body.ie-seccion > header{
+  background:linear-gradient(135deg,#123327 0%,#1D4A38 60%,#265C44 100%);
+  color:#EEF2EC;
+  position:relative;
+}
+body.ie-seccion .header h1,
+body.ie-seccion > header h1,
+body.ie-seccion .header-name{
+  font-family:var(--ie-font-display);
+  font-weight:800;letter-spacing:-.02em;text-transform:none;
+  color:#EEF2EC;
+}
+body.ie-seccion .header-logo-link{
+  background:rgba(238,242,236,.10);
+  border-color:rgba(238,242,236,.28);
+  color:#EEF2EC;
+}
+body.ie-seccion .main-container{max-width:var(--ie-container)}
+body.ie-seccion .titulo-seccion-principal,
+body.ie-seccion .titulo-seccion{
+  font-family:var(--ie-font-display);
+  font-weight:800;letter-spacing:-.02em;text-transform:none;
+  color:color-mix(in srgb,var(--acento),#fff var(--ie-ac-boost));
+}
+body.ie-seccion .titulo-bloque{color:var(--ie-muted)}
+body.ie-seccion .txt-taxi,body.ie-seccion .txt-movilidad{color:inherit}
+
+/* Buscador */
+body.ie-seccion .input-buscador,
+body.ie-seccion .search-input{
+  background:var(--ie-card);color:var(--ie-card-ink);
+  border:1.5px solid var(--ie-card-line);
+  border-radius:var(--ie-radius-btn);
+  font-family:var(--ie-font-body);
+}
+body.ie-seccion > header .search-input{
+  background:rgba(238,242,236,.14);color:#EEF2EC;
+  border-color:rgba(238,242,236,.35);
+}
+body.ie-seccion > header .search-input::placeholder{color:#C9D8CE}
+
+/* Tarjeta de comercio: franja con el acento de la sección.
+   En taxi cada tarjeta conserva su color propio (abajo). */
+body.ie-seccion .tarjeta-comercio{
+  background:var(--ie-card);color:var(--ie-card-ink);
+  border:1px solid var(--ie-card-line);
+  border-top:7px solid var(--acento);
+  border-radius:var(--ie-radius-card);
+  box-shadow:var(--ie-shadow-card);
+}
+body.ie-seccion .tarjeta-comercio.oficial-destacado{
+  outline:2px solid color-mix(in srgb,var(--acento) 55%,var(--ie-card));
+  outline-offset:-2px;
+}
+body.ie-seccion .nombre-comercio{
+  font-family:var(--ie-font-display);
+  font-size:1.12rem;font-weight:700;letter-spacing:-.01em;
+  color:var(--ie-card-ink);
+}
+body.ie-seccion .direccion-comercio{color:var(--ie-card-muted)}
+body.ie-seccion .enlace-web{color:var(--ie-btn-web);font-weight:600}
+body.ie-seccion{--ie-chip-text:color-mix(in srgb,var(--acento) 80%,#000)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) body.ie-seccion{--ie-chip-text:color-mix(in srgb,var(--acento),#fff 42%)}
+}
+:root[data-theme="dark"] body.ie-seccion{--ie-chip-text:color-mix(in srgb,var(--acento),#fff 42%)}
+body.ie-seccion .chip-nucleo,
+body.ie-seccion .burbuja-nucleo,
+body.ie-seccion .burbuja-tipo,
+body.ie-seccion .chip-cat{
+  background:color-mix(in srgb,var(--acento) 14%,var(--ie-card));
+  color:var(--ie-chip-text);
+  border-radius:999px;
+}
+body.ie-seccion .banner-comercio{
+  border:1px solid var(--ie-card-line);
+  border-radius:var(--ie-radius-card);
+}
+
+/* Botones de acción unificados en todo el sitio y en el mismo
+   orden: Llamar → WhatsApp → Cómo llegar → Instagram → Web/Email.
+   El color identifica la acción, no al negocio. */
+body.ie-seccion .btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:46px;padding:11px 16px;
+  border-radius:var(--ie-radius-btn);
+  border:1.5px solid transparent;
+  font-family:var(--ie-font-body);font-weight:800;font-size:.92rem;
+  text-decoration:none;cursor:pointer;
+}
+body.ie-seccion .btn-llamar{background:var(--ie-btn-call);color:#fff}
+body.ie-seccion .btn-whatsapp{background:var(--ie-btn-whatsapp);color:#fff}
+body.ie-seccion .btn-maps{
+  background:var(--ie-btn-outline-bg);color:var(--ie-btn-maps);
+  border-color:var(--ie-btn-maps-line);
+}
+body.ie-seccion .btn-instagram{
+  background:var(--ie-btn-outline-bg);color:var(--ie-btn-instagram);
+  border-color:var(--ie-btn-instagram-line);
+}
+body.ie-seccion .btn-email{
+  background:var(--ie-btn-outline-bg);color:var(--ie-btn-email);
+  border-color:var(--ie-btn-email-line);
+}
+body.ie-seccion .btn:hover{filter:brightness(1.07)}
+
+/* Taxi: cada tarjeta conserva su color identificativo en la
+   franja; el botón de llamar se unifica en terracota. */
+body.ie-taxi .tarjeta-comercio.borde-taxi-verde{border-top:7px solid #10b981}
+body.ie-taxi .tarjeta-comercio.borde-taxi-azul{border-top:7px solid #3b82f6}
+body.ie-taxi .tarjeta-comercio.borde-taxi-naranja{border-top:7px solid #f97316}
+body.ie-taxi .tarjeta-comercio.borde-taxi-amarillo{border-top:7px solid #eab308}
+body.ie-taxi .tarjeta-comercio.borde-taxi-carmin{border-top:7px solid #e11d48}
+body.ie-taxi .tarjeta-comercio.borde-taxi-turquesa{border-top:7px solid #06b6d4}
+body.ie-taxi .btn-verde-suave,body.ie-taxi .btn-azul-suave,
+body.ie-taxi .btn-naranja-suave,body.ie-taxi .btn-amarillo-suave,
+body.ie-taxi .btn-carmin-suave,body.ie-taxi .btn-turquesa-suave{
+  background:var(--ie-btn-call);color:#fff;
+}
+
+body.ie-seccion .footer{background:#123327;color:#D9E4DC}
+body.ie-seccion .footer a{color:var(--ie-hero-accent)}
+body.ie-seccion .disclaimer-box{
+  background:var(--ie-surface);color:var(--ie-muted);
+  border:1px solid var(--ie-line);border-radius:var(--ie-radius-panel);
+}
+
+/* En móvil el interruptor (solo icono) no tapa el logo. */
+@media (max-width:640px){
+  body.ie-seccion .header,
+  body.ie-seccion > header{padding-top:64px}
+}

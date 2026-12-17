@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#123327">
+    <script>try{var t=localStorage.getItem('ie-tema');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
     <link rel="icon" type="image/png" href="favicon.png">
     <title>Reformas y Mantenimiento | infoespinar.com</title>
     <style>
@@ -380,8 +382,10 @@
         }
         .footer a { color: #67d3e8; text-decoration: none; font-weight: 600; }
     </style>
+    <!-- Sistema de diseño común (fase 2): al cambiar infoespinar.css o infoespinar-tema.js, sube la versión ?v= en todas las páginas que los enlazan. -->
+    <link rel="stylesheet" href="infoespinar.css?v=20261217c">
 </head>
-<body>
+<body class="ie ie-seccion ie-reformas" style="--acento:#C2410C">
 
     <header class="header">
         <a href="index.html" class="header-logo-link">
@@ -626,5 +630,6 @@
     window.addEventListener('resize', actualizarAltura);
     setTimeout(actualizarAltura, 350);
     </script>
+<script src="infoespinar-tema.js?v=20261217c" defer></script>
 </body>
 </html>
