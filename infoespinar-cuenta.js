@@ -22,7 +22,7 @@ export async function accountToken(expectedUid) {
 }
 export function attachAccountBar() {
   const route=location.pathname.split("/").pop() || "index.html";
-  const accountPages=new Set(["index.html","particulares.html","actividades.html","cocoche.html","empleo.html"]);
+  const accountPages=new Set(["particulares.html","actividades.html","cocoche.html","empleo.html"]);
   if (!accountPages.has(route)) return;
   const header=document.querySelector(".header, .ie-header, header");
   if (!header || document.querySelector("#ie-account-bar")) return;
