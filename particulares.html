@@ -310,8 +310,8 @@ label.form-section-title {display:block;margin:10px 0 5px}
         <div id="mail"><input aria-label="Correo opcional" type="email" maxlength="254" id="email" placeholder="Email (opcional)">
         <p class="email-hint">📧 Si introduces tu email, te enviaremos el PIN de borrado por si lo necesitas más adelante.</p></div>
 
-        <label class="form-section-title" for="imagen">Imagen</label><input type="file" id="imagen" accept="image/jpeg,image/png,image/webp" required>
-        <small>JPG, PNG o WebP hasta 12 MB. Al editar puedes conservar la foto.</small><div class="img-preview-wrap" id="imgPreviewWrap">
+        <label class="form-section-title" for="imagen">Imagen</label><input type="file" id="imagen" accept="image/jpeg,image/png,image/webp">
+        <small>JPG, PNG o WebP hasta 12 MB. <span id="photoInfo"></span></small><div class="img-preview-wrap" id="imgPreviewWrap">
             <img id="imgPreview" src="" alt="Vista previa">
         </div>
         <p class="img-status" id="imgStatus"></p>
@@ -359,6 +359,7 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzHnzIAqjLp8xxL64MqH
 const $ = id => document.getElementById(id);
 const form = $('form');
 const keys = ['titulo','estado','descripcion','precio','recogida','contacto'];
+let optionalPhoto = false;
 let ads = [], editing = null, preview, loaded = false, busy = false;
 function node(tag, text, cls) {
   const el = document.createElement(tag);
@@ -389,7 +390,7 @@ async function request(params) {
 function imageOK(url) {
   try {
     const u = new URL(url);
-    return u.protocol === 'https:' && u.hostname === 'i.ibb.co' && !u.username && !u.password;
+    return u.protocol === 'https:' && (u.hostname === 'i.ibb.co' || (u.hostname === 'res.cloudinary.com' && /^\/yek2iuke\/image\/upload\/(?:v\d+\/)?infoespinar\/particulares\/[a-f0-9-]{36}\.jpg$/.test(u.pathname))) && !u.username && !u.password;
   } catch { return false; }
 }
 // El servidor V2 admite 90 caracteres. Reservamos diez para el estado.
@@ -476,6 +477,8 @@ async function loadAds() {
   try {
     const data = await request();
     if (!Array.isArray(data.ads)) throw Error();
+    optionalPhoto = data.optionalPhoto === true;
+    $('photoInfo').textContent = optionalPhoto ? 'Foto opcional. Puedes añadirla después con tu PIN. Se alojará en ImgBB o, si falla, en Cloudinary.' : 'Al editar puedes conservar la foto.';
     ads = data.ads.map(decodeAd).sort((a,b)=>b.created-a.created);
     loaded = true;
     $('loading').textContent = '';
@@ -508,6 +511,7 @@ function openForm(ad=null) {
   if (busy) return;
   form.reset();
   editing = ad;
+  $('imagen').required = !optionalPhoto && !ad;
   $('saleLabel').hidden = !ad;
   $('sale').value = ad?.sold ? 'sold' : 'available';
   $('result').replaceChildren();
@@ -516,7 +520,7 @@ function openForm(ad=null) {
   $('pinLabel').hidden = !ad;
   $('pin').required = !!ad;
   $('mail').hidden = !!ad;
-  $('imagen').required = !ad;
+
   $('feedback').textContent = '';
   for (const k of keys) $(k).value = ad ? ad[k] : '';
   showPreview(ad && imageOK(ad.imagen) ? ad.imagen : '');
@@ -597,6 +601,7 @@ form.onsubmit = async e=>{
   busy = $('fields').disabled = true;
   feedback.textContent = 'Preparando imagen…';
   try {
+    if (!file && !editing) params.withoutPhoto = "yes";
     if (file) {
       try { params.photo = await compress(file); }
       catch { feedback.textContent = 'No se puede leer esta imagen. Prueba con otra.'; return; }
@@ -605,6 +610,13 @@ form.onsubmit = async e=>{
     const r = await request(params);
     if (r.status !== 'ok') {
       feedback.textContent = errors[r.status] || 'No se pudo guardar. Inténtalo más tarde.';
+      if (r.status==='PHOTO' && file && (optionalPhoto || editing)) {
+        feedback.append(' ',action(editing ? 'Guardar sin cambiar la foto' : 'Publicar sin foto',()=>{
+          $('imagen').value = '';
+          showPreview(editing?.imagen);
+          form.requestSubmit();
+        }));
+      }
       return;
     }
     const result = $('result');
