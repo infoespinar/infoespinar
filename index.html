@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#123327">
+    <script>try{var t=localStorage.getItem('ie-tema');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
     <title>infoespinar.com | El portal de El Espinar</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <style>
@@ -372,8 +374,9 @@
             .header-logo-link { gap: 8px; padding-inline: 12px; }
         }
     </style>
+    <link rel="stylesheet" href="infoespinar.css">
 </head>
-<body>
+<body class="ie ie-home" style="--acento:#123327">
 
 <header class="header">
     <a href="index.html" class="header-logo-link">
@@ -873,5 +876,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+<script src="infoespinar-tema.js" defer></script>
 </body>
 </html>
