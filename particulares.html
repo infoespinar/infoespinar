@@ -272,7 +272,7 @@ label.form-section-title {display:block;margin:10px 0 5px}
 #gate input {margin-top:12px;font-size:18px}
 #gateError {color:#97221a;margin-bottom:10px}
 </style>
-<link rel="stylesheet" href="tablon.css">
+<link rel="stylesheet" href="tablon.css?v=tiles1">
 <script src="tablon.js"></script>
 </head>
 <body>
@@ -419,6 +419,7 @@ function card(a) {
   box.id = 'anuncio-'+a.id;
   box.classList.toggle('sold',a.sold);
   const cover = node('div','Sin foto','cover');
+  box.classList.toggle('no-photo',!imageOK(a.imagen));
   box.append(cover);
   if (imageOK(a.imagen)) {
     const img = new Image();
@@ -434,7 +435,7 @@ function card(a) {
       $('modal').showModal();
     };
     img.onkeydown = e=>{if (['Enter',' '].includes(e.key)) { e.preventDefault(); img.click(); }};
-    img.onerror = ()=>{ img.remove(); cover.prepend('Sin foto'); };
+    img.onerror = ()=>{ img.remove(); box.classList.add('no-photo'); };
     cover.replaceChildren(img);
   }
   if (a.sold) cover.append(node('span','Vendido','badge'));
@@ -442,8 +443,17 @@ function card(a) {
   const price = Number(a.precio).toLocaleString('es-ES')+' €';
   const date = node('time',Tablon.age(a.created));
   date.dateTime = new Date(a.created).toISOString();
-  const description = node('details','');
-  description.append(node('summary','Descripción'),node('p',a.descripcion,'descripcion'));
+  const description = node('div','');
+  const text = node('p',a.descripcion,'descripcion folded');
+  const more = action('Leer más',()=>{
+    const folded = text.classList.toggle('folded');
+    more.textContent = folded ? 'Leer más' : 'Ver menos';
+    more.setAttribute('aria-expanded', String(!folded));
+  });
+  more.className = 'more-text';
+  more.hidden = true;
+  more.setAttribute('aria-expanded','false');
+  description.append(text,more);
   body.append(node('p',price,'precio'),node('h2',a.titulo,'titulo-tarjeta'),date,
     node('p',a.recogida+' · '+a.estado,'location'),description);
   if (!a.sold && /^[0-9]{9}$/.test(a.contacto)) {
@@ -468,6 +478,18 @@ function card(a) {
   return box;
 }
 const normalize = s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function measureCard(box) {
+  const text = box.querySelector('.descripcion');
+  const more = box.querySelector('.more-text');
+  if (text.classList.contains('folded')) more.hidden = text.scrollHeight <= text.clientHeight + 1;
+  if (box.parentElement?.classList.contains('mosaic')) {
+    const rows = Math.ceil((box.getBoundingClientRect().height + 14)/4);
+    box.style.gridRowEnd = 'span '+rows;
+  }
+}
+const sizes = window.ResizeObserver && new ResizeObserver(entries=>{
+  for (const {target} of entries) if (target.isConnected) measureCard(target);
+});
 function render() {
   if (!loaded) return;
   $('filters').hidden = $('count').hidden = ads.length === 0;
@@ -482,7 +504,16 @@ function render() {
     (!$('low').value || +a.precio >= +$('low').value) &&
     (!$('high').value || +a.precio <= +$('high').value));
   $('count').textContent = list.length+' de '+ads.length+' anuncios · Más recientes primero';
-  $('tablon').replaceChildren(...list.map(card));
+  const grid = $('tablon');
+  sizes?.disconnect();
+  grid.classList.toggle('solo',list.length===1);
+  grid.classList.toggle('pair',list.length===2);
+  grid.classList.toggle('mosaic',!!sizes && list.length>1);
+  grid.replaceChildren(...list.map(card));
+  for (const box of grid.children) {
+    measureCard(box);
+    sizes?.observe(box);
+  }
   if (!list.length) $('tablon').append(node('p', ads.length ? 'Sin coincidencias. Prueba a limpiar los filtros.' : 'Todavía no hay anuncios. ¡Publica el primero!','empty-state'));
 }
 async function loadAds() {
@@ -515,7 +546,8 @@ function focusShared() {
   if (!location.hash.startsWith('#anuncio-')) return;
   const target = $(location.hash.slice(1));
   if (target) {
-    target.querySelector('details').open = true;
+    const more = target.querySelector('.more-text');
+    if (!more.hidden && more.getAttribute('aria-expanded')==='false') more.click();
     target.scrollIntoView({block:'center'});
   } else if (loaded) $('loading').textContent = 'Este anuncio ya no está disponible.';
   $('loading').hidden = !$('loading').textContent;
