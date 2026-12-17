@@ -1,0 +1,322 @@
+/* ============================================================
+   InfoEspinar · Sistema de diseño común (fase 1)
+   Base única para todas las páginas. Cada página declara solo
+   su acento de sección, por ejemplo:
+     <body style="--acento:#2F6B3C">  (jardinería)
+   Regla de color 80·15·5: base / acento de sección y tarjeta /
+   botones de acción. Los botones de acción son idénticos en
+   todo el sitio y en ambos modos.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Public+Sans:wght@400;500;600;700;800&display=swap');
+
+:root{
+  /* Base clara */
+  --ie-bg:#F4F1E8;
+  --ie-surface:#FFFDF8;
+  --ie-surface-2:#ECE7DA;
+  --ie-cards-bg:#F7F4EC;
+  --ie-ink:#1C2621;
+  --ie-muted:#5D6A62;
+  --ie-line:#DDD5C4;
+  --ie-pine:#1D4A38;
+  --ie-pine-2:#123327;
+  --ie-terra:#B94A12;
+  --ie-gold:#A66A00;
+  --ie-hero-accent:#F0B27A;
+
+  /* Tarjeta */
+  --ie-card:#FFFFFF;
+  --ie-card-line:#E3DCCB;
+  --ie-card-ink:#1C2621;
+  --ie-card-muted:#47554C;
+  --ie-card-meta:#68756B;
+  --ie-chip-bg:#F0ECE0;
+  --ie-chip-ink:#5D6A62;
+  --ie-avail:#1E7A3C;
+  --ie-avail-dot:#22A34A;
+  --ie-ac-boost:0%;
+
+  /* Acento de sección (cada página lo redefine) */
+  --acento:#123327;
+
+  /* Botones de acción: fijos en todo el sitio */
+  --ie-btn-call:#B94A12;
+  --ie-btn-whatsapp:#159947;
+  --ie-btn-maps:#155FB5;
+  --ie-btn-maps-line:#BCD4F2;
+  --ie-btn-instagram:#A12A6E;
+  --ie-btn-instagram-line:#EFC3DA;
+  --ie-btn-web:#33413A;
+  --ie-btn-web-line:#D8D2C2;
+  --ie-btn-email:#4A5568;
+  --ie-btn-email-line:#D8D2C2;
+  --ie-btn-outline-bg:#FFFFFF;
+
+  /* Medidas */
+  --ie-radius-panel:20px;
+  --ie-radius-card:18px;
+  --ie-radius-btn:12px;
+  --ie-container:1120px;
+  --ie-shadow:0 18px 45px rgba(29,50,40,.12);
+  --ie-shadow-card:0 6px 18px rgba(29,50,40,.06);
+  --ie-focus:#1A6FD4;
+
+  --ie-font-display:'Bricolage Grotesque',system-ui,sans-serif;
+  --ie-font-body:'Public Sans',system-ui,sans-serif;
+}
+
+/* Modo oscuro: automático por dispositivo… */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ie-bg:#101613;
+    --ie-surface:#1A221E;
+    --ie-surface-2:#232E28;
+    --ie-cards-bg:#141B17;
+    --ie-ink:#EEF2EC;
+    --ie-muted:#A9B6AD;
+    --ie-line:#2E3B34;
+    --ie-pine:#7FC7A5;
+    --ie-pine-2:#143327;
+    --ie-terra:#F0A06A;
+    --ie-gold:#E0AA4E;
+    --ie-card:#1E2822;
+    --ie-card-line:#33413A;
+    --ie-card-ink:#EEF2EC;
+    --ie-card-muted:#B6C2B9;
+    --ie-card-meta:#9FB0A4;
+    --ie-chip-bg:#2A362F;
+    --ie-chip-ink:#B6C2B9;
+    --ie-avail:#5FD68A;
+    --ie-ac-boost:42%;
+    --ie-btn-maps:#7DB3F2;
+    --ie-btn-maps-line:#35507A;
+    --ie-btn-instagram:#F09AC4;
+    --ie-btn-instagram-line:#6E3555;
+    --ie-btn-web:#D5DED7;
+    --ie-btn-web-line:#3A4A41;
+    --ie-btn-email:#C3CEDB;
+    --ie-btn-email-line:#3A4A41;
+    --ie-btn-outline-bg:#1E2822;
+    --ie-shadow:0 18px 45px rgba(0,0,0,.45);
+    --ie-shadow-card:0 6px 18px rgba(0,0,0,.35);
+  }
+}
+/* …y forzado con el interruptor */
+:root[data-theme="dark"]{
+  --ie-bg:#101613;
+  --ie-surface:#1A221E;
+  --ie-surface-2:#232E28;
+  --ie-cards-bg:#141B17;
+  --ie-ink:#EEF2EC;
+  --ie-muted:#A9B6AD;
+  --ie-line:#2E3B34;
+  --ie-pine:#7FC7A5;
+  --ie-pine-2:#143327;
+  --ie-terra:#F0A06A;
+  --ie-gold:#E0AA4E;
+  --ie-card:#1E2822;
+  --ie-card-line:#33413A;
+  --ie-card-ink:#EEF2EC;
+  --ie-card-muted:#B6C2B9;
+  --ie-card-meta:#9FB0A4;
+  --ie-chip-bg:#2A362F;
+  --ie-chip-ink:#B6C2B9;
+  --ie-avail:#5FD68A;
+  --ie-ac-boost:42%;
+  --ie-btn-maps:#7DB3F2;
+  --ie-btn-maps-line:#35507A;
+  --ie-btn-instagram:#F09AC4;
+  --ie-btn-instagram-line:#6E3555;
+  --ie-btn-web:#D5DED7;
+  --ie-btn-web-line:#3A4A41;
+  --ie-btn-email:#C3CEDB;
+  --ie-btn-email-line:#3A4A41;
+  --ie-btn-outline-bg:#1E2822;
+  --ie-shadow:0 18px 45px rgba(0,0,0,.45);
+  --ie-shadow-card:0 6px 18px rgba(0,0,0,.35);
+}
+
+/* ---------- Base ---------- */
+body.ie{
+  font-family:var(--ie-font-body);
+  background:var(--ie-bg);
+  color:var(--ie-ink);
+  font-size:18px;
+  line-height:1.55;
+  transition:background .3s ease,color .3s ease;
+}
+body.ie h1,body.ie h2,body.ie h3,
+.ie-display{font-family:var(--ie-font-display);line-height:1.05;letter-spacing:-.02em}
+.ie-container{max-width:var(--ie-container);margin:0 auto;padding:0 20px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ie-focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  body.ie{transition:none}
+}
+
+/* ---------- Cabecera y pie comunes ---------- */
+.ie-header{
+  background:linear-gradient(135deg,#123327 0%,#1D4A38 60%,#265C44 100%);
+  color:#EEF2EC;
+}
+.ie-footer{background:#123327;color:#EEF2EC}
+.ie-footer a{color:var(--ie-hero-accent)}
+
+/* Interruptor de tema (lo inserta infoespinar-tema.js) */
+.ie-theme-toggle{
+  position:absolute;top:14px;right:14px;z-index:5;
+  min-height:44px;padding:9px 14px;border-radius:999px;
+  border:1.5px solid rgba(238,242,236,.45);
+  background:rgba(18,51,39,.55);color:#EEF2EC;
+  font:700 .88rem var(--ie-font-body);cursor:pointer;
+}
+.ie-theme-toggle:hover{filter:brightness(1.15)}
+
+/* ---------- Cabecera de sección con acento ---------- */
+.ie-section-head{
+  background:color-mix(in srgb,var(--acento) 14%,var(--ie-surface));
+  border:1px solid var(--ie-line);
+  border-radius:var(--ie-radius-panel);
+  padding:24px;
+}
+.ie-section-tag{
+  display:inline-block;padding:5px 10px;border-radius:999px;
+  background:color-mix(in srgb,var(--acento) 16%,var(--ie-card));
+  color:color-mix(in srgb,var(--acento),#fff var(--ie-ac-boost));
+  font-size:.78rem;font-weight:700;
+}
+
+/* ---------- Tarjeta de negocio ----------
+   --ac es el color propio de cada taxi/comercio (se conserva el
+   actual de cada negocio). Solo tiñe franja, avatar y etiquetas. */
+.ie-card{
+  position:relative;overflow:hidden;
+  background:var(--ie-card);color:var(--ie-card-ink);
+  border:1px solid var(--ie-card-line);
+  border-radius:var(--ie-radius-card);
+  box-shadow:var(--ie-shadow-card);
+}
+.ie-card::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:7px;
+  background:var(--ac,var(--acento));
+}
+.ie-card-body{padding:18px;display:flex;flex-direction:column;gap:10px}
+.ie-avatar{
+  width:48px;height:48px;border-radius:14px;flex:none;
+  display:grid;place-items:center;
+  font:800 1.05rem var(--ie-font-display);
+  background:color-mix(in srgb,var(--ac,var(--acento)) 14%,var(--ie-card));
+  color:color-mix(in srgb,var(--ac,var(--acento)),#fff var(--ie-ac-boost));
+}
+.ie-card h3{font-size:1.12rem;margin:0}
+.ie-card-meta{font-size:.86rem;font-weight:600;color:var(--ie-card-meta)}
+.ie-card-desc{font-size:.93rem;color:var(--ie-card-muted)}
+.ie-tag{
+  display:inline-block;padding:5px 10px;border-radius:999px;
+  font-size:.78rem;font-weight:700;
+  background:color-mix(in srgb,var(--ac,var(--acento)) 16%,var(--ie-card));
+  color:color-mix(in srgb,var(--ac,var(--acento)),#fff var(--ie-ac-boost));
+}
+.ie-tag-neutral{background:var(--ie-chip-bg);color:var(--ie-chip-ink)}
+.ie-avail{color:var(--ie-avail);font-weight:700}
+.ie-avail::before{
+  content:"";display:inline-block;width:9px;height:9px;border-radius:50%;
+  background:var(--ie-avail-dot);margin-right:6px;
+}
+
+/* ---------- Botones de acción unificados ----------
+   Orden fijo: Llamar → WhatsApp → Cómo llegar → Instagram → Web.
+   Si falta un canal, no aparece y el orden relativo no cambia. */
+.ie-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ie-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  min-height:46px;padding:11px 16px;border-radius:var(--ie-radius-btn);
+  border:1.5px solid transparent;
+  font:800 .92rem var(--ie-font-body);
+  text-decoration:none;cursor:pointer;
+  transition:filter .15s ease,transform .1s ease;
+}
+.ie-btn svg{width:18px;height:18px;flex:none}
+.ie-btn:hover{filter:brightness(1.07)}
+.ie-btn:active{transform:scale(.98)}
+.ie-btn-small{min-height:42px;padding:9px 13px;border-radius:11px;font-size:.88rem}
+.ie-btn-call{background:var(--ie-btn-call);color:#fff}
+.ie-btn-whatsapp{background:var(--ie-btn-whatsapp);color:#fff}
+.ie-btn-maps{background:var(--ie-btn-outline-bg);color:var(--ie-btn-maps);border-color:var(--ie-btn-maps-line)}
+.ie-btn-instagram{background:var(--ie-btn-outline-bg);color:var(--ie-btn-instagram);border-color:var(--ie-btn-instagram-line)}
+.ie-btn-web{background:var(--ie-btn-outline-bg);color:var(--ie-btn-web);border-color:var(--ie-btn-web-line)}
+.ie-btn-email{background:var(--ie-btn-outline-bg);color:var(--ie-btn-email);border-color:var(--ie-btn-email-line)}
+
+/* ============================================================
+   Portada (index.html) migrada en la fase 1.
+   Solo se redefinen los estilos existentes; la estructura y el
+   JavaScript de la página no cambian.
+   ============================================================ */
+body.ie-home .header{
+  background:linear-gradient(135deg,#123327 0%,#1D4A38 60%,#265C44 100%);
+  color:#EEF2EC;
+  padding:36px 20px 30px;
+}
+body.ie-home .header h1{
+  font-family:var(--ie-font-display);
+  font-size:clamp(28px,5vw,40px);font-weight:800;
+  letter-spacing:-.02em;text-transform:none;
+}
+body.ie-home .header p{color:#D9E4DC;opacity:1;font-size:17px}
+body.ie-home .header-logo-link{
+  background:rgba(238,242,236,.10);
+  border-color:rgba(238,242,236,.28);
+}
+body.ie-home .main-container{max-width:var(--ie-container);padding:8px 20px 48px}
+body.ie-home .titulo-seccion{
+  font-family:var(--ie-font-display);
+  font-size:1.3rem;font-weight:700;letter-spacing:-.02em;
+  text-transform:none;color:var(--ie-ink);
+  margin:40px 0 16px;
+}
+body.ie-home .contenedor-ofertas::before{background:linear-gradient(to right,var(--ie-bg),transparent)}
+body.ie-home .contenedor-ofertas::after{background:linear-gradient(to left,var(--ie-bg),transparent)}
+body.ie-home .imagen-oferta{border-color:var(--ie-card-line);border-radius:var(--ie-radius-card)}
+body.ie-home .nombre-comercio{color:var(--ie-muted);font-size:11px}
+
+body.ie-home .enlace-util,
+body.ie-home .boton-util-guardia,
+body.ie-home .card-comunidad,
+body.ie-home .card-servicio,
+body.ie-home .telf-item{
+  background:var(--ie-card);
+  color:var(--ie-card-ink);
+  border:1px solid var(--ie-card-line);
+  border-radius:var(--ie-radius-card);
+  box-shadow:var(--ie-shadow-card);
+}
+body.ie-home .titulo-boton{font-family:var(--ie-font-display);color:var(--ie-card-ink)}
+body.ie-home .texto-secundario,
+body.ie-home .tiempo-dinamico,
+body.ie-home .nombre-servicio{color:var(--ie-card-muted)}
+body.ie-home .servicio-texto{color:var(--ie-card-ink);font-weight:600}
+body.ie-home .numero-telf{color:var(--ie-terra);font-weight:800}
+body.ie-home .footer{
+  background:#123327;color:#D9E4DC;
+}
+body.ie-home .footer a{color:var(--ie-hero-accent)}
+body.ie-home .banner-emergente{
+  background:var(--ie-surface);color:var(--ie-ink);
+  border:1px solid var(--ie-line);border-radius:var(--ie-radius-panel);
+  box-shadow:var(--ie-shadow);
+}
+body.ie-home .btn-formulario{
+  background:var(--ie-btn-whatsapp);color:#fff;
+  border-radius:var(--ie-radius-btn);min-height:46px;
+  font-family:var(--ie-font-body);font-weight:800;
+}
+body.ie-home .btn-cerrar-banner{
+  background:var(--ie-btn-outline-bg);color:var(--ie-btn-web);
+  border:1.5px solid var(--ie-btn-web-line);
+  border-radius:var(--ie-radius-btn);min-height:46px;
+  font-family:var(--ie-font-body);font-weight:800;
+}
+@media (max-width:640px){
+  body.ie-home .main-container{padding:4px 16px 40px}
+  body.ie-home .titulo-seccion{margin:32px 0 12px}
+}

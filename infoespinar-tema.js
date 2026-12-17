@@ -1,0 +1,57 @@
+/* InfoEspinar · Modo claro/oscuro (fase 1)
+   Por defecto sigue el ajuste del dispositivo. El interruptor de
+   la cabecera permite forzarlo y la elección se recuerda en el
+   dispositivo (localStorage «ie-tema»). */
+(function () {
+  'use strict';
+  var KEY = 'ie-tema';
+  var root = document.documentElement;
+
+  function stored() {
+    try { return localStorage.getItem(KEY); } catch (e) { return null; }
+  }
+  function effective() {
+    var t = root.getAttribute('data-theme');
+    if (t === 'dark' || t === 'light') return t;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function apply(theme, remember) {
+    if (theme === 'dark' || theme === 'light') {
+      root.setAttribute('data-theme', theme);
+      if (remember) {
+        try { localStorage.setItem(KEY, theme); } catch (e) { /* sin almacenamiento */ }
+      }
+    }
+    updateButton();
+  }
+  function updateButton() {
+    var btn = document.querySelector('.ie-theme-toggle');
+    if (!btn) return;
+    var dark = effective() === 'dark';
+    btn.textContent = dark ? '☀ Modo claro' : '☾ Modo oscuro';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    btn.setAttribute('aria-label', dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+  }
+
+  // Aplica la elección recordada cuanto antes.
+  var saved = stored();
+  if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var header = document.querySelector('.header, .ie-header, header');
+    if (!header || document.querySelector('.ie-theme-toggle')) { updateButton(); return; }
+    if (getComputedStyle(header).position === 'static') header.style.position = 'relative';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ie-theme-toggle';
+    btn.addEventListener('click', function () {
+      apply(effective() === 'dark' ? 'light' : 'dark', true);
+    });
+    header.appendChild(btn);
+    updateButton();
+  });
+
+  // Si el dispositivo cambia de modo y no hay elección forzada, se sigue.
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (mq.addEventListener) mq.addEventListener('change', updateButton);
+})();
