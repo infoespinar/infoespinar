@@ -7,7 +7,7 @@
 <script>try{var t=localStorage.getItem('ie-tema');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <link rel="icon" type="image/png" href="favicon.png">
 <title>Mi cuenta | infoespinar.com</title>
-<link rel="stylesheet" href="infoespinar.css?v=20261218c">
+<link rel="stylesheet" href="infoespinar.css?v=20261218d">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh}
 .cuenta-header{position:relative;background:linear-gradient(135deg,#123327,#1D4A38 60%,#265C44);color:#EEF2EC;padding:18px 3% 34px}
@@ -38,6 +38,25 @@
 .cuenta-sep{font-size:.85rem;color:var(--ie-muted);margin:18px 0 4px;border-bottom:1px solid var(--ie-line);padding-bottom:8px}
 .cuenta-msg{padding:12px 14px;border-radius:12px;margin:12px 0;background:var(--ie-surface);border:1px solid var(--ie-line)}
 .cuenta-footer{background:#123327;color:#EEF2EC;text-align:center;padding:22px 16px}.cuenta-footer a{color:#F0B27A}
+
+.cuenta-lista li{position:relative;overflow:hidden;border-radius:12px;padding:0}
+.cuenta-swipe-bg{position:absolute;inset:0;display:flex;justify-content:flex-end;background:#B3261E}
+.cuenta-swipe-bg button{width:92px;border:0;background:#B3261E;color:#fff;font:inherit;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.cuenta-swipe-bg button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.cuenta-swipe-content{position:relative;background:var(--ie-surface);padding:10px 44px 10px 2px;transition:transform .25s ease;touch-action:pan-y;will-change:transform}
+.cuenta-swipe-content.arrastrando{transition:none}
+.cuenta-borrar{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:1px solid var(--ie-line);border-radius:999px;background:var(--ie-surface);color:#B3261E;font-size:1rem;cursor:pointer;opacity:0;transition:opacity .2s}
+.cuenta-lista li:hover .cuenta-borrar,.cuenta-lista li:focus-within .cuenta-borrar{opacity:1}
+@media(hover:none){.cuenta-borrar{opacity:.55}}
+.cuenta-lista li.borrando{transition:opacity .3s,transform .3s;opacity:0;transform:translateX(-24px)}
+.cuenta-confirm{border:1px solid var(--ie-card-line);border-radius:18px;background:var(--ie-card);color:var(--ie-card-ink);padding:22px;max-width:min(420px,calc(100vw - 32px));box-shadow:var(--ie-shadow-card)}
+.cuenta-confirm::backdrop{background:rgba(10,20,15,.55)}
+.cuenta-confirm h2{margin:0 0 8px;font-size:1.25rem}.cuenta-confirm p{color:var(--ie-card-muted);line-height:1.5}
+.cuenta-confirm .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.cuenta-confirm button{min-height:46px;padding:10px 18px;border-radius:999px;border:1px solid var(--ie-line);background:var(--ie-surface);color:var(--ie-ink);font:inherit;font-weight:800;cursor:pointer}
+.cuenta-confirm button.peligro{background:#B3261E;border-color:#B3261E;color:#fff}
+.cuenta-confirm button:disabled{opacity:.6;cursor:wait}
+.cuenta-ayuda{color:var(--ie-muted);font-size:.88rem;margin:10px 0 0}
 @media(max-width:640px){.cuenta-grid{grid-template-columns:1fr}.cuenta-panel{padding:16px}.cuenta-card{min-height:0}.cuenta-header{padding-bottom:30px}}
 </style>
 </head>
@@ -76,11 +95,16 @@
     <p class="cuenta-note" id="cuentaNote"></p>
   </section>
 </main>
+<dialog class="cuenta-confirm" id="cuentaConfirm" aria-labelledby="cuentaConfirmTitulo">
+  <h2 id="cuentaConfirmTitulo">¿Borrar esta publicación?</h2>
+  <p id="cuentaConfirmTexto"></p>
+  <div class="row"><button type="button" id="cuentaConfirmNo">Cancelar</button><button type="button" class="peligro" id="cuentaConfirmSi">Borrar</button></div>
+</dialog>
 <footer class="cuenta-footer">© 2026 InfoEspinar. Todos los derechos reservados.<br>Contacto: <a href="mailto:infoespinaroficial@gmail.com">infoespinaroficial@gmail.com</a></footer>
 <script src="infoespinar-tema.js?v=20261218c" defer></script>
 <script type="module">
 import { auth, appFirebase, observeSession, endSession, accountToken } from "./infoespinar-cuenta.js?v=20261218b";
-import { getFirestore, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, query, where, limit, getDocs, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { signInWithPopup, GoogleAuthProvider, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 const estado=document.getElementById("cuentaEstado");
 const grid=document.getElementById("cuentaGrid");
@@ -108,17 +132,81 @@ const SERVICIOS={
   empleo:"https://script.google.com/macros/s/AKfycbxYYe_KcumXkwn_FYgrXOzIjioAK6VroEfklMnSKaR153Fqji6mr2eSwguiT1WI65az/exec"
 };
 let cargaSeq=0;
+const confirmBox=document.getElementById("cuentaConfirm");
+function confirmarBorrado(titulo){
+  return new Promise(resolve=>{
+    document.getElementById("cuentaConfirmTexto").textContent="«"+titulo+"» se borrará definitivamente. Esta acción no se puede deshacer.";
+    const si=document.getElementById("cuentaConfirmSi"),no=document.getElementById("cuentaConfirmNo");
+    const cerrar=v=>{si.onclick=no.onclick=null;confirmBox.close();resolve(v);};
+    si.onclick=()=>cerrar(true);no.onclick=()=>cerrar(false);
+    confirmBox.oncancel=()=>cerrar(false);
+    confirmBox.showModal();no.focus();
+  });
+}
+async function pedirBorrado(li,it,box,vacio){
+  if(li.dataset.borrando)return;
+  if(!await confirmarBorrado(it.titulo)){cerrarSwipe(li);return;}
+  li.dataset.borrando="1";
+  try{
+    await it.borrar();
+    li.classList.add("borrando");
+    setTimeout(()=>{li.remove();if(!box.querySelector("li"))pintarError(box.id,vacio);},300);
+  }catch{
+    delete li.dataset.borrando;cerrarSwipe(li);
+    note.textContent="No se pudo borrar «"+it.titulo+"». Inténtalo de nuevo en un momento.";
+  }
+}
+function cerrarSwipe(li){const c=li.querySelector(".cuenta-swipe-content");if(c)c.style.transform="";}
 function pintarLista(id,items,vacio){
   const box=document.getElementById(id);box.replaceChildren();
   if(!items.length){const p=document.createElement("p");p.className="cuenta-vacio";p.textContent=vacio;box.append(p);return;}
   const ul=document.createElement("ul");ul.className="cuenta-lista";
   for(const it of items){
     const li=document.createElement("li"),a=document.createElement("a");
-    a.href=it.href;a.textContent=it.titulo;li.append(a);
-    if(it.meta){const m=document.createElement("span");m.className="cuenta-meta";m.textContent=it.meta;li.append(m);}
+    const contenido=document.createElement("div");contenido.className="cuenta-swipe-content";
+    a.href=it.href;a.textContent=it.titulo;contenido.append(a);
+    if(it.meta){const m=document.createElement("span");m.className="cuenta-meta";m.textContent=it.meta;contenido.append(m);}
+    if(it.borrar){
+      const fondo=document.createElement("div");fondo.className="cuenta-swipe-bg";
+      const btnFondo=document.createElement("button");btnFondo.type="button";
+      btnFondo.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6m4 4v6m4-6v6"/></svg>Borrar';
+      btnFondo.setAttribute("aria-label","Borrar "+it.titulo);
+      btnFondo.onclick=()=>pedirBorrado(li,it,box,vacio);
+      fondo.append(btnFondo);li.append(fondo);
+      const btn=document.createElement("button");btn.type="button";btn.className="cuenta-borrar";
+      btn.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6m4 4v6m4-6v6"/></svg>';btn.title="Borrar";btn.setAttribute("aria-label","Borrar "+it.titulo);
+      btn.onclick=()=>pedirBorrado(li,it,box,vacio);
+      contenido.append(btn);
+      let inicioX=null,dx=0,arrastrado=false;
+      contenido.addEventListener("pointerdown",e=>{
+        if(e.target.closest("button"))return;
+        inicioX=e.clientX;dx=0;arrastrado=false;
+      });
+      contenido.addEventListener("pointermove",e=>{
+        if(inicioX===null)return;
+        dx=Math.min(0,Math.max(-92,e.clientX-inicioX));
+        if(Math.abs(dx)>6&&!arrastrado){arrastrado=true;contenido.classList.add("arrastrando");try{contenido.setPointerCapture(e.pointerId);}catch{}}
+        if(arrastrado)contenido.style.transform="translateX("+dx+"px)";
+      });
+      const soltar=()=>{
+        if(inicioX===null)return;
+        contenido.classList.remove("arrastrando");
+        contenido.style.transform=dx<-46?"translateX(-92px)":"";
+        inicioX=null;
+      };
+      contenido.addEventListener("pointerup",soltar);
+      contenido.addEventListener("pointercancel",soltar);
+      contenido.addEventListener("click",e=>{
+        if(arrastrado){e.preventDefault();e.stopPropagation();arrastrado=false;}
+      },true);
+    }
+    li.append(contenido);
     ul.append(li);
   }
   box.append(ul);
+  const ayuda=document.createElement("p");ayuda.className="cuenta-ayuda";
+  ayuda.textContent="Desliza una publicación a la izquierda para borrarla.";
+  box.append(ayuda);
 }
 function pintarError(id,texto){const box=document.getElementById(id);box.replaceChildren();const p=document.createElement("p");p.className="cuenta-vacio";p.textContent=texto;box.append(p);}
 const fechaCorta=v=>{if(!v)return "";const d=new Date(v);return isNaN(d)?String(v):d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"});};
@@ -128,6 +216,12 @@ async function misIds(url,uid){
   const data=await res.json();
   if(data.status!=="ok"||!Array.isArray(data.ids))throw Error(data.status||"ERROR");
   return new Set(data.ids.map(String));
+}
+async function borrarCuenta(url,uid,id){
+  const token=await accountToken(uid);
+  const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({action:"deleteAccount",id:String(id),idToken:token})});
+  const data=await res.json();
+  if(data.status!=="ok")throw Error(data.status||"ERROR");
 }
 async function listaPublica(url,clave){
   const res=await fetch(url);const data=await res.json();
@@ -147,7 +241,7 @@ function cargarPublicaciones(account){
     const snap=await getDocs(query(collection(db,"threads"),where("authorId","==",account.uid),limit(50)));
     return snap.docs.map(d=>({id:d.id,...d.data()}))
       .sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))
-      .map(t=>({titulo:t.title||"Sin título",meta:[t.categoria,fechaCorta(t.createdAt?.seconds?t.createdAt.seconds*1000:"")].filter(Boolean).join(" · "),href:"foro.html#hilo-"+encodeURIComponent(t.id)}));
+      .map(t=>({titulo:t.title||"Sin título",meta:[t.categoria,fechaCorta(t.createdAt?.seconds?t.createdAt.seconds*1000:"")].filter(Boolean).join(" · "),href:"foro.html#hilo-"+encodeURIComponent(t.id),borrar:()=>deleteDoc(doc(db,"threads",t.id))}));
   },"Todavía no has creado temas en el foro.","No se pudieron cargar tus temas.");
   if(!account.emailVerified){
     for(const id of ["listaAnuncios","listaActividades","listaViajes","listaEmpleo"])
@@ -159,14 +253,14 @@ function cargarPublicaciones(account){
     return ads.filter(a=>ids.has(String(a.id))).map(a=>({
       titulo:a.titulo||"Anuncio",
       meta:[a.precio!=null&&a.precio!==""?Number(a.precio).toLocaleString("es-ES")+" €":"",a.recogida,a.estado].filter(Boolean).join(" · "),
-      href:"particulares.html#anuncio-"+encodeURIComponent(a.id)}));
+      href:"particulares.html#anuncio-"+encodeURIComponent(a.id),borrar:()=>borrarCuenta(SERVICIOS.anuncios,account.uid,a.id)}));
   },"No tienes anuncios vinculados todavía. Si publicas identificado se añaden solos; si publicaste con PIN, vincúlalo desde compra-venta.","No se pudieron recuperar tus anuncios ahora mismo. Vuelve a intentarlo en un momento.");
   cargarSeccion(seq,"listaActividades",async()=>{
     const [ids,items]=await Promise.all([misIds(SERVICIOS.actividades,account.uid),listaPublica(SERVICIOS.actividades,"items")]);
     return items.filter(p=>ids.has(String(p.id))).map(p=>({
       titulo:p.actividad||"Actividad",
       meta:[p.fecha?fechaCorta(p.fecha+"T12:00:00"):"Sin fecha fija",p.hora,p.lugar].filter(Boolean).join(" · "),
-      href:"actividades.html#mis-actividades"}));
+      href:"actividades.html#mis-actividades",borrar:()=>borrarCuenta(SERVICIOS.actividades,account.uid,p.id)}));
   },"No tienes actividades vinculadas todavía. Si publicas identificado se añaden solas; si publicaste con PIN, vincúlala desde actividades.","No se pudieron recuperar tus actividades ahora mismo. Vuelve a intentarlo en un momento.");
   cargarSeccion(seq,"listaViajes",async()=>{
     const [ids,items]=await Promise.all([misIds(SERVICIOS.viajes,account.uid),listaPublica(SERVICIOS.viajes,"items")]);
@@ -175,11 +269,11 @@ function cargarPublicaciones(account){
       if(!grupos.has(String(v.anuncio)))grupos.set(String(v.anuncio),[]);
       grupos.get(String(v.anuncio)).push(v);
     }
-    return [...grupos.values()].map(g=>{
+    return [...grupos.entries()].map(([clave,g])=>{
       const v=g[0],fechas=[...new Set(g.map(x=>x.fecha).filter(Boolean))].sort();
       return {titulo:(v.desde||"?")+" → "+(v.hasta||"?"),
         meta:[fechas.length?fechaCorta(fechas[0]+"T12:00:00")+(fechas.length>1?" y "+(fechas.length-1)+" fecha(s) más":""):"",v.hora,g.length>1?g.length+" viajes":""].filter(Boolean).join(" · "),
-        href:"cocoche.html#mis-viajes"};
+        href:"cocoche.html#mis-viajes",borrar:()=>borrarCuenta(SERVICIOS.viajes,account.uid,clave)};
     });
   },"No tienes viajes vinculados todavía. Si publicas identificado se añaden solos; si publicaste con PIN, vincúlalo desde compartir coche.","No se pudieron recuperar tus viajes ahora mismo. Vuelve a intentarlo en un momento.");
   cargarSeccion(seq,"listaEmpleo",async()=>{
@@ -187,7 +281,7 @@ function cargarPublicaciones(account){
     return items.filter(a=>ids.has(String(a.id))).map(a=>({
       titulo:a.titulo||a.actividad||"Oferta de empleo",
       meta:[a.buscasUOfreces,a.lugar,a.jornada].filter(Boolean).join(" · "),
-      href:"empleo.html#mis-ofertas"}));
+      href:"empleo.html#mis-ofertas",borrar:()=>borrarCuenta(SERVICIOS.empleo,account.uid,a.id)}));
   },"No tienes ofertas vinculadas todavía. Si publicas identificado se añaden solas; si publicaste con PIN, vincúlala desde empleo.","No se pudieron recuperar tus ofertas ahora mismo. Vuelve a intentarlo en un momento.");
 }
 observeSession(account=>{
