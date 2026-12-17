@@ -61,7 +61,7 @@ function save_(p) {
   const sheet = db_();
   const rows = rows_(sheet);
   const create = p.action==='create';
-  if (!['create','edit','delete'].includes(p.action)) return invalid;
+  if (!['create','edit','delete','verify'].includes(p.action)) return invalid;
   let row;
   if (!create) {
     row = rows.find(r=>r.ad.id===p.id && r.ad.created>now-60*DAY);
@@ -71,6 +71,10 @@ function save_(p) {
       const tries = Number(row.cells[2])+1;
       sheet.getRange(row.index,3,1,2).setValues([tries>=5 ? [0,now+900000] : [tries,0]]);
       return {status:'PIN'};
+    }
+    if (p.action==='verify') {
+      sheet.getRange(row.index,3,1,2).setValues([[0,0]]);
+      return {status:'ok',verified:true};
     }
     if (p.action==='delete') {
       sheet.deleteRow(row.index);
