@@ -349,6 +349,17 @@ label.form-section-title {display:block;margin:10px 0 5px}
 #modal[open] {display:flex;margin:auto;max-width:100%;max-height:100%;border:0}
 #modal button {position:absolute;right:10px;top:10px}
 [hidden]{display:none!important}
+#filters select {padding-inline:7px;font-size:14px}
+#filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+#clear {grid-column:1/-1}
+@media(min-width:740px){
+  #filters {grid-template-columns:1.5fr 1.65fr 1fr 1fr 1.2fr}
+  #clear {grid-column:auto}
+}
+@media(max-width:380px){
+  #filters select {grid-column:1/-1}
+}
+.empty-state {padding:24px 12px;color:var(--ink-mid)}
 </style>
 </head>
 <body>
@@ -409,7 +420,7 @@ label.form-section-title {display:block;margin:10px 0 5px}
 <button type="submit" id="btn" class="btn-submit">Publicar</button>
 <button type="button" class="action" id="cancel">Cancelar</button>
 </fieldset><p role="alert" id="feedback"></p></form>
-<section id="filters" aria-label="Filtrar anuncios">
+<section hidden id="filters" aria-label="Filtrar anuncios">
 <input type="search" id="search" placeholder="Buscar por título o descripción" aria-label="Buscar anuncios">
 <select id="zone" aria-label="Núcleo"></select>
 <select id="condition" aria-label="Estado"></select>
@@ -417,7 +428,7 @@ label.form-section-title {display:block;margin:10px 0 5px}
 <input type="number" id="high" min="0" step="0.01" placeholder="Máximo €" aria-label="Precio máximo">
 <button class="action" id="clear">Limpiar filtros</button>
 </section>
-<p id="count" class="section-label" aria-live="polite"></p>
+<p hidden id="count" class="section-label" aria-live="polite"></p>
 <button class="action" id="retry" hidden>Reintentar</button>
 <div id="loading" style="text-align:center; padding:40px; font-weight:600; color:var(--ink-light);">Cargando anuncios...</div>
     <div id="tablon" class="grid-anuncios"></div>
@@ -431,7 +442,7 @@ label.form-section-title {display:block;margin:10px 0 5px}
 </footer>
 
 <script>
-const SCRIPT_URL   = "https://script.google.com/macros/s/AKfycbztGr52OqpIC2cgmA_I_qfPXjOlkkskkieCxUbRwkbKgdAhPrGz_mhqRfbwv_3o20A7/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzHnzIAqjLp8xxL64MqHEkuowg164EFszpY9wz7Zs2TrloIZWALb78vX3J3069BP_37/exec";
 const $ = id => document.getElementById(id);
 const form = $('form');
 const keys = ['titulo','estado','descripcion','precio','recogida','contacto'];
@@ -511,6 +522,8 @@ function card(a) {
 const normalize = s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 function render() {
   if (!loaded) return;
+  $('filters').hidden = $('count').hidden = ads.length === 0;
+  $('loading').hidden = $('loading').textContent === '';
   const list = ads.filter(a=>
     normalize(a.titulo+' '+a.descripcion).includes(normalize($('search').value)) &&
     (!$('zone').value || a.recogida === $('zone').value) &&
@@ -523,14 +536,15 @@ function render() {
 }
 async function loadAds() {
   $('retry').hidden = true;
+  $('loading').hidden = false;
   $('loading').textContent = 'Cargando anuncios…';
   try {
     const data = await request();
     if (!Array.isArray(data.ads)) throw Error();
     ads = data.ads.sort((a,b)=>b.created-a.created);
     loaded = true;
-    render();
     $('loading').textContent = '';
+    render();
     $('open').disabled = false;
   } catch {
     $('loading').textContent = 'No se ha podido actualizar el tablón.';
@@ -657,7 +671,7 @@ form.onsubmit = async e=>{
   } catch { feedback.textContent = 'No se pudo confirmar el envío. Comprueba el tablón antes de repetirlo.'; }
   finally { busy = $('fields').disabled = false; }
 };
-for (const [dest,src,title] of [['zone','recogida','Todos los núcleos'],['condition','estado','Todos los estados']]) {
+for (const [dest,src,title] of [['zone','recogida','Núcleo'],['condition','estado','Estado']]) {
   $(dest).add(new Option(title,''));
   for (const opt of Array.from($(src).options).slice(1)) $(dest).add(opt.cloneNode(true));
 }
