@@ -138,6 +138,7 @@ dialog .row{justify-content:center}
 
 <main class="main-container">
   <div class="barra"><div id="session"></div></div>
+  <a id="returnSection" hidden style="display:inline-block;margin:8px 0">← Volver a la sección anterior</a>
   <div id="app"><p class="meta">Cargando el foro…</p></div>
 </main>
 
@@ -147,10 +148,9 @@ dialog .row{justify-content:center}
 </footer>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { appFirebase, auth } from "./infoespinar-cuenta.js";
 
 import {
-  getAuth,
   onAuthStateChanged,
   signInWithPopup,
   GoogleAuthProvider,
@@ -175,16 +175,6 @@ import {
   getCountFromServer, serverTimestamp, updateDoc, runTransaction, where, startAfter
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const appFirebase = initializeApp({
-  apiKey: "AIzaSyBt_zuFyG2Qy3wgULzBzLeeiJLRVjh_zW8",
-  authDomain: "infoespinar.firebaseapp.com",
-  projectId: "infoespinar",
-  storageBucket: "infoespinar.firebasestorage.app",
-  messagingSenderId: "91201854915",
-  appId: "1:91201854915:web:65ed686ccba66ee4d7f176"
-});
-
-const auth = getAuth(appFirebase);
 const db = getFirestore(appFirebase);
 
 const IMGBB_API_KEY = "889d9ccbbcd91efdb92e1cdaee18b11d"; // Clave pública: vigilar abusos.
@@ -193,6 +183,8 @@ const MAX_IMAGE_SIDE = 1920;
 const IMAGE_QUALITY = 0.85;
 
 const $ = selector => document.querySelector(selector);
+const returnTo = new URLSearchParams(location.search).get("volver");
+if (returnTo && /^[a-z0-9-]+\.html$/i.test(returnTo) && returnTo !== "foro.html") { $("#returnSection").href = returnTo; $("#returnSection").hidden = false; }
 
 let user = null;
 let profile = null;
@@ -718,12 +710,13 @@ function renderSession() {
   const nombre = obtenerNombreVisible();
 
   contenedor.innerHTML = `
-    <details class="account-menu" id="accountMenu"><summary>@${esc(nombre)}</summary><div class="account-options"><button type="button" id="myProfile">Mi perfil</button><button type="button" id="myTopics">Mis temas</button><button type="button" id="logout">Cerrar sesión</button></div></details>
+    <details class="account-menu" id="accountMenu"><summary>@${esc(nombre)}</summary><div class="account-options"><button type="button" id="myProfile">Mi perfil</button><button type="button" id="myTopics">Mis temas</button><button type="button" id="myAds">Mis anuncios</button><button type="button" id="logout">Cerrar sesión</button></div></details>
     ${isMod ? '<button class="sec" id="moderation">Moderación</button>' : ""}
 
   `;
 
   $("#myProfile").onclick = () => { $("#accountMenu").open=false; location.hash="#mi-perfil"; };
+  $("#myAds").onclick = () => { location.href = "particulares.html#mis-anuncios"; };
   $("#myTopics").onclick = () => { $("#accountMenu").open=false; location.hash="#autor-"+encodeURIComponent(user.uid); };
   if ($("#moderation")) $("#moderation").onclick = () => { vecino=false;renderSession();location.hash = "#moderacion"; };
   if(vecino)$("#moderation").textContent="Salir de vista vecinal";
@@ -1819,7 +1812,7 @@ async function publish(payload,tid){
  return ref;
 }
 async function removeAccount(account){
- if(!confirm("¿Eliminar tu acceso al foro? Tus publicaciones seguirán visibles con tu alias y este quedará reservado. Puedes borrar tus publicaciones antes de continuar."))return;
+ if(!confirm("¿Eliminar tu cuenta de InfoEspinar? Tus publicaciones seguirán visibles con tu alias y este quedará reservado. Borra antes los anuncios de Particulares y las publicaciones del foro que no quieras conservar."))return;
  if(prompt("Escribe ELIMINAR para confirmar la baja definitiva")!=="ELIMINAR")return;
  let retired=false;
  try{

@@ -56,3 +56,10 @@
   var mq = window.matchMedia('(prefers-color-scheme: dark)');
   if (mq.addEventListener) mq.addEventListener('change', updateButton);
 })();
+
+// El foro tiene su propio menú de cuenta; el resto comparte este acceso.
+if (!/\/foro(?:\.html)?\/?$/i.test(location.pathname)) {
+  const initAccount = () => import("./infoespinar-cuenta.js").then(m=>m.attachAccountBar()).catch(()=>{});
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initAccount,{once:true});
+  else initAccount();
+}
