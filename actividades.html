@@ -245,6 +245,7 @@
     </div>
 
     <p class="section-label">Propuestas activas</p>
+    <div class="ie-account-tools" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0"><button type="button" id="btnMisPublicaciones" disabled>Mis actividades</button><span id="estadoCuentaPublicaciones" role="status"></span></div>
     <div id="grid" class="grid">
         <div class="empty-state"><div class="empty-icon">🏃</div>Cargando propuestas...</div>
     </div>
@@ -255,6 +256,7 @@
 </footer>
 
 <script>
+let actividadesAccountVersion=false, actividadesOwned=new Set(), actividadesMineOnly=false;
 const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbxCXCvJWyr25hr9pUf3i5dKbKXqJDDEuZVAs6-mWeFhba6uXVUmRgT1GAiZ_P8_T_7zYw/exec";
 let todasLasPropuestas = [];
 let filtroActivo = null;
@@ -334,7 +336,7 @@ async function cargar() {
     try {
         const res  = await fetch(URL_SCRIPT);
         const text = await res.text();
-        todasLasPropuestas = JSON.parse(text);
+        const parsed=JSON.parse(text); if(Array.isArray(parsed)) todasLasPropuestas=parsed; else {actividadesAccountVersion=parsed.accountVersion===1; todasLasPropuestas=parsed.items||parsed.propuestas||[];} actualizarCuentaActividades();
 
         todasLasPropuestas.sort((a, b) => {
             if (a.fecha && b.fecha) {
@@ -386,7 +388,7 @@ function renderizar(data) {
 
         return `
         <div class="card" id="card-${p.id}">
-            <button class="btn-borrar" onclick="borrar('${p.id}')" title="Borrar propuesta">🗑️</button>
+            <button class="btn-borrar" onclick="borrar('${p.id}')" title="Borrar propuesta">🗑️</button><button type="button" class="btn-vincular-cuenta" onclick="vincularActividad('${p.id}')">Vincular a mi cuenta</button>
             <div class="card-actividad-badge">${bloqueEmojis} ${p.actividad}</div>
             <div class="card-titulo">Propuesta de ${p.nombre}</div>
             <div class="card-meta">
@@ -405,6 +407,7 @@ function renderizar(data) {
 }
 
 async function borrar(id) {
+    if(actividadesOwned.has(String(id)) && confirm('¿Borrar esta actividad de tu cuenta?')){try{const r=await window.InfoEspinarPublicaciones.deleteOwnPublication(URL_SCRIPT,id);if(r.status==='ok'){todasLasPropuestas=todasLasPropuestas.filter(p=>String(p.id)!==String(id));actividadesOwned.delete(String(id));filtrar();alert('✅ Propuesta eliminada correctamente.');return;}alert('No se pudo borrar con la cuenta. Puedes usar el PIN.');}catch{alert('No se pudo borrar con la cuenta. Puedes usar el PIN.');}}
     const pin = prompt('🗑️ Introduce tu PIN de 5 dígitos para borrar esta propuesta:');
     if (!pin) return;
     try {
@@ -463,6 +466,8 @@ async function publicar() {
         actividad, nivel, edad, personas, lugar, nombre, telefono, email, descripcion, fecha, hora,
         pin: pinDeCincoCifras
     });
+    const tokenCuenta = await window.InfoEspinarPublicaciones?.verifiedToken().catch(()=> '');
+    if(tokenCuenta) params.append('idToken', tokenCuenta);
 
     try {
         await fetch(URL_SCRIPT, {
@@ -566,6 +571,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
 cargar();
 </script>
+<script>
+async function actualizarCuentaActividades(){const btn=document.getElementById('btnMisPublicaciones'),st=document.getElementById('estadoCuentaPublicaciones');const user=await window.InfoEspinarPublicaciones?.currentAccount().catch(()=>null);if(!user){btn.disabled=true;st.textContent='Entra en Mi cuenta para ver tus actividades; sin cuenta puedes publicar y borrar con PIN.';return;}if(!user.emailVerified){btn.disabled=true;st.textContent='Verifica tu correo en el foro para vincular actividades a tu cuenta.';return;}if(!actividadesAccountVersion){btn.disabled=true;st.textContent='Vinculación con cuenta pendiente de activar en el servicio; el PIN sigue funcionando.';return;}try{actividadesOwned=await window.InfoEspinarPublicaciones.mineIds(URL_SCRIPT);btn.disabled=false;st.textContent=actividadesOwned.size+' actividad(es) en tu cuenta';if(location.hash==='#mis-actividades'&&!actividadesMineOnly)btn.click();}catch{btn.disabled=true;st.textContent='No se pudieron comprobar tus actividades.';}}
+document.getElementById('btnMisPublicaciones').onclick=()=>{actividadesMineOnly=!actividadesMineOnly;document.querySelectorAll('#grid .card').forEach(c=>{c.style.display=!actividadesMineOnly||actividadesOwned.has(c.id.replace('card-',''))?'':'none';});document.getElementById('btnMisPublicaciones').textContent=actividadesMineOnly?'Todas las actividades':'Mis actividades';};
+async function vincularActividad(id){const pin=prompt('Introduce el PIN de 5 dígitos para vincular esta actividad a tu cuenta:');if(!pin)return;try{const r=await window.InfoEspinarPublicaciones.claimPublication(URL_SCRIPT,id,pin.trim());if(r.status!=='ok')throw Error(r.status);alert('✅ Actividad vinculada a tu cuenta.');await actualizarCuentaActividades();}catch{alert('No se pudo vincular. Entra con tu cuenta verificada y comprueba el PIN.');}}
+window.addEventListener('ie-cuenta',actualizarCuentaActividades);
+</script>
 <script src="infoespinar-tema.js?v=20261217m" defer></script>
+<script type="module" src="infoespinar-publicaciones.js?v=20261217n"></script>
 </body>
 </html>

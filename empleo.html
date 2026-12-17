@@ -474,6 +474,7 @@
 
     <p class="section-label">Ofertas disponibles</p>
     <div id="loading">Cargando anuncios…</div>
+    <div class="ie-account-tools" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0"><button type="button" id="btnMisPublicaciones" disabled>Mis ofertas de empleo</button><span id="estadoCuentaPublicaciones" role="status"></span></div>
     <div id="tablon" class="grid-masonry"></div>
 
 </main>
@@ -543,6 +544,7 @@
 })();
 
 /* ── APP ── */
+let empleoAccountVersion=false, empleoOwned=new Set(), empleoMineOnly=false;
 const urlScript = "https://script.google.com/macros/s/AKfycbxYYe_KcumXkwn_FYgrXOzIjioAK6VroEfklMnSKaR153Fqji6mr2eSwguiT1WI65az/exec";
 
 function checkLugar() {
@@ -553,7 +555,7 @@ function checkLugar() {
 async function cargar() {
     try {
         const res  = await fetch(urlScript);
-        const data = await res.json();
+        let data = await res.json(); if(!Array.isArray(data)){empleoAccountVersion=data.accountVersion===1; data=data.items||data.anuncios||[];} actualizarCuentaEmpleo();
         document.getElementById('loading').style.display = 'none';
 
         document.getElementById('tablon').innerHTML = data.length
@@ -576,7 +578,7 @@ async function cargar() {
 
                 return `
                 <div class="tarjeta ${claseTipo}" id="tarjeta-${a.id}">
-                    <button class="btn-borrar" onclick="borrar('${a.id}')" title="Borrar anuncio">🗑</button>
+                    <button class="btn-borrar" onclick="borrar('${a.id}')" title="Borrar anuncio">🗑</button><button type="button" class="btn-vincular-cuenta" onclick="vincularEmpleo('${a.id}')">Vincular a mi cuenta</button>
                     <div class="card-badge ${claseBadge}">${textoBadge}</div>
                     <div class="titulo-tarjeta">${puesto}</div>
                     ${a.descripcion ? `<div class="descripcion">${a.descripcion}</div>` : ''}
@@ -595,6 +597,7 @@ async function cargar() {
 }
 
 async function borrar(id) {
+    if(empleoOwned.has(String(id)) && confirm('¿Borrar esta oferta de tu cuenta?')){try{const r=await window.InfoEspinarPublicaciones.deleteOwnPublication(urlScript,id);if(r.status==='ok'){document.getElementById('tarjeta-'+id)?.remove();empleoOwned.delete(String(id));alert('✅ Anuncio eliminado correctamente.');return;}alert('No se pudo borrar con la cuenta. Puedes usar el PIN.');}catch{alert('No se pudo borrar con la cuenta. Puedes usar el PIN.');}}
     const pin = prompt('🗑 Introduce tu PIN de 5 dígitos para borrar este anuncio:');
     if (!pin) return;
     try {
@@ -636,6 +639,8 @@ async function enviar() {
     params.append('telefonoFijo', telefonoFijo);
     params.append('email', email);
     params.append('pin', pinDeCincoCifras);
+    const tokenCuenta = await window.InfoEspinarPublicaciones?.verifiedToken().catch(()=> '');
+    if(tokenCuenta) params.append('idToken', tokenCuenta);
     try {
         await fetch(urlScript, { method: 'POST', body: params, mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
         btn.textContent = '✅ Publicado';
@@ -676,8 +681,20 @@ function copiarPin(pin, btn) {
     });
 }
 
+async function actualizarCuentaEmpleo(){
+ const btn=document.getElementById('btnMisPublicaciones'), st=document.getElementById('estadoCuentaPublicaciones');
+ const user=await window.InfoEspinarPublicaciones?.currentAccount().catch(()=>null);
+ if(!user){btn.disabled=true;st.textContent='Entra en Mi cuenta para ver tus ofertas; sin cuenta puedes publicar y borrar con PIN.';return;}
+ if(!user.emailVerified){btn.disabled=true;st.textContent='Verifica tu correo en el foro para vincular ofertas a tu cuenta.';return;}
+ if(!empleoAccountVersion){btn.disabled=true;st.textContent='Vinculación con cuenta pendiente de activar en el servicio; el PIN sigue funcionando.';return;}
+ try{empleoOwned=await window.InfoEspinarPublicaciones.mineIds(urlScript);btn.disabled=false;st.textContent=empleoOwned.size+' oferta(s) en tu cuenta';if(location.hash==='#mis-ofertas'&&!empleoMineOnly)btn.click();}catch{btn.disabled=true;st.textContent='No se pudieron comprobar tus ofertas.';}
+}
+document.getElementById('btnMisPublicaciones').onclick=()=>{empleoMineOnly=!empleoMineOnly;document.querySelectorAll('#tablon .tarjeta').forEach(c=>{c.style.display=!empleoMineOnly||empleoOwned.has(c.id.replace('tarjeta-',''))?'':'none';});document.getElementById('btnMisPublicaciones').textContent=empleoMineOnly?'Todas las ofertas':'Mis ofertas de empleo';};
+async function vincularEmpleo(id){const pin=prompt('Introduce el PIN de 5 dígitos para vincular esta oferta a tu cuenta:');if(!pin)return;try{const r=await window.InfoEspinarPublicaciones.claimPublication(urlScript,id,pin.trim());if(r.status!=='ok')throw Error(r.status);alert('✅ Oferta vinculada a tu cuenta.');await actualizarCuentaEmpleo();}catch{alert('No se pudo vincular. Entra con tu cuenta verificada y comprueba el PIN.');}}
+window.addEventListener('ie-cuenta',actualizarCuentaEmpleo);
 cargar();
 </script>
 <script src="infoespinar-tema.js?v=20261217m" defer></script>
+<script type="module" src="infoespinar-publicaciones.js?v=20261217n"></script>
 </body>
 </html>
