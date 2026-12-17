@@ -777,6 +777,15 @@ body.ie-foro .post-card,
 body.ie-foro .topic,
 body.ie-foro .feed-card{border-radius:var(--ie-radius-card)}
 body.ie-foro .theme-toggle{position:static}
+/* El foro ya lleva su interruptor dentro de la cabecera (en flujo),
+   así que no necesita la reserva superior móvil de la fase 3,
+   pensada para el botón flotante que inserta infoespinar-tema.js. */
+@media (max-width:640px){
+  body.ie-foro .header{padding-top:10px}
+}
+@media (max-width:600px){
+  body.ie-foro .header{padding-top:5px}
+}
 
 /* ---------- Cartelera ---------- */
 body.ie-cartelera .titulo-seccion-principal{
