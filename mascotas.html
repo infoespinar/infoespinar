@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#123327">
+    <script>try{var t=localStorage.getItem('ie-tema');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
     <link rel="icon" type="image/png" href="favicon.png">
     <title>Mascotas | infoespinar.com</title>
     <style>
@@ -373,8 +375,10 @@
         }
         .footer a { color: #fff3e0; text-decoration: none; font-weight: 600; }
     </style>
+    <!-- Sistema de diseño común (fase 2): al cambiar infoespinar.css o infoespinar-tema.js, sube la versión ?v= en todas las páginas que los enlazan. -->
+    <link rel="stylesheet" href="infoespinar.css?v=20261217c">
 </head>
-<body>
+<body class="ie ie-seccion ie-mascotas" style="--acento:#B45309">
 
     <header class="header">
         <a href="index.html" class="header-logo-link">
@@ -585,5 +589,6 @@
     window.addEventListener('resize', actualizarAltura);
     setTimeout(actualizarAltura, 350);
     </script>
+<script src="infoespinar-tema.js?v=20261217c" defer></script>
 </body>
 </html>
