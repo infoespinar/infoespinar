@@ -102,7 +102,7 @@ function action(label,href,primary=false){
   const a=document.createElement("a");a.textContent=label;a.href=href;if(primary)a.className="primary";return a;
 }
 const SERVICIOS={
-  anuncios:"https://script.google.com/macros/s/AKfycbycfMG8FlVzgJrrjZZN4oTAjp25iVWswWr7x8DKobdjXxlvZxzNCfueMJFB9toxlR7W/exec",
+  anuncios:"https://script.google.com/macros/s/AKfycbycfMG8FlVzgJrrjZZN4oTAjp25iVWswWr7x8DKobdjXxlvZxzNCfueMJFB9toxlR7W/exec?version=2",
   actividades:"https://script.google.com/macros/s/AKfycbxCXCvJWyr25hr9pUf3i5dKbKXqJDDEuZVAs6-mWeFhba6uXVUmRgT1GAiZ_P8_T_7zYw/exec",
   viajes:"https://script.google.com/macros/s/AKfycbwjuHCwcSSBL4AGzlYiTTzCwdAqwpqKLUZSYmOpUm1uOl_yx9iXCOLsxu3CAWf3lUeB/exec",
   empleo:"https://script.google.com/macros/s/AKfycbxYYe_KcumXkwn_FYgrXOzIjioAK6VroEfklMnSKaR153Fqji6mr2eSwguiT1WI65az/exec"
@@ -160,14 +160,14 @@ function cargarPublicaciones(account){
       titulo:a.titulo||"Anuncio",
       meta:[a.precio!=null&&a.precio!==""?Number(a.precio).toLocaleString("es-ES")+" €":"",a.recogida,a.estado].filter(Boolean).join(" · "),
       href:"particulares.html#anuncio-"+encodeURIComponent(a.id)}));
-  },"No tienes anuncios vinculados. Si publicas identificado se añaden solos; si publicaste con PIN, vincúlalo desde compra-venta.","No se pudieron cargar tus anuncios.");
+  },"No tienes anuncios vinculados todavía. Si publicas identificado se añaden solos; si publicaste con PIN, vincúlalo desde compra-venta.","No se pudieron recuperar tus anuncios ahora mismo. Vuelve a intentarlo en un momento.");
   cargarSeccion(seq,"listaActividades",async()=>{
     const [ids,items]=await Promise.all([misIds(SERVICIOS.actividades,account.uid),listaPublica(SERVICIOS.actividades,"items")]);
     return items.filter(p=>ids.has(String(p.id))).map(p=>({
       titulo:p.actividad||"Actividad",
       meta:[p.fecha?fechaCorta(p.fecha+"T12:00:00"):"Sin fecha fija",p.hora,p.lugar].filter(Boolean).join(" · "),
       href:"actividades.html#mis-actividades"}));
-  },"No tienes actividades vinculadas. Si publicas identificado se añaden solas; si publicaste con PIN, vincúlala desde actividades.","No se pudieron cargar tus actividades.");
+  },"No tienes actividades vinculadas todavía. Si publicas identificado se añaden solas; si publicaste con PIN, vincúlala desde actividades.","No se pudieron recuperar tus actividades ahora mismo. Vuelve a intentarlo en un momento.");
   cargarSeccion(seq,"listaViajes",async()=>{
     const [ids,items]=await Promise.all([misIds(SERVICIOS.viajes,account.uid),listaPublica(SERVICIOS.viajes,"items")]);
     const grupos=new Map();
@@ -181,14 +181,14 @@ function cargarPublicaciones(account){
         meta:[fechas.length?fechaCorta(fechas[0]+"T12:00:00")+(fechas.length>1?" y "+(fechas.length-1)+" fecha(s) más":""):"",v.hora,g.length>1?g.length+" viajes":""].filter(Boolean).join(" · "),
         href:"cocoche.html#mis-viajes"};
     });
-  },"No tienes viajes vinculados. Si publicas identificado se añaden solos; si publicaste con PIN, vincúlalo desde compartir coche.","No se pudieron cargar tus viajes.");
+  },"No tienes viajes vinculados todavía. Si publicas identificado se añaden solos; si publicaste con PIN, vincúlalo desde compartir coche.","No se pudieron recuperar tus viajes ahora mismo. Vuelve a intentarlo en un momento.");
   cargarSeccion(seq,"listaEmpleo",async()=>{
     const [ids,items]=await Promise.all([misIds(SERVICIOS.empleo,account.uid),listaPublica(SERVICIOS.empleo,"items")]);
     return items.filter(a=>ids.has(String(a.id))).map(a=>({
       titulo:a.titulo||a.actividad||"Oferta de empleo",
       meta:[a.buscasUOfreces,a.lugar,a.jornada].filter(Boolean).join(" · "),
       href:"empleo.html#mis-ofertas"}));
-  },"No tienes ofertas vinculadas. Si publicas identificado se añaden solas; si publicaste con PIN, vincúlala desde empleo.","No se pudieron cargar tus ofertas.");
+  },"No tienes ofertas vinculadas todavía. Si publicas identificado se añaden solas; si publicaste con PIN, vincúlala desde empleo.","No se pudieron recuperar tus ofertas ahora mismo. Vuelve a intentarlo en un momento.");
 }
 observeSession(account=>{
   actions.replaceChildren();note.textContent="";
