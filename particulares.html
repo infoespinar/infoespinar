@@ -267,6 +267,10 @@ label.form-section-title {display:block;margin:10px 0 5px}
 #modal[open] {display:flex;margin:auto;max-width:100%;max-height:100%;border:0}
 #modal button {position:absolute;right:10px;top:10px}
 [hidden]{display:none!important}
+#gate {margin:auto;padding:22px;border:none;border-radius:16px;width:min(92vw,360px);color:var(--ink)}
+#gate::backdrop {background:#123a38aa}
+#gate input {margin-top:12px;font-size:18px}
+#gateError {color:#97221a;margin-bottom:10px}
 </style>
 <link rel="stylesheet" href="tablon.css">
 <script src="tablon.js"></script>
@@ -327,7 +331,7 @@ label.form-section-title {display:block;margin:10px 0 5px}
         
 <label hidden id="saleLabel">Disponibilidad
 <select id="sale"><option value="available">En venta</option><option value="sold">Vendido</option></select></label>
-<label id="pinLabel" hidden>PIN del anuncio<input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off"></label>
+
 <button type="submit" id="btn" class="btn-submit">Publicar</button>
 <button type="button" class="action" id="cancel">Cancelar</button>
 </fieldset><p role="alert" id="feedback"></p></form>
@@ -348,6 +352,17 @@ label.form-section-title {display:block;margin:10px 0 5px}
 
 </main>
 
+<dialog id="gate" aria-labelledby="gateTitle">
+<form id="gateForm" autocomplete="off">
+<h2 id="gateTitle">Editar anuncio</h2>
+<p id="gateName" style="overflow-wrap:anywhere;margin:10px 0"></p>
+<label>Introduce tu PIN de seis cifras
+<input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus autocomplete="off"></label>
+<p id="gateError" role="alert"></p>
+<button type="submit" class="action" id="verify">Verificar PIN</button>
+<button type="button" class="action" id="dismiss">Cancelar</button>
+</form>
+</dialog>
 <dialog id="modal" aria-label="Foto ampliada"><button class="action">Cerrar</button><img id="imgGrande" alt=""></dialog>
 
 <footer class="footer">© 2026 InfoEspinar. Todos los derechos reservados.
@@ -447,7 +462,7 @@ function card(a) {
     body.append(links,share);
   }
   const manage = node('div','','manage');
-  manage.append(action('Editar',()=>openForm(a)),action('Borrar',()=>removeAd(a)));
+  manage.append(action('Editar',()=>askPin(a)),action('Borrar',()=>removeAd(a)));
   body.append(manage);
   box.append(body);
   return box;
@@ -507,18 +522,56 @@ function focusShared() {
 }
 window.addEventListener('hashchange',()=>{ $('clear').click(); focusShared(); });
 Tablon.filters($('toggle'), $('filterPanel'));
-function openForm(ad=null) {
+let pendingAd=null, editPin='', editTimeout;
+function askPin(ad) {
+  if (busy) return;
+  pendingAd=ad;
+  $('pin').value='';
+  $('gateError').textContent='';
+  $('gateName').textContent=ad.titulo;
+  $('gate').showModal();
+}
+$('dismiss').onclick=()=>$('gate').close();
+$('gate').onclose=()=>{ pendingAd=null; $('pin').value=''; };
+$('gateForm').onsubmit=async e=>{
+  e.preventDefault();
+  if (busy || !pendingAd) return;
+  const ad=pendingAd, pin=$('pin').value;
+  busy=$('verify').disabled=true;
+  $('gateError').textContent='Comprobando…';
+  let approved=false;
+  try {
+    const r=await request({action:'verify',id:ad.id,pin});
+    approved=r.status==='ok' && r.verified===true;
+    if (!approved) $('gateError').textContent=r.status==='INVALID'
+      ? 'La edición está pendiente de actualización. Inténtalo más tarde.'
+      : errors[r.status] || 'No se pudo verificar el PIN.';
+  } catch { $('gateError').textContent='No se pudo conectar. Inténtalo de nuevo.'; }
+  finally { busy=$('verify').disabled=false; $('pin').value=''; }
+  if (!$('gate').open || pendingAd!==ad) return;
+  if (!approved) return $('pin').focus();
+  $('gate').close();
+  openForm(ad,pin);
+};
+function openForm(ad=null,pin='') {
   if (busy) return;
   form.reset();
   editing = ad;
+  editPin=pin;
+  clearTimeout(editTimeout);
+  if(ad) editTimeout=setTimeout(()=>{
+    if(editing===ad && !busy) {
+      closeForm();
+      $('result').textContent='La edición ha caducado. Vuelve a introducir tu PIN.';
+    }
+  }, 600000);
   $('imagen').required = !optionalPhoto && !ad;
   $('saleLabel').hidden = !ad;
   $('sale').value = ad?.sold ? 'sold' : 'available';
   $('result').replaceChildren();
   $('mode').textContent = ad ? 'Editar anuncio' : 'Nuevo anuncio · Visible durante 60 días';
   $('btn').textContent = ad ? 'Guardar cambios' : 'Publicar';
-  $('pinLabel').hidden = !ad;
-  $('pin').required = !!ad;
+
   $('mail').hidden = !!ad;
 
   $('feedback').textContent = '';
@@ -535,6 +588,8 @@ function closeForm() {
   form.style.display = 'none';
   $('open').hidden = false;
   editing = null;
+  editPin='';
+  clearTimeout(editTimeout);
 }
 $('imagen').onchange = ()=>{
   const file = $('imagen').files[0];
@@ -596,7 +651,7 @@ form.onsubmit = async e=>{
   }
   if (editing && $('sale').value==='sold') params.titulo = SOLD+params.titulo;
   const file = $('imagen').files[0];
-  Object.assign(params,editing ? {action:'edit',id:editing.id,pin:$('pin').value} : {action:'create',email:$('email').value.trim()});
+  Object.assign(params,editing ? {action:'edit',id:editing.id,pin:editPin} : {action:'create',email:$('email').value.trim()});
   params.privacy = 'yes';
   busy = $('fields').disabled = true;
   feedback.textContent = 'Preparando imagen…';
