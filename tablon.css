@@ -37,3 +37,24 @@
   #filterPanel {grid-template-columns:1.6fr 1.65fr 1fr 1fr 1.2fr}
   #clear {grid-column:auto}
 }
+
+/* El ancho depende del número de resultados visibles. */
+.grid-anuncios.solo .tarjeta {grid-column:1/-1}
+.grid-anuncios.solo .cover {aspect-ratio:auto;height:min(85vw,55vh)}
+.grid-anuncios.solo .cover img {object-fit:contain}
+.grid-anuncios.solo .tarjeta-body {padding:clamp(16px,3vw,30px)}
+.grid-anuncios.solo .descripcion {font-size:16px}
+.grid-anuncios.solo .titulo-tarjeta {font-size:22px}
+.grid-anuncios.solo .precio {font-size:30px}
+.grid-anuncios.mosaic {grid-auto-rows:4px;row-gap:0}
+.grid-anuncios.mosaic .tarjeta {height:max-content;min-width:0}
+.tarjeta.no-photo .cover {display:none}
+.tarjeta.no-photo.sold .cover {display:flex;height:auto;aspect-ratio:auto;padding:10px;background:transparent;font-size:0}
+.tarjeta.no-photo .badge {position:static}
+.descripcion.folded {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.more-text {color:#075f52;background:transparent;font:inherit;font-weight:600;font-size:14px;border:0;padding:6px 0;cursor:pointer}
+@media(min-width:760px){
+  .grid-anuncios.pair {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-anuncios.solo .tarjeta:not(.no-photo) {display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  .grid-anuncios.solo .tarjeta:not(.no-photo) .cover {height:auto;aspect-ratio:1}
+}
