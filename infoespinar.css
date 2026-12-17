@@ -164,11 +164,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ie-focus);outline-o
 
 /* Interruptor de tema (lo inserta infoespinar-tema.js) */
 .ie-theme-toggle{
-  position:absolute;top:14px;right:14px;z-index:5;
-  min-height:44px;padding:9px 14px;border-radius:999px;
+  position:absolute;top:12px;right:12px;z-index:5;
+  width:44px;height:44px;padding:0;border-radius:50%;
+  display:grid;place-items:center;
   border:1.5px solid rgba(238,242,236,.45);
   background:rgba(18,51,39,.55);color:#EEF2EC;
-  font:700 .88rem var(--ie-font-body);cursor:pointer;
+  font-size:20px;line-height:1;cursor:pointer;
 }
 .ie-theme-toggle:hover{filter:brightness(1.15)}
 
@@ -319,4 +320,66 @@ body.ie-home .btn-cerrar-banner{
 @media (max-width:640px){
   body.ie-home .main-container{padding:4px 16px 40px}
   body.ie-home .titulo-seccion{margin:32px 0 12px}
+}
+
+/* ============================================================
+   Correcciones portada (tras revisión de José, 17/12/2026)
+   Cada tarjetita de apartado conserva su color propio original
+   (el que ya definía el CSS en línea de index.html); la regla
+   genérica de tarjeta de arriba no debe taparlo. La tarjeta
+   del tiempo no se toca: sigue cambiando con el clima
+   (.clima-* con !important en la propia página).
+   ============================================================ */
+body.ie-home .enlace-util.agenda-color{background:#fae8ff;border-color:#f5d0fe}
+body.ie-home .enlace-util.agenda-color:hover{border-color:#d946ef}
+body.ie-home .agenda-color .titulo-boton{color:#a21caf}
+body.ie-home .agenda-ticker-item{color:#701a75}
+body.ie-home .boton-util-guardia{background:#e6fbd0;border-color:#a7f3d0}
+body.ie-home .boton-util-guardia:hover{border-color:#10b981}
+body.ie-home .boton-util-guardia .titulo-boton{color:#475569}
+body.ie-home .nombre-farmacia-viva{color:#065f46}
+body.ie-home .card-comunidad.comunidad-actividades{background:#faf5ff;border-color:#e9d5ff;color:#6b21a8}
+body.ie-home .card-comunidad.comunidad-actividades:hover{border-color:#a855f7}
+body.ie-home .card-comunidad.comunidad-coche{background:#fffbeb;border-color:#fef08a;color:#854d0e}
+body.ie-home .card-comunidad.comunidad-coche:hover{border-color:#eab308}
+body.ie-home .card-comunidad.comunidad-empleo{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+body.ie-home .card-comunidad.comunidad-empleo:hover{border-color:#3b82f6}
+body.ie-home .card-comunidad.comunidad-anuncios{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+body.ie-home .card-comunidad.comunidad-anuncios:hover{border-color:#22c55e}
+
+/* Emergencias 112: botón rojo bien visible, con sus ondas */
+body.ie-home .telf-item.telf-112{background:#dc2626;border-color:#dc2626;color:#fff}
+body.ie-home .telf-item.telf-112:hover{background:#b91c1c}
+body.ie-home .telf-112 .nombre-servicio{color:#fff}
+body.ie-home .telf-112 .numero-telf{color:#fff;background:rgba(255,255,255,.22);padding:2px 10px;border-radius:6px}
+
+/* Los mismos colores propios, adaptados a modo oscuro */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) body.ie-home .enlace-util.agenda-color{background:color-mix(in srgb,#d946ef 16%,var(--ie-card));border-color:color-mix(in srgb,#d946ef 45%,var(--ie-card))}
+  :root:not([data-theme="light"]) body.ie-home .agenda-color .titulo-boton{color:#f5d0fe}
+  :root:not([data-theme="light"]) body.ie-home .agenda-ticker-item{color:#f0abfc}
+  :root:not([data-theme="light"]) body.ie-home .boton-util-guardia{background:color-mix(in srgb,#10b981 16%,var(--ie-card));border-color:color-mix(in srgb,#10b981 45%,var(--ie-card))}
+  :root:not([data-theme="light"]) body.ie-home .boton-util-guardia .titulo-boton{color:#a7f3d0}
+  :root:not([data-theme="light"]) body.ie-home .nombre-farmacia-viva{color:#6ee7b7}
+  :root:not([data-theme="light"]) body.ie-home .card-comunidad.comunidad-actividades{background:color-mix(in srgb,#a855f7 16%,var(--ie-card));border-color:color-mix(in srgb,#a855f7 45%,var(--ie-card));color:#d8b4fe}
+  :root:not([data-theme="light"]) body.ie-home .card-comunidad.comunidad-coche{background:color-mix(in srgb,#eab308 14%,var(--ie-card));border-color:color-mix(in srgb,#eab308 45%,var(--ie-card));color:#fde68a}
+  :root:not([data-theme="light"]) body.ie-home .card-comunidad.comunidad-empleo{background:color-mix(in srgb,#3b82f6 16%,var(--ie-card));border-color:color-mix(in srgb,#3b82f6 45%,var(--ie-card));color:#93c5fd}
+  :root:not([data-theme="light"]) body.ie-home .card-comunidad.comunidad-anuncios{background:color-mix(in srgb,#22c55e 14%,var(--ie-card));border-color:color-mix(in srgb,#22c55e 45%,var(--ie-card));color:#86efac}
+}
+:root[data-theme="dark"] body.ie-home .enlace-util.agenda-color{background:color-mix(in srgb,#d946ef 16%,var(--ie-card));border-color:color-mix(in srgb,#d946ef 45%,var(--ie-card))}
+:root[data-theme="dark"] body.ie-home .agenda-color .titulo-boton{color:#f5d0fe}
+:root[data-theme="dark"] body.ie-home .agenda-ticker-item{color:#f0abfc}
+:root[data-theme="dark"] body.ie-home .boton-util-guardia{background:color-mix(in srgb,#10b981 16%,var(--ie-card));border-color:color-mix(in srgb,#10b981 45%,var(--ie-card))}
+:root[data-theme="dark"] body.ie-home .boton-util-guardia .titulo-boton{color:#a7f3d0}
+:root[data-theme="dark"] body.ie-home .nombre-farmacia-viva{color:#6ee7b7}
+:root[data-theme="dark"] body.ie-home .card-comunidad.comunidad-actividades{background:color-mix(in srgb,#a855f7 16%,var(--ie-card));border-color:color-mix(in srgb,#a855f7 45%,var(--ie-card));color:#d8b4fe}
+:root[data-theme="dark"] body.ie-home .card-comunidad.comunidad-coche{background:color-mix(in srgb,#eab308 14%,var(--ie-card));border-color:color-mix(in srgb,#eab308 45%,var(--ie-card));color:#fde68a}
+:root[data-theme="dark"] body.ie-home .card-comunidad.comunidad-empleo{background:color-mix(in srgb,#3b82f6 16%,var(--ie-card));border-color:color-mix(in srgb,#3b82f6 45%,var(--ie-card));color:#93c5fd}
+:root[data-theme="dark"] body.ie-home .card-comunidad.comunidad-anuncios{background:color-mix(in srgb,#22c55e 14%,var(--ie-card));border-color:color-mix(in srgb,#22c55e 45%,var(--ie-card));color:#86efac}
+
+/* En móvil el interruptor (solo icono) no tapa el logo:
+   la cabecera deja sitio arriba para el botón circular. */
+@media (max-width:640px){
+  body.ie-home .header{padding-top:64px}
+  .ie-theme-toggle{top:10px;right:10px}
 }

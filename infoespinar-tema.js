@@ -28,7 +28,8 @@
     var btn = document.querySelector('.ie-theme-toggle');
     if (!btn) return;
     var dark = effective() === 'dark';
-    btn.textContent = dark ? '☀ Modo claro' : '☾ Modo oscuro';
+    btn.textContent = dark ? '☀' : '☾';
+    btn.title = dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
     btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
     btn.setAttribute('aria-label', dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
   }
