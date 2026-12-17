@@ -533,3 +533,45 @@ body.ie-seccion .disclaimer-box{
   body.ie-seccion .header,
   body.ie-seccion > header{padding-top:64px}
 }
+
+/* ============================================================
+   Escala común de titulares hero (17/12/2026)
+   Antes: portada clamp(28px,5vw,40px) y secciones con el
+   nombre del sitio a 15–20px de su CSS en línea, por lo que
+   se veían enanas. Ahora una sola escala fluida: la portada
+   un escalón por encima de las secciones, misma tipografía
+   y peso, y subtítulos iguales en todas las páginas.
+   ============================================================ */
+:root{
+  --ie-hero-home:clamp(30px,5.2vw,42px);
+  --ie-hero-seccion:clamp(25px,4.2vw,34px);
+  --ie-titulo-seccion:clamp(28px,4.6vw,38px);
+  --ie-subtitulo:clamp(15px,2vw,17px);
+}
+body.ie-home .header h1{
+  font-size:var(--ie-hero-home);
+  font-family:var(--ie-font-display);font-weight:800;
+  letter-spacing:-.02em;line-height:1.05;
+}
+body.ie-home .header p{
+  font-size:var(--ie-subtitulo);line-height:1.45;
+}
+body.ie-seccion .header h1,
+body.ie-seccion > header h1,
+body.ie-seccion .header-name,
+body.ie-seccion .header-logo-link span{
+  font-size:var(--ie-hero-seccion);
+  font-family:var(--ie-font-display);font-weight:800;
+  letter-spacing:-.02em;line-height:1.05;text-transform:none;
+  color:#EEF2EC;
+}
+body.ie-seccion .titulo-seccion-principal,
+body.ie-seccion .titulo-seccion h1{
+  font-size:var(--ie-titulo-seccion);
+  font-family:var(--ie-font-display);font-weight:800;
+  letter-spacing:-.02em;line-height:1.1;text-transform:none;
+}
+body.ie-seccion .subtitulo-seccion,
+body.ie-seccion .titulo-seccion p{
+  font-size:var(--ie-subtitulo);line-height:1.5;
+}
