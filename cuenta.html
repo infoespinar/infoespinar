@@ -21,6 +21,17 @@
 .cuenta-card:hover{border-color:var(--acento)}.cuenta-card h2{font-size:1.35rem;margin:0}.cuenta-card p{margin:0;color:var(--ie-muted);font-size:.95rem;line-height:1.5}.cuenta-card span{margin-top:auto;font-weight:800;color:color-mix(in srgb,var(--acento),#fff var(--ie-ac-boost))}
 .cuenta-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.cuenta-actions a,.cuenta-actions button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:999px;border:1px solid var(--ie-line);background:var(--ie-surface);color:var(--ie-ink);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
 .cuenta-actions .primary{background:#123327;color:#EEF2EC;border-color:#123327}.cuenta-note{margin:16px 0 0;color:var(--ie-muted);font-size:.92rem}
+.cuenta-login{max-width:460px;margin:0 auto}
+.cuenta-login h2{margin:0 0 6px;font-size:1.5rem}.cuenta-login p{color:var(--ie-muted);line-height:1.55}
+.cuenta-login label{display:block;font-weight:700;margin:14px 0 6px}
+.cuenta-login input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--ie-line);border-radius:12px;background:var(--ie-surface);color:var(--ie-ink);font:inherit}
+.cuenta-login .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.cuenta-login button{min-height:48px;padding:10px 18px;border-radius:999px;border:1px solid var(--ie-line);background:var(--ie-surface);color:var(--ie-ink);font:inherit;font-weight:800;cursor:pointer}
+.cuenta-login button.primary{background:#123327;color:#EEF2EC;border-color:#123327;width:100%}
+.cuenta-login button:disabled{opacity:.6;cursor:wait}
+.cuenta-login .link{border:0;background:none;color:color-mix(in srgb,var(--acento),#fff var(--ie-ac-boost));padding:6px 2px;min-height:44px}
+.cuenta-sep{font-size:.85rem;color:var(--ie-muted);margin:18px 0 4px;border-bottom:1px solid var(--ie-line);padding-bottom:8px}
+.cuenta-msg{padding:12px 14px;border-radius:12px;margin:12px 0;background:var(--ie-surface);border:1px solid var(--ie-line)}
 .cuenta-footer{background:#123327;color:#EEF2EC;text-align:center;padding:22px 16px}.cuenta-footer a{color:#F0B27A}
 @media(max-width:640px){.cuenta-grid{grid-template-columns:1fr}.cuenta-panel{padding:16px}.cuenta-card{min-height:0}.cuenta-header{padding-bottom:30px}}
 </style>
@@ -33,6 +44,22 @@
 <main class="cuenta-main">
   <section class="cuenta-panel" aria-labelledby="cuentaEstado">
     <p class="cuenta-status" id="cuentaEstado" role="status">Comprobando tu sesión…</p>
+    <div class="cuenta-login" id="cuentaLogin" hidden>
+      <h2>Entra en tu cuenta</h2>
+      <p>Es la misma cuenta del foro. Al entrar verás aquí tus temas y tus publicaciones.</p>
+      <button type="button" class="primary" id="cuentaGoogle">Continuar con Google</button>
+      <div class="cuenta-sep">O CON TU CORREO</div>
+      <div id="cuentaError" role="alert"></div>
+      <label for="cuentaEmail">Correo electrónico</label>
+      <input id="cuentaEmail" type="email" autocomplete="email" placeholder="tu@email.com">
+      <label for="cuentaPassword">Contraseña</label>
+      <input id="cuentaPassword" type="password" autocomplete="current-password" placeholder="Tu contraseña">
+      <div class="row">
+        <button type="button" class="primary" id="cuentaEntrar" style="width:auto">Entrar</button>
+        <button type="button" id="cuentaCrear">Crear cuenta</button>
+      </div>
+      <button type="button" class="link" id="cuentaReset">He olvidado mi contraseña</button>
+    </div>
     <div class="cuenta-grid" id="cuentaGrid" hidden>
       <a class="cuenta-card" id="misTemas" href="foro.html" style="--acento:#33691E"><h2>Mis temas</h2><p>Los temas que has creado en el foro vecinal.</p><span>Ver mis temas →</span></a>
       <a class="cuenta-card" href="particulares.html#mis-anuncios" style="--acento:#1E7A3C"><h2>Mis anuncios</h2><p>Anuncios vinculados a tu cuenta. Si publicas identificado se añaden solos; si publicaste con PIN, puedes vincularlos con ese PIN.</p><span>Ir a compra-venta →</span></a>
@@ -47,11 +74,24 @@
 <footer class="cuenta-footer">© 2026 InfoEspinar. Todos los derechos reservados.<br>Contacto: <a href="mailto:infoespinaroficial@gmail.com">infoespinaroficial@gmail.com</a></footer>
 <script src="infoespinar-tema.js?v=20261217m" defer></script>
 <script type="module">
-import { observeSession, endSession } from "./infoespinar-cuenta.js?v=20261217m";
+import { auth, observeSession, endSession } from "./infoespinar-cuenta.js?v=20261218b";
+import { signInWithPopup, GoogleAuthProvider, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 const estado=document.getElementById("cuentaEstado");
 const grid=document.getElementById("cuentaGrid");
 const actions=document.getElementById("cuentaActions");
 const note=document.getElementById("cuentaNote");
+const loginBox=document.getElementById("cuentaLogin");
+const loginError=document.getElementById("cuentaError");
+const errores={"auth/invalid-credential":"El correo o la contraseña no son correctos.","auth/email-already-in-use":"Ya existe una cuenta con ese correo electrónico.","auth/weak-password":"La contraseña debe tener al menos 6 caracteres.","auth/invalid-email":"El correo electrónico no es válido.","auth/popup-closed-by-user":"Has cerrado la ventana de inicio de sesión.","auth/popup-blocked":"El navegador ha bloqueado la ventana emergente. Permite las ventanas emergentes e inténtalo de nuevo.","auth/account-exists-with-different-credential":"Ya existe una cuenta con ese correo. Prueba a entrar con el método que utilizaste anteriormente.","auth/network-request-failed":"No se ha podido conectar. Comprueba tu conexión a Internet.","auth/too-many-requests":"Ha habido demasiados intentos. Espera un poco y vuelve a probar."};
+function mostrarMsg(texto){loginError.innerHTML="";const p=document.createElement("p");p.className="cuenta-msg";p.textContent=texto;loginError.append(p);}
+async function ejecutar(btn,accion){btn.disabled=true;loginError.innerHTML="";try{await accion();}catch(e){mostrarMsg(errores[e.code]||"No se ha podido completar. Inténtalo de nuevo.");}finally{btn.disabled=false;}}
+const correo=()=>document.getElementById("cuentaEmail").value.trim();
+const clave=()=>document.getElementById("cuentaPassword").value;
+document.getElementById("cuentaGoogle").onclick=e=>ejecutar(e.currentTarget,()=>signInWithPopup(auth,new GoogleAuthProvider()));
+document.getElementById("cuentaEntrar").onclick=e=>{if(!correo()||!clave())return mostrarMsg("Introduce un correo y una contraseña.");ejecutar(e.currentTarget,()=>signInWithEmailAndPassword(auth,correo(),clave()));};
+document.getElementById("cuentaCrear").onclick=e=>{if(!correo()||!clave())return mostrarMsg("Introduce un correo y una contraseña.");ejecutar(e.currentTarget,async()=>{const c=await createUserWithEmailAndPassword(auth,correo(),clave());await sendEmailVerification(c.user);mostrarMsg("Cuenta creada. Te hemos enviado un correo para verificarla.");});};
+document.getElementById("cuentaReset").onclick=e=>{if(!correo())return mostrarMsg("Escribe primero tu correo electrónico.");ejecutar(e.currentTarget,async()=>{await sendPasswordResetEmail(auth,correo());mostrarMsg("Te hemos enviado un correo para restablecer la contraseña.");});};
+document.getElementById("cuentaPassword").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("cuentaEntrar").click();});
 function action(label,href,primary=false){
   const a=document.createElement("a");a.textContent=label;a.href=href;if(primary)a.className="primary";return a;
 }
@@ -59,11 +99,12 @@ observeSession(account=>{
   actions.replaceChildren();note.textContent="";
   if(!account){
     grid.hidden=true;
-    estado.innerHTML="<strong>Entra con tu cuenta de InfoEspinar</strong> para ver tus temas y llegar a tus publicaciones.";
-    actions.append(action("Entrar o crear cuenta","foro.html?volver=cuenta.html",true));
-    note.textContent="Es la misma cuenta del foro. Puedes seguir publicando en compra-venta, actividades, viajes y empleo sin cuenta, con PIN.";
+    loginBox.hidden=false;
+    estado.textContent="";
+    note.textContent="Puedes seguir publicando en compra-venta, actividades, viajes y empleo sin cuenta, con PIN.";
     return;
   }
+  loginBox.hidden=true;
   grid.hidden=false;
   document.getElementById("misTemas").href="foro.html#autor-"+encodeURIComponent(account.uid);
   estado.innerHTML=account.emailVerified
