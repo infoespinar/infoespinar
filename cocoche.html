@@ -681,7 +681,7 @@
         }
     </style>
     <!-- Sistema de diseño común (fase 3): al cambiar infoespinar.css o infoespinar-tema.js, sube la versión ?v= en todas las páginas que los enlazan. -->
-    <link rel="stylesheet" href="infoespinar.css?v=20261218b">
+    <link rel="stylesheet" href="infoespinar.css?v=20261218c">
 </head>
 <body class="ie ie-fase3 ie-cocoche" style="--acento:#B45309">
 
@@ -1649,7 +1649,7 @@ document.getElementById('btnMisPublicaciones').onclick=()=>{cococheMineOnly=!coc
 async function vincularViaje(id){const pin=prompt('Introduce el PIN de 6 dígitos para vincular este viaje a tu cuenta:');if(!pin)return;try{const r=await window.InfoEspinarPublicaciones.claimPublication(URL_SCRIPT,id,pin.trim());if(r.status!=='ok')throw Error(r.status);alert('✅ Viaje vinculado a tu cuenta.');await actualizarCuentaCocoche();}catch{alert('No se pudo vincular. Entra con tu cuenta verificada y comprueba el PIN.');}}
 window.addEventListener('ie-cuenta',actualizarCuentaCocoche);
 </script>
-<script src="infoespinar-tema.js?v=20261217m" defer></script>
+<script src="infoespinar-tema.js?v=20261218c" defer></script>
 <script type="module" src="infoespinar-publicaciones.js?v=20261217n"></script>
 </body>
 </html>

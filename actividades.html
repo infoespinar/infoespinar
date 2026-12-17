@@ -126,7 +126,7 @@
         .footer { text-align: center; padding: 25px; color: #64748b; font-size: 12px; border-top: 1px solid #e2e8f0; margin-top: 40px; }
     </style>
     <!-- Sistema de diseño común (fase 3): al cambiar infoespinar.css o infoespinar-tema.js, sube la versión ?v= en todas las páginas que los enlazan. -->
-    <link rel="stylesheet" href="infoespinar.css?v=20261217m">
+    <link rel="stylesheet" href="infoespinar.css?v=20261218c">
 </head>
 <body class="ie ie-fase3 ie-actividades" style="--acento:#0D7A68">
 
@@ -577,7 +577,7 @@ document.getElementById('btnMisPublicaciones').onclick=()=>{actividadesMineOnly=
 async function vincularActividad(id){const pin=prompt('Introduce el PIN de 5 dígitos para vincular esta actividad a tu cuenta:');if(!pin)return;try{const r=await window.InfoEspinarPublicaciones.claimPublication(URL_SCRIPT,id,pin.trim());if(r.status!=='ok')throw Error(r.status);alert('✅ Actividad vinculada a tu cuenta.');await actualizarCuentaActividades();}catch{alert('No se pudo vincular. Entra con tu cuenta verificada y comprueba el PIN.');}}
 window.addEventListener('ie-cuenta',actualizarCuentaActividades);
 </script>
-<script src="infoespinar-tema.js?v=20261217m" defer></script>
+<script src="infoespinar-tema.js?v=20261218c" defer></script>
 <script type="module" src="infoespinar-publicaciones.js?v=20261217n"></script>
 </body>
 </html>

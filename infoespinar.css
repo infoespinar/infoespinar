@@ -1215,3 +1215,26 @@ body.ie-cocoche .btn-alerts:focus-visible{
 }
 :root[data-theme="dark"] body.ie-cocoche #ie-account-bar a,
 :root[data-theme="dark"] body.ie-cocoche .btn-vincular-cuenta{color:#E7B27A}
+
+/* Interruptor de tema en la esquina inferior derecha del hero
+   (prueba pedida por José, 18/12/2026): más pequeño (36px) y
+   abajo a la derecha, para no crear el hueco vacío sobre el
+   logo que dejaba la reserva superior móvil de 64px. Con el
+   botón abajo, esa reserva ya no hace falta y se retira. */
+.ie-theme-toggle{
+  top:auto;bottom:10px;right:10px;
+  width:36px;height:36px;font-size:16px;
+}
+body.ie-home .header{padding-bottom:48px}
+@media (max-width:640px){
+  body.ie-home .header{padding-top:28px}
+  body.ie-seccion .header,
+  body.ie-seccion > header{padding-top:20px}
+  body.ie-fase3 .header,
+  body.ie-fase3 .hero .header{padding-top:18px}
+}
+/* El foro conserva su interruptor en flujo junto al logo (su
+   cabecera no es un hero y lleva Mi cuenta y Moderación en la
+   misma fila); solo se reduce al mismo tamaño de 36px. */
+body.ie-foro .theme-toggle{position:static;width:36px;height:36px;min-width:36px;flex-basis:36px}
+body.ie-foro .theme-toggle svg{width:20px;height:20px}
