@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="theme-color" content="#123327">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{var t=localStorage.getItem('ie-tema');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
     <link rel="icon" type="image/png" href="favicon.png">
     <title>Cartelera de Eventos | infoespinar.com</title>
     <style>
@@ -182,8 +184,10 @@
             .modal-body { padding: 18px 16px 20px; }
         }
     </style>
+    <!-- Sistema de diseño común (fase 3): al cambiar infoespinar.css o infoespinar-tema.js, sube la versión ?v= en todas las páginas que los enlazan. -->
+    <link rel="stylesheet" href="infoespinar.css?v=20261217g">
 </head>
-<body>
+<body class="ie ie-fase3 ie-cartelera" style="--acento:#7A2E5A">
 
 <header class="header">
     <a href="index.html" class="header-logo-link">
@@ -697,5 +701,6 @@ document.getElementById('lb-cerrar').addEventListener('click', (e) => { e.stopPr
 document.getElementById('lb-img').addEventListener('click', (e) => e.stopPropagation());
 </script>
 
+<script src="infoespinar-tema.js?v=20261217g" defer></script>
 </body>
 </html>
