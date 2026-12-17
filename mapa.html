@@ -4,7 +4,7 @@
 <script>try{var t=localStorage.getItem('ie-tema');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <link rel="icon" type="image/png" href="favicon.png"><title>Mapa de negocios | infoespinar.com</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="infoespinar.css?v=20261217m">
+<link rel="stylesheet" href="infoespinar.css?v=20261218c">
 <style>body{margin:0;font-family:'Public Sans',sans-serif;background:#F4F1E8;color:#1C2621}header{background:#123327;color:#fff;text-align:center;padding:18px}header a{color:#fff;text-decoration:none}main{max-width:1100px;margin:0 auto;padding:16px}h2{text-align:center}.filtros{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0}select{padding:10px;border-radius:10px;border:1px solid #bbb;font-size:16px}#mapa{height:65vh;border-radius:18px;z-index:0}.nota{text-align:center;color:#555}html[data-theme="dark"] body{background:#101613;color:#eee}html[data-theme="dark"] .nota{color:#bbb}</style>
 </head><body class="ie" style="--acento:#123327">
 <header><a href="index.html"><h1>infoespinar.com</h1></a></header>
@@ -30,4 +30,4 @@ function pintar(){capa.clearLayers();const pts=[];
  document.getElementById('cuenta').textContent=pts.length+' negocios en el mapa';
  if(pts.length)mapa.fitBounds(pts,{padding:[30,30],maxZoom:15});}
 selS.onchange=pintar;selN.onchange=pintar;pintar();
-</script><script src="infoespinar-tema.js?v=20261217m" defer></script></body></html>
+</script><script src="infoespinar-tema.js?v=20261218c" defer></script></body></html>

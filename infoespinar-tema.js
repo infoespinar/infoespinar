@@ -41,14 +41,19 @@
   document.addEventListener('DOMContentLoaded', function () {
     var header = document.querySelector('.header, .ie-header, header');
     if (!header || document.querySelector('.ie-theme-toggle')) { updateButton(); return; }
-    if (getComputedStyle(header).position === 'static') header.style.position = 'relative';
+    // Esquina inferior derecha del hero: si la cabecera va dentro
+  // de un .hero (actividades, empleo, cocoche, particulares),
+  // el botón se cuelga del hero para quedar abajo del todo.
+  var host = header.closest('.hero') || header;
+
+  if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'ie-theme-toggle';
     btn.addEventListener('click', function () {
       apply(effective() === 'dark' ? 'light' : 'dark', true);
     });
-    header.appendChild(btn);
+    host.appendChild(btn);
     updateButton();
   });
 
