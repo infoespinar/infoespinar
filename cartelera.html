@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="theme-color" content="#123327">
+    <meta name="theme-color" content="#9f1239">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script>try{var t=localStorage.getItem('ie-tema');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
     <link rel="icon" type="image/png" href="favicon.png">
@@ -20,7 +20,9 @@
         .header h1 { font-size: 20px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; }
 
         .marquee-wrap { background: #9f1239; overflow: hidden; white-space: nowrap; padding: 7px 0; border-bottom: 2px solid #c9a84c; }
-        .marquee-inner { display: inline-block; animation: marquee 200s linear infinite; }
+        .marquee-inner { display: inline-block; animation: marquee 200s linear infinite; animation-play-state: paused; will-change: transform; }
+        .marquee-wrap:hover .marquee-inner { animation-play-state: paused !important; }
+        @media (prefers-reduced-motion: reduce) { .marquee-inner { animation: none; transform: none; } }
         .marquee-inner span { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 0 28px; color: #fff; opacity: 0.9; }
         .marquee-inner span::before { content: '★  '; color: #f0c060; }
         @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
@@ -186,8 +188,37 @@
     </style>
     <!-- Sistema de diseño común (fase 3): al cambiar infoespinar.css o infoespinar-tema.js, sube la versión ?v= en todas las páginas que los enlazan. -->
     <link rel="stylesheet" href="infoespinar.css?v=20261217l">
+
+    <style>
+        /* Cartelera conserva su color propio anterior (granate/rosa)
+           dentro del sistema común: cabecera, cinta, titulares,
+           filtros, botones y pie en la misma familia. */
+        body.ie-cartelera .header { background: linear-gradient(135deg, #9f1239 0%, #e11d48 100%); color: #fff; }
+        body.ie-cartelera .header h1 { color: #fff; }
+        body.ie-cartelera .header-logo-link { color: #fff; }
+        body.ie-cartelera .marquee-wrap { background: #9f1239; border-bottom-color: #c9a84c; }
+        body.ie-cartelera .titulo-seccion-principal { color: #9f1239; }
+        body.ie-cartelera .mes-separador span { color: #9f1239; }
+        body.ie-cartelera .mes-separador::before,
+        body.ie-cartelera .mes-separador::after { background: color-mix(in srgb, #9f1239 22%, var(--ie-line)); }
+        body.ie-cartelera .footer { background: linear-gradient(135deg, #7f0f2e 0%, #9f1239 100%); color: #ffe4e6; }
+        body.ie-cartelera .footer a { color: #f0c060; }
+        body.ie-cartelera .modal-header { background: linear-gradient(135deg, #9f1239 0%, #e11d48 100%); }
+        html[data-theme="dark"] body.ie-cartelera .header { background: linear-gradient(135deg, #881337 0%, #be123c 100%); }
+        html[data-theme="dark"] body.ie-cartelera .marquee-wrap { background: #881337; }
+        html[data-theme="dark"] body.ie-cartelera .titulo-seccion-principal,
+        html[data-theme="dark"] body.ie-cartelera .mes-separador span { color: #fda4af; }
+        html[data-theme="dark"] body.ie-cartelera .footer { background: linear-gradient(135deg, #4c0519 0%, #881337 100%); color: #ffe4e6; }
+        @media (prefers-color-scheme: dark) {
+            html:not([data-theme="light"]) body.ie-cartelera .header { background: linear-gradient(135deg, #881337 0%, #be123c 100%); }
+            html:not([data-theme="light"]) body.ie-cartelera .marquee-wrap { background: #881337; }
+            html:not([data-theme="light"]) body.ie-cartelera .titulo-seccion-principal,
+            html:not([data-theme="light"]) body.ie-cartelera .mes-separador span { color: #fda4af; }
+            html:not([data-theme="light"]) body.ie-cartelera .footer { background: linear-gradient(135deg, #4c0519 0%, #881337 100%); color: #ffe4e6; }
+        }
+    </style>
 </head>
-<body class="ie ie-fase3 ie-cartelera" style="--acento:#7A2E5A">
+<body class="ie ie-fase3 ie-cartelera" style="--acento:#9f1239">
 
 <header class="header">
     <a href="index.html" class="header-logo-link">
@@ -570,9 +601,35 @@ const shareData = {
             document.querySelector('.filtrar-toggle-wrap').style.display = 'none';
         }
 
-        marquee.innerHTML = marqueeHTML
-            ? [...new Set(ordenados.map(ev => ev.titulo))].map(t => `<span>${t}</span>`).join('').repeat(2)
-            : "<span>No hay eventos próximos programados</span>";
+        // Cinta de eventos a ritmo fijo: 60 px por segundo, haya
+        // los eventos que haya. La duración se calcula del ancho
+        // real de una vuelta, así la velocidad no cambia con el
+        // número de títulos. El contenido va duplicado y el bucle
+        // desplaza justo una vuelta (-50%), sin saltos.
+        const titulosCinta = [...new Set(ordenados.map(ev => ev.titulo))];
+        if (titulosCinta.length) {
+            const unaVuelta = titulosCinta.map(t => `<span>${t}</span>`).join('');
+            marquee.innerHTML = unaVuelta.repeat(2);
+            const arrancarCinta = () => {
+                // Si una vuelta es más estrecha que la pantalla, se
+                // repite hasta cubrirla y el bucle sigue siendo exacto.
+                let repeticiones = 2;
+                while (marquee.scrollWidth / 2 < window.innerWidth && repeticiones < 20) {
+                    repeticiones += 2;
+                    marquee.innerHTML = unaVuelta.repeat(repeticiones);
+                }
+                const anchoVuelta = marquee.scrollWidth / 2;
+                marquee.style.animationDuration = (anchoVuelta / 60) + 's';
+                marquee.style.animationPlayState = 'running';
+            };
+            if (document.fonts && document.fonts.ready) {
+                Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 800))]).then(arrancarCinta);
+            } else {
+                arrancarCinta();
+            }
+        } else {
+            marquee.innerHTML = "<span>No hay eventos próximos programados</span>";
+        }
 
         document.querySelectorAll('.cartel-img-wrap img').forEach(img => {
             img.addEventListener('click', (e) => {
