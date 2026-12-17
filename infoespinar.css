@@ -919,3 +919,100 @@ body.ie-taxi footer a{color:#E8C15A}
   color:#F0B48F;
   border-color:color-mix(in srgb,var(--ie-btn-call) 65%,var(--ie-card));
 }
+
+/* ============================================================
+   Actividades · armonización real y buscador (17/12/2026)
+   La fase 3 la enlazó al sistema, pero su CSS en línea seguía
+   mandando en hero turquesa oscuro, tipografía Lato, tarjetas
+   blancas y pie gris, así que se veía casi igual que antes.
+   Además la lupa se solapaba con el texto: la regla genérica
+   input[type="text"] ganaba en especificidad al padding-left
+   de .buscador y lo dejaba en 14px, bajo el icono.
+   ============================================================ */
+body.ie-actividades .hero{
+  background:linear-gradient(135deg,#123327 0%,#16402F 55%,color-mix(in srgb,var(--acento) 62%,#123327) 100%);
+  padding-bottom:44px;
+}
+body.ie-actividades .hero::after{background:var(--ie-bg)}
+body.ie-actividades .header-name{
+  font-family:var(--ie-font-display);font-weight:800;
+  letter-spacing:-.02em;text-transform:none;color:#EEF2EC;
+}
+body.ie-actividades .hero-title{
+  font-family:var(--ie-font-display);font-weight:800;
+  font-size:var(--ie-titulo-seccion);letter-spacing:-.02em;
+  text-transform:none;color:#EEF2EC;line-height:1.1;
+}
+body.ie-actividades .hero-sub{
+  font-size:var(--ie-subtitulo);color:#CFE3D8;line-height:1.5;
+}
+body.ie-actividades .buscador-wrap span{
+  left:0;width:46px;text-align:center;z-index:2;line-height:1;
+}
+body.ie-actividades .buscador-wrap input.buscador{
+  padding:14px 16px 14px 46px;min-height:52px;
+  background:var(--ie-card);color:var(--ie-card-ink);
+  border:1.5px solid var(--ie-card-line);
+  border-radius:var(--ie-radius-btn);
+  font-family:var(--ie-font-body);font-size:1rem;
+}
+body.ie-actividades .buscador-wrap input.buscador:focus{
+  border-color:var(--acento);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--acento) 22%,transparent);
+}
+body.ie-actividades .filtro-pill,
+body.ie-actividades .lugar-pill{
+  background:var(--ie-card);color:var(--ie-card-muted);
+  border:1.5px solid var(--ie-card-line);border-radius:999px;
+  font-family:var(--ie-font-body);font-weight:700;
+}
+body.ie-actividades .filtro-pill:hover,
+body.ie-actividades .lugar-pill:hover{border-color:var(--acento);color:var(--acento)}
+body.ie-actividades .filtro-pill.activo,
+body.ie-actividades .lugar-pill.activo{
+  background:var(--acento);border-color:var(--acento);color:#fff;
+}
+body.ie-actividades .btn-toggle{
+  background:var(--acento);color:#fff;border-radius:var(--ie-radius-btn);
+  font-family:var(--ie-font-body);font-weight:800;letter-spacing:.02em;
+  min-height:52px;
+}
+body.ie-actividades #formActividad{
+  background:var(--ie-card);color:var(--ie-card-ink);
+  border:1px solid var(--ie-card-line);
+  border-radius:var(--ie-radius-card);box-shadow:var(--ie-shadow-card);
+}
+body.ie-actividades .card{
+  background:var(--ie-card);color:var(--ie-card-ink);
+  border:1px solid var(--ie-card-line);
+  border-top:7px solid var(--acento);
+  border-radius:var(--ie-radius-card);box-shadow:var(--ie-shadow-card);
+}
+body.ie-actividades .card-titulo{
+  font-family:var(--ie-font-display);font-weight:700;
+  letter-spacing:-.01em;color:var(--ie-card-ink);
+}
+body.ie-actividades .card-meta,
+body.ie-actividades .card-descripcion{color:var(--ie-card-muted)}
+body.ie-actividades .card-meta b{color:var(--ie-card-ink)}
+body.ie-actividades .card-descripcion{
+  background:color-mix(in srgb,var(--acento) 9%,var(--ie-card));
+  border-left:3px solid var(--acento);border-radius:10px;
+}
+body.ie-actividades .card-actividad-badge{
+  background:color-mix(in srgb,var(--acento) 14%,var(--ie-card));
+  color:color-mix(in srgb,var(--acento) 80%,#000);
+  border:1px solid color-mix(in srgb,var(--acento) 32%,var(--ie-card));
+}
+body.ie-actividades .footer{
+  background:#123327;color:#D9E4DC;border-top:none;
+  border-radius:var(--ie-radius-panel) var(--ie-radius-panel) 0 0;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) body.ie-actividades .card-actividad-badge{
+    color:color-mix(in srgb,var(--acento),#fff 45%);
+  }
+}
+:root[data-theme="dark"] body.ie-actividades .card-actividad-badge{
+  color:color-mix(in srgb,var(--acento),#fff 45%);
+}
