@@ -306,6 +306,14 @@ body.ie-home .banner-emergente{
   border:1px solid var(--ie-line);border-radius:var(--ie-radius-panel);
   box-shadow:var(--ie-shadow);
 }
+/* Ventana flotante de inscripción: el texto en línea de index.html
+   tiene color oscuro fijo (#1e293b) y en modo oscuro quedaba
+   invisible sobre el fondo oscuro; se adapta al tema. */
+body.ie-home .banner-texto{color:var(--ie-ink)}
+body.ie-home .banner-texto strong{
+  color:var(--ie-pine);
+  background:color-mix(in srgb,var(--ie-pine) 14%,var(--ie-surface));
+}
 body.ie-home .btn-formulario{
   background:var(--ie-btn-whatsapp);color:#fff;
   border-radius:var(--ie-radius-btn);min-height:46px;
