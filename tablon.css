@@ -1,0 +1,39 @@
+/* Tablones locales de InfoEspinar */
+.hero-sub {color:#dcf4ef}
+.main {max-width:1000px;padding:22px clamp(10px,3vw,24px) 48px}
+.btn-publicar {margin-bottom:16px}
+#filters {display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:16px}
+#filters :is(input,select) {margin:0;min-width:0;font-size:16px;padding:10px}
+#filterPanel {grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#filterPanel select,#clear {grid-column:1/-1}
+#toggle[aria-expanded=true],#toggle.active {background:#dff4ef;color:#075c50}
+.section-label {color:#525b70;letter-spacing:.04em}
+.grid-anuncios {display:grid;gap:clamp(10px,2vw,20px);grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.tarjeta {background:white;overflow:hidden;border:1px solid var(--border);border-radius:15px;box-shadow:0 3px 14px #143d3810;scroll-margin-top:15px}
+.tarjeta:target {outline:3px solid #0d7a68}
+.cover {position:relative;background:#e1eee9;aspect-ratio:1;display:grid;place-items:center}
+.cover img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.cover img:focus-visible {outline-offset:-4px}
+.sold img {opacity:.55}
+.badge {position:absolute;bottom:9px;left:9px;background:#133e37;color:white;border-radius:20px;padding:5px 10px;font-size:13px;font-weight:bold;pointer-events:none}
+.tarjeta-body {padding:clamp(9px,2vw,17px)}
+.precio {color:#087360;font:bold clamp(20px,4vw,25px) Lato,sans-serif}
+.titulo-tarjeta {font:900 clamp(15px,3vw,19px)/1.2 Lato,sans-serif;margin:4px 0 8px}
+.tarjeta time,.location,.descripcion {font-size:13px;color:#50596c}
+.location {margin:5px 0 10px}
+.tarjeta summary {cursor:pointer;font-size:13px;color:#075f52;padding:6px 0}
+.descripcion {white-space:pre-wrap;line-height:1.45;margin:6px 0}
+.botones-contacto {display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.btn-contacto,.share {text-align:center;display:block;padding:10px 3px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none}
+.btn-contacto {flex:1 1 74px;background:#e4f4ef;color:#075544}
+.btn-wa {background:#087360;color:white}
+.share {color:#066554;margin-top:3px}
+.manage {border-top:1px solid var(--border);margin-top:4px;padding-top:4px}
+.manage .action {padding:8px 2px;border:none;color:#535d70;font-size:13px}
+.empty-state {grid-column:1/-1;text-align:center;padding:24px 12px;color:var(--ink-mid)}
+@media(min-width:450px){#filterPanel select {grid-column:auto}}
+@media(min-width:760px){
+  .grid-anuncios {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #filterPanel {grid-template-columns:1.6fr 1.65fr 1fr 1fr 1.2fr}
+  #clear {grid-column:auto}
+}
