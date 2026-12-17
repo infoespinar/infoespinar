@@ -1060,3 +1060,59 @@ body.ie-empleo .empty-icon{
   font-size:40px;line-height:1;margin:0;
   display:flex;align-items:center;justify-content:center;
 }
+
+/* Taxis · titular y botones, empleo · estado vacío (17/12/2026)
+   El titular de taxis va fuera de la cabecera, sobre fondo crema,
+   así que el dorado claro se veía raro: ahora verde pino como el
+   resto de secciones, con «Movilidad» en ámbar. Botón de llamar
+   en terracota cálido sólido y contenido. En empleo, cartera
+   arriba centrada y texto debajo, en bloque inequívoco. */
+body.ie-taxi .titulo-seccion h1{color:#123327}
+body.ie-taxi .titulo-seccion .txt-taxi{color:#123327}
+body.ie-taxi .titulo-seccion .txt-movilidad{color:#9A6B12}
+body.ie-taxi .titulo-seccion p{color:var(--ie-card-muted)}
+body.ie-taxi .btn-verde-suave,body.ie-taxi .btn-azul-suave,
+body.ie-taxi .btn-naranja-suave,body.ie-taxi .btn-amarillo-suave,
+body.ie-taxi .btn-carmin-suave,body.ie-taxi .btn-turquesa-suave{
+  background:linear-gradient(180deg,#C2511D,#A83E10);
+  color:#fff;border:1.5px solid #8F340C;
+  box-shadow:0 2px 8px rgba(168,62,16,.28);font-weight:700;
+}
+body.ie-taxi .btn-verde-suave:hover,body.ie-taxi .btn-azul-suave:hover,
+body.ie-taxi .btn-naranja-suave:hover,body.ie-taxi .btn-amarillo-suave:hover,
+body.ie-taxi .btn-carmin-suave:hover,body.ie-taxi .btn-turquesa-suave:hover{
+  background:linear-gradient(180deg,#A83E10,#8F340C);color:#fff;filter:none;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) body.ie-taxi .titulo-seccion h1,
+  :root:not([data-theme="light"]) body.ie-taxi .titulo-seccion .txt-taxi{color:#EEF2EC}
+  :root:not([data-theme="light"]) body.ie-taxi .titulo-seccion .txt-movilidad{color:#E8C15A}
+  :root:not([data-theme="light"]) body.ie-taxi .btn-verde-suave,
+  :root:not([data-theme="light"]) body.ie-taxi .btn-azul-suave,
+  :root:not([data-theme="light"]) body.ie-taxi .btn-naranja-suave,
+  :root:not([data-theme="light"]) body.ie-taxi .btn-amarillo-suave,
+  :root:not([data-theme="light"]) body.ie-taxi .btn-carmin-suave,
+  :root:not([data-theme="light"]) body.ie-taxi .btn-turquesa-suave{
+    background:linear-gradient(180deg,#C85A24,#A83E10);color:#fff;border-color:#7A2D0A;
+  }
+}
+:root[data-theme="dark"] body.ie-taxi .titulo-seccion h1,
+:root[data-theme="dark"] body.ie-taxi .titulo-seccion .txt-taxi{color:#EEF2EC}
+:root[data-theme="dark"] body.ie-taxi .titulo-seccion .txt-movilidad{color:#E8C15A}
+:root[data-theme="dark"] body.ie-taxi .btn-verde-suave,
+:root[data-theme="dark"] body.ie-taxi .btn-azul-suave,
+:root[data-theme="dark"] body.ie-taxi .btn-naranja-suave,
+:root[data-theme="dark"] body.ie-taxi .btn-amarillo-suave,
+:root[data-theme="dark"] body.ie-taxi .btn-carmin-suave,
+:root[data-theme="dark"] body.ie-taxi .btn-turquesa-suave{
+  background:linear-gradient(180deg,#C85A24,#A83E10);color:#fff;border-color:#7A2D0A;
+}
+body.ie-empleo .empty-state{
+  grid-column:1/-1;display:block;text-align:center;
+  padding:52px 20px;color:var(--ie-card-muted);
+  font-family:var(--ie-font-body);font-size:.95rem;line-height:1.5;
+}
+body.ie-empleo .empty-icon{
+  display:block;text-align:center;font-size:40px;line-height:1;
+  margin:0 auto 14px;
+}
