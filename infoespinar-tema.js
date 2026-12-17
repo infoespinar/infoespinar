@@ -57,13 +57,13 @@
   if (mq.addEventListener) mq.addEventListener('change', updateButton);
 })();
 
-// «Mi cuenta» solo en portada y secciones con publicaciones del usuario.
+// «Mi cuenta» solo en secciones con publicaciones del usuario, no en portada.
 // En profesionales y directorio no sale identificarse ni Mi cuenta.
 (function () {
   var route = location.pathname.split('/').pop() || 'index.html';
-  var accountPages = ['index.html','particulares.html','actividades.html','cocoche.html','empleo.html'];
+  var accountPages = ['particulares.html','actividades.html','cocoche.html','empleo.html'];
   if (accountPages.indexOf(route) === -1) return;
-  const initAccount = () => import("./infoespinar-cuenta.js?v=20261217m").then(m=>m.attachAccountBar()).catch(()=>{});
+  const initAccount = () => import("./infoespinar-cuenta.js?v=20261217n").then(m=>m.attachAccountBar()).catch(()=>{});
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initAccount,{once:true});
   else initAccount();
 })();
