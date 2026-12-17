@@ -5,7 +5,7 @@ function setup() {
   if (!props.getProperty('IMGBB_KEY')) throw Error('Configura IMGBB_KEY');
   if (!props.getProperty('ADS_DB')) {
     const db = SpreadsheetApp.create('InfoEspinar · Particulares v2 (privado)');
-    db.getSheets()[0].appendRow(['Anuncio JSON','PIN firmado','Intentos','Bloqueo','Contacto firmado']);
+    db.getSheets()[0].appendRow(['Anuncio JSON','PIN firmado','Intentos','Bloqueo','Contacto firmado','Cuenta firmada']);
     props.setProperty('ADS_DB',db.getId());
   }
   if (!props.getProperty('SECRET')) props.setProperty('SECRET',Utilities.getUuid()+Utilities.getUuid());
@@ -47,30 +47,84 @@ function json_(obj) {
 }
 function doGet(e) {
   const ads = rows_(db_()).map(r=>r.ad).filter(a=>a.created>Date.now()-60*DAY).reverse();
-  return json_(e.parameter.version==='2' ? {version:2,ads,optionalPhoto:true} : ads);
+  return json_(e.parameter.version==='2' ? {version:2,ads,optionalPhoto:true,accountVersion:1} : ads);
 }
 function doPost(e) {
   try {
     if (e.contentLength>6000000 || e.parameter.version!=='2') return json_({version:2,status:'INVALID'});
-    return json_(Object.assign({version:2},lock_(()=>save_(e.parameter))));
+    const p=e.parameter;
+    // Validamos con Firebase fuera del bloqueo de la hoja; jamás confiamos en un UID recibido.
+    const owner=p.idToken ? accountOwner_(p.idToken) : '';
+    if (p.idToken && !owner) return json_({version:2,status:'AUTH'});
+    return json_(Object.assign({version:2},lock_(()=>save_(p,owner))));
   } catch (err) { return json_({version:2,status:'ERROR'}); }
 }
-function save_(p) {
+// API key pública del proyecto Firebase del foro. Si está restringida a navegadores,
+// configura FIREBASE_API_KEY en las propiedades privadas, con acceso solo a Identity Toolkit.
+const FIREBASE_PROJECT = 'infoespinar';
+const FIREBASE_WEB_KEY = 'AIzaSyBt_zuFyG2Qy3wgULzBzLeeiJLRVjh_zW8';
+function accountOwner_(token) {
+  try {
+    if (typeof token!=='string' || token.length>12000 || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) return '';
+    const segment=token.split('.')[1];
+    const claims=JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(segment+'='.repeat((4-segment.length%4)%4))).getDataAsString());
+    const now=Math.floor(Date.now()/1000);
+    if (claims.aud!==FIREBASE_PROJECT || claims.iss!=='https://securetoken.google.com/'+FIREBASE_PROJECT ||
+        typeof claims.sub!=='string' || !claims.sub || claims.sub.length>128 ||
+        !Number.isFinite(claims.exp) || claims.exp<=now || !Number.isFinite(claims.auth_time) ||
+        claims.auth_time>now+60 || !Number.isFinite(claims.iat) || claims.iat>now+60) return '';
+    const key=props.getProperty('FIREBASE_API_KEY') || FIREBASE_WEB_KEY;
+    // Firebase valida la credencial, incluida la firma y el proyecto; no usar solo el JWT decodificado.
+    const res=UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+encodeURIComponent(key),{
+      method:'post',contentType:'application/json',payload:JSON.stringify({idToken:token}),muteHttpExceptions:true,followRedirects:false
+    });
+    if(res.getResponseCode()!==200) return '';
+    const matches=JSON.parse(res.getContentText()).users;
+    const user=Array.isArray(matches)&&matches.length===1 ? matches[0] : null;
+    if(!user || user.localId!==claims.sub || user.disabled===true || user.emailVerified!==true ||
+       claims.auth_time<Number(user.validSince||0)) return '';
+    return 'owner:'+sign_('firebase:'+FIREBASE_PROJECT+':'+user.localId);
+  } catch (_) { return ''; }
+}
+function ownerColumn_(sheet) {
+  if (sheet.getRange(1,6).getValue()!=='Cuenta firmada') {
+    if (sheet.getRange(1,6).getValue()!=='') throw Error('Columna de cuenta ocupada');
+    sheet.getRange(1,6).setValue('Cuenta firmada');
+  }
+}
+function save_(p,owner='') {
   const invalid = {status:'INVALID'};
   const now = Date.now();
   const sheet = db_();
   const rows = rows_(sheet);
   const create = p.action==='create';
-  if (!['create','edit','delete','verify'].includes(p.action)) return invalid;
+  if (!['create','edit','delete','verify','mine','claim'].includes(p.action)) return invalid;
+  if (p.action==='mine') {
+    if (!owner) return {status:'AUTH'};
+    return {status:'ok',ids:rows.filter(r=>r.cells[5]===owner && r.ad.created>now-60*DAY).map(r=>r.ad.id)};
+  }
+  if (p.action==='claim' && !owner) return {status:'AUTH'};
   let row;
   if (!create) {
     row = rows.find(r=>r.ad.id===p.id && r.ad.created>now-60*DAY);
-    if (!row || !/^\d{6}$/.test(p.pin||'')) return {status:'PIN'};
-    if (Number(row.cells[3])>now) return {status:'LIMIT'};
-    if (sign_(p.id+':'+p.pin)!==row.cells[1]) {
-      const tries = Number(row.cells[2])+1;
-      sheet.getRange(row.index,3,1,2).setValues([tries>=5 ? [0,now+900000] : [tries,0]]);
-      return {status:'PIN'};
+    if (!row) return {status:'PIN'};
+    const own=!!owner && row.cells[5]===owner;
+    if (p.action==='claim' && row.cells[5]) return own ? {status:'ok'} : {status:'OWNED'};
+    // El PIN sigue siendo una credencial de recuperación; no permite reasignar una cuenta vinculada.
+    if (!own) {
+      if (!/^\d{6}$/.test(p.pin||'')) return {status:'PIN'};
+      if (Number(row.cells[3])>now) return {status:'LIMIT'};
+      if (sign_(p.id+':'+p.pin)!==row.cells[1]) {
+        const tries = Number(row.cells[2])+1;
+        sheet.getRange(row.index,3,1,2).setValues([tries>=5 ? [0,now+900000] : [tries,0]]);
+        return {status:'PIN'};
+      }
+    }
+    if (p.action==='claim') {
+      ownerColumn_(sheet);
+      sheet.getRange(row.index,6).setValue(owner);
+      sheet.getRange(row.index,3,1,2).setValues([[0,0]]);
+      return {status:'ok'};
     }
     if (p.action==='verify') {
       sheet.getRange(row.index,3,1,2).setValues([[0,0]]);
@@ -112,7 +166,8 @@ function save_(p) {
     return {status:'ok'};
   }
   const pin = String(parseInt(Utilities.getUuid().slice(0,8),16)%1000000).padStart(6,'0');
-  sheet.appendRow([JSON.stringify(ad),sign_(id+':'+pin),0,0,phone]);
+  if(owner) ownerColumn_(sheet);
+  sheet.appendRow([JSON.stringify(ad),sign_(id+':'+pin),0,0,phone,owner]);
   SpreadsheetApp.flush();
   let sent = false;
   if (email) {
@@ -121,7 +176,7 @@ function save_(p) {
       sent = true;
     } catch (err) { sent = false; }
   }
-  return {status:'ok',pin,sent};
+  return {status:'ok',pin,sent,accountLinked:!!owner};
 }
 
 
