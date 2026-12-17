@@ -243,91 +243,12 @@
             font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
             text-transform: uppercase; color: var(--ink-light); margin-bottom: 14px;
         }
-        .grid-anuncios {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(min(100%,280px), 1fr));
-            gap: 16px;
-            align-items: start;
-        }
-
-        /* TARJETA */
-        .tarjeta {
-            background: var(--surface);
-            border-radius: var(--radius);
-            border: 1.5px solid var(--border);
-            box-shadow: var(--shadow);
-            overflow: hidden;
-            position: relative;
-            transition: box-shadow 0.2s, transform 0.2s;
-        }
-        .tarjeta:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
-
-        .foto-wrap { position: relative; }
-        .foto-articulo { width: 100%; height: 200px; object-fit: cover; cursor: pointer; display: block; }
-        .btn-borrar-foto {
-            position: absolute; top: 10px; right: 10px;
-            width: 34px; height: 34px; border-radius: 50%;
-            background: transparent;
-            border: 1px solid rgba(255,255,255,0.5);
-            cursor: pointer; font-size: 16px;
-            display: flex; align-items: center; justify-content: center;
-            color: white; opacity: 0.75;
-            transition: opacity 0.2s, background 0.2s, transform 0.15s;
-            backdrop-filter: blur(2px);
-        }
-        .btn-borrar-foto:hover { opacity: 1; background: rgba(248,113,113,0.9); transform: scale(1.08); }
-
-        .tarjeta-body { padding: 18px; }
-
-        .titulo-tarjeta {
-            font-family: 'Lato', sans-serif;
-            font-size: 18px;
-            font-weight: 900;
-            color: var(--ink);
-            margin-bottom: 4px;
-            padding-right: 10px;
-            line-height: 1.2;
-        }
-        .precio {
-            font-size: 22px;
-            font-weight: 600;
-            color: var(--accent);
-            margin-bottom: 10px;
-        }
-        .burbujas { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-        .tag {
-            background: var(--surface-3);
-            padding: 4px 10px;
-            border-radius: 40px;
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--ink-mid);
-            border: 1px solid var(--border-strong);
-        }
-        .descripcion { font-size: 14px; color: var(--ink-mid); margin-bottom: 14px; line-height: 1.5; word-break: break-word; }
-        .botones-contacto { display: flex; gap: 8px; }
-        .btn-contacto {
-            flex: 1; text-align: center; padding: 10px;
-            border-radius: var(--radius-sm); text-decoration: none;
-            font-weight: 600; font-size: 13px; color: white;
-            transition: opacity 0.2s;
-        }
-        .btn-contacto:hover { opacity: 0.85; }
-        .btn-llamar { background: var(--ink); }
-        .btn-wa { background: var(--wa); }
-
         #modal {
             display: none; position: fixed; z-index: 999;
             top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.9); justify-content: center; align-items: center;
         }
         #modal img { max-width: 90%; max-height: 80%; border-radius: var(--radius-sm); }
-
-        .empty-state {
-            grid-column: 1/-1; text-align: center;
-            padding: 48px 20px; color: var(--ink-light); font-size: 15px;
-        }
-        .empty-icon { font-size: 32px; margin-bottom: 10px; }
 
         .footer {
             text-align: center; padding: 28px; color: var(--ink-light);
@@ -336,9 +257,6 @@
     
 fieldset {border:0;min-width:0;padding:0}
 label.form-section-title {display:block;margin:10px 0 5px}
-#filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;margin-bottom:16px}
-#filters>* {margin:0;min-width:0}
-#filters input[type=search] {grid-column:1/-1}
 .action {padding:10px;border:1px solid var(--border-strong);color:var(--ink);background:var(--surface);border-radius:var(--radius-sm);cursor:pointer;font:inherit;font-size:14px}
 .manage {display:flex;justify-content:space-between;margin-top:12px}
 .manage button:last-child {color:#a62323}
@@ -349,18 +267,9 @@ label.form-section-title {display:block;margin:10px 0 5px}
 #modal[open] {display:flex;margin:auto;max-width:100%;max-height:100%;border:0}
 #modal button {position:absolute;right:10px;top:10px}
 [hidden]{display:none!important}
-#filters select {padding-inline:7px;font-size:14px}
-#filters {grid-template-columns:repeat(2,minmax(0,1fr))}
-#clear {grid-column:1/-1}
-@media(min-width:740px){
-  #filters {grid-template-columns:1.5fr 1.65fr 1fr 1fr 1.2fr}
-  #clear {grid-column:auto}
-}
-@media(max-width:380px){
-  #filters select {grid-column:1/-1}
-}
-.empty-state {padding:24px 12px;color:var(--ink-mid)}
 </style>
+<link rel="stylesheet" href="tablon.css">
+<script src="tablon.js"></script>
 </head>
 <body>
 
@@ -381,7 +290,7 @@ label.form-section-title {display:block;margin:10px 0 5px}
 <div id="result" role="status"></div>
 
     <form id="form"><fieldset id="fields"><legend id="mode">Nuevo anuncio</legend>
-        <label class="form-section-title" for="titulo">Título</label><input type="text" id="titulo" maxlength="90" placeholder="TÍTULO EN MAYÚSCULAS" required oninput="this.value=this.value.toUpperCase()">
+        <label class="form-section-title" for="titulo">Título</label><input type="text" id="titulo" maxlength="80" placeholder="TÍTULO EN MAYÚSCULAS" required oninput="this.value=this.value.toUpperCase()">
 
         <label class="form-section-title" for="estado">Estado</label><select id="estado" required>
             <option value="">Estado...</option>
@@ -416,17 +325,21 @@ label.form-section-title {display:block;margin:10px 0 5px}
         </div>
 
         
+<label hidden id="saleLabel">Disponibilidad
+<select id="sale"><option value="available">En venta</option><option value="sold">Vendido</option></select></label>
 <label id="pinLabel" hidden>PIN del anuncio<input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off"></label>
 <button type="submit" id="btn" class="btn-submit">Publicar</button>
 <button type="button" class="action" id="cancel">Cancelar</button>
 </fieldset><p role="alert" id="feedback"></p></form>
 <section hidden id="filters" aria-label="Filtrar anuncios">
-<input type="search" id="search" placeholder="Buscar por título o descripción" aria-label="Buscar anuncios">
+<input type="search" id="search" placeholder="Buscar anuncios" aria-label="Buscar anuncios">
+<button class="action" id="toggle" aria-controls="filterPanel" aria-expanded="false">Filtros</button>
+<div id="filterPanel" hidden>
 <select id="zone" aria-label="Núcleo"></select>
 <select id="condition" aria-label="Estado"></select>
 <input type="number" id="low" min="0" step="0.01" placeholder="Mínimo €" aria-label="Precio mínimo">
 <input type="number" id="high" min="0" step="0.01" placeholder="Máximo €" aria-label="Precio máximo">
-<button class="action" id="clear">Limpiar filtros</button>
+<button class="action" id="clear">Limpiar filtros</button></div>
 </section>
 <p hidden id="count" class="section-label" aria-live="polite"></p>
 <button class="action" id="retry" hidden>Reintentar</button>
@@ -479,8 +392,18 @@ function imageOK(url) {
     return u.protocol === 'https:' && u.hostname === 'i.ibb.co' && !u.username && !u.password;
   } catch { return false; }
 }
+// El servidor V2 admite 90 caracteres. Reservamos diez para el estado.
+const SOLD = '[VENDIDO] ';
+function decodeAd(a) {
+  const sold = a.titulo.startsWith(SOLD);
+  return {...a, sold, titulo:sold ? a.titulo.slice(SOLD.length) : a.titulo};
+}
 function card(a) {
   const box = node('article','','tarjeta');
+  box.id = 'anuncio-'+a.id;
+  box.classList.toggle('sold',a.sold);
+  const cover = node('div','Sin foto','cover');
+  box.append(cover);
   if (imageOK(a.imagen)) {
     const img = new Image();
     img.alt = a.titulo;
@@ -495,14 +418,19 @@ function card(a) {
       $('modal').showModal();
     };
     img.onkeydown = e=>{if (['Enter',' '].includes(e.key)) { e.preventDefault(); img.click(); }};
-    box.append(img);
+    img.onerror = ()=>{ img.remove(); cover.prepend('Sin foto'); };
+    cover.replaceChildren(img);
   }
+  if (a.sold) cover.append(node('span','Vendido','badge'));
   const body = node('div','','tarjeta-body');
-  body.append(node('h2',a.titulo,'titulo-tarjeta'),node('p',Number(a.precio).toLocaleString('es-ES')+' €','precio'),node('p',a.descripcion,'descripcion'));
-  const tags = node('div','','burbujas');
-  tags.append(node('span',a.recogida,'tag'),node('span',a.estado,'tag'));
-  body.append(tags);
-  if (/^[0-9]{9}$/.test(a.contacto)) {
+  const price = Number(a.precio).toLocaleString('es-ES')+' €';
+  const date = node('time',Tablon.age(a.created));
+  date.dateTime = new Date(a.created).toISOString();
+  const description = node('details','');
+  description.append(node('summary','Descripción'),node('p',a.descripcion,'descripcion'));
+  body.append(node('p',price,'precio'),node('h2',a.titulo,'titulo-tarjeta'),date,
+    node('p',a.recogida+' · '+a.estado,'location'),description);
+  if (!a.sold && /^[0-9]{9}$/.test(a.contacto)) {
     const links = node('div','','botones-contacto');
     const call = node('a','Llamar','btn-contacto btn-llamar');
     call.href = 'tel:'+a.contacto;
@@ -511,7 +439,11 @@ function card(a) {
     wa.target = '_blank';
     wa.rel = 'noopener noreferrer';
     links.append(call,wa);
-    body.append(links);
+    const share = node('a','Compartir por WhatsApp','share');
+    share.href = Tablon.share(a.titulo+' · '+price,box.id);
+    share.target = '_blank';
+    share.rel = 'noopener noreferrer';
+    body.append(links,share);
   }
   const manage = node('div','','manage');
   manage.append(action('Editar',()=>openForm(a)),action('Borrar',()=>removeAd(a)));
@@ -524,6 +456,9 @@ function render() {
   if (!loaded) return;
   $('filters').hidden = $('count').hidden = ads.length === 0;
   $('loading').hidden = $('loading').textContent === '';
+  const active = [...$('filterPanel').querySelectorAll('input,select')].filter(el=>el.value).length;
+  $('toggle').textContent = active ? 'Filtros ('+active+')' : 'Filtros';
+  $('toggle').classList.toggle('active',!!active);
   const list = ads.filter(a=>
     normalize(a.titulo+' '+a.descripcion).includes(normalize($('search').value)) &&
     (!$('zone').value || a.recogida === $('zone').value) &&
@@ -541,11 +476,12 @@ async function loadAds() {
   try {
     const data = await request();
     if (!Array.isArray(data.ads)) throw Error();
-    ads = data.ads.sort((a,b)=>b.created-a.created);
+    ads = data.ads.map(decodeAd).sort((a,b)=>b.created-a.created);
     loaded = true;
     $('loading').textContent = '';
     render();
     $('open').disabled = false;
+    focusShared();
   } catch {
     $('loading').textContent = 'No se ha podido actualizar el tablón.';
     $('retry').hidden = false;
@@ -557,10 +493,23 @@ function showPreview(url) {
   $('imgPreviewWrap').style.display = url ? 'block' : 'none';
   $('imgPreview').src = url || '';
 }
+function focusShared() {
+  if (!location.hash.startsWith('#anuncio-')) return;
+  const target = $(location.hash.slice(1));
+  if (target) {
+    target.querySelector('details').open = true;
+    target.scrollIntoView({block:'center'});
+  } else if (loaded) $('loading').textContent = 'Este anuncio ya no está disponible.';
+  $('loading').hidden = !$('loading').textContent;
+}
+window.addEventListener('hashchange',()=>{ $('clear').click(); focusShared(); });
+Tablon.filters($('toggle'), $('filterPanel'));
 function openForm(ad=null) {
   if (busy) return;
   form.reset();
   editing = ad;
+  $('saleLabel').hidden = !ad;
+  $('sale').value = ad?.sold ? 'sold' : 'available';
   $('result').replaceChildren();
   $('mode').textContent = ad ? 'Editar anuncio' : 'Nuevo anuncio · Visible durante 60 días';
   $('btn').textContent = ad ? 'Guardar cambios' : 'Publicar';
@@ -637,6 +586,11 @@ form.onsubmit = async e=>{
     feedback.textContent = 'Completa el título y la descripción.';
     return;
   }
+  if (params.titulo.length>80 || params.titulo.startsWith('[VENDIDO]')) {
+    feedback.textContent = 'Usa hasta 80 caracteres y cambia la disponibilidad desde Editar.';
+    return;
+  }
+  if (editing && $('sale').value==='sold') params.titulo = SOLD+params.titulo;
   const file = $('imagen').files[0];
   Object.assign(params,editing ? {action:'edit',id:editing.id,pin:$('pin').value} : {action:'create',email:$('email').value.trim()});
   params.privacy = 'yes';
@@ -689,3 +643,4 @@ loadAds();
 </script>
 </body>
 </html>
+
