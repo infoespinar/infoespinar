@@ -123,13 +123,13 @@ dialog .row{justify-content:center}
 (()=>{const root=document.documentElement;const media=matchMedia('(prefers-color-scheme: dark)');let choice;try{choice=localStorage.getItem('ie-tema')||localStorage.getItem('infoespinar-theme')}catch{};function apply(){const dark=(choice|| (media.matches?'dark':'light'))==='dark';root.dataset.theme=dark?'dark':'light';const btn=document.getElementById('themeToggle');if(btn){btn.innerHTML=dark?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg>';btn.setAttribute('aria-label',dark?'Activar modo claro':'Activar modo oscuro');btn.title=dark?'Activar modo claro':'Activar modo oscuro';btn.setAttribute('aria-pressed',String(dark));}document.querySelector('meta[name="theme-color"]').content=dark?'#102c20':'#164b36';}apply();document.addEventListener('DOMContentLoaded',()=>{apply();document.getElementById('themeToggle').addEventListener('click',()=>{choice=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('ie-tema',choice)}catch{}apply()});});media.addEventListener?.('change',()=>{if(!choice)apply()});})();
 </script>
     <!-- Sistema de diseño común (fase 3): al cambiar infoespinar.css o infoespinar-tema.js, sube la versión ?v= en todas las páginas que los enlazan. -->
-    <link rel="stylesheet" href="infoespinar.css?v=20261218c">
+    <link rel="stylesheet" href="infoespinar.css?v=20261218f">
 </head>
 <body class="ie ie-fase3 ie-foro" style="--acento:#33691E">
 <header class="header">
   <div class="header-inner">
   <a href="index.html" class="header-logo-link">
-    <img src="bandera-espinar.png" class="header-bandera" alt="Bandera El Espinar">
+    <img src="bandera-espinar.png" class="header-bandera" alt="Bandera El Espinar" decoding="async">
     <h1>infoespinar.com</h1>
   </a>
   <button type="button" id="themeToggle" class="theme-toggle ie-theme-toggle" aria-pressed="false" aria-label="Activar modo oscuro">☾</button>
@@ -357,7 +357,7 @@ function renderImagen(url, alt = "Imagen adjunta") {
   if (!limpia) return "";
   const urlSegura = normalizarUrlExterna(limpia) || (/^data:image\/(jpeg|png|webp|gif);base64,/.test(limpia) ? limpia : "");
   if (!urlSegura) return "";
-  return `<img src="${esc(urlSegura)}" alt="${esc(alt)}" class="post-image" tabindex="0" role="button" loading="lazy">`;
+  return `<img src="${esc(urlSegura)}" alt="${esc(alt)}" class="post-image" tabindex="0" role="button" loading="lazy" decoding="async">`;
 }
 
 function fmt(fecha) {
@@ -617,7 +617,7 @@ function showDialog(html,viewer=false){
 function zoom(img){
  const pics=[...img.closest(".photos").querySelectorAll("img")];
  let pos=pics.indexOf(img),x;
- showDialog('<img id="zoomed" alt="Foto ampliada"><div class="row" id="navPhotos"></div>',true);
+ showDialog('<img id="zoomed" alt="Foto ampliada" loading="lazy" decoding="async"><div class="row" id="navPhotos"></div>',true);
  function change(n){pos=n;$("#zoomed").src=pics[n].src;$("#zoomed").alt=pics[n].alt}
  if(pics.length>1){
   pics.forEach((p,n)=>{let b=document.createElement("button");b.textContent="Foto "+(n+1);b.onclick=()=>change(n);$("#navPhotos").append(b)});
@@ -969,7 +969,7 @@ function viewProfile() {
   const account = user;
   const password = account.providerData.some(p => p.providerId === "password");
   const providers = account.providerData.map(p => ({"google.com":"Google","password":"Correo electrónico"}[p.providerId])).filter(Boolean).join(", ");
-  $("#app").innerHTML = `<button class="sec" id="profileBack">← Volver a los temas</button><section class="card profile-card"><h2>Mi perfil</h2><p class="hint">Estos datos de acceso solo se muestran en tu área personal.</p><label>Nombre de usuario</label><p><strong>@${esc(obtenerNombreVisible())}</strong></p><p class="hint">El nombre registrado es permanente para evitar confusiones entre vecinos.</p><label>Correo electrónico</label><p class="profile-email">${esc(account.email || "No disponible")}</p><label>Métodos de acceso</label><p>${esc(providers || "No disponible")}</p><div class="row"><button id="profileTopics">Mis temas</button>${password && account.email ? '<button class="sec" id="profilePassword">Cambiar contraseña</button>' : ''}</div><p id="profileStatus" role="status" class="hint"></p></section>${necesitaUsername() ? usernameBox() : ""}`;
+  $("#app").innerHTML = `<button class="sec" id="profileBack">← Volver a los temas</button><section class="card profile-card"><h2>Mi perfil</h2><p class="hint">Estos datos de acceso solo se muestran en tu área personal.</p><label for="newTitle">Nombre de usuario</label><p><strong>@${esc(obtenerNombreVisible())}</strong></p><p class="hint">El nombre registrado es permanente para evitar confusiones entre vecinos.</p><label>Correo electrónico</label><p class="profile-email">${esc(account.email || "No disponible")}</p><label>Métodos de acceso</label><p>${esc(providers || "No disponible")}</p><div class="row"><button id="profileTopics">Mis temas</button>${password && account.email ? '<button class="sec" id="profilePassword">Cambiar contraseña</button>' : ''}</div><p id="profileStatus" role="status" class="hint"></p></section>${necesitaUsername() ? usernameBox() : ""}`;
   $("#profileBack").onclick=()=>{location.hash=""};
   $("#profileTopics").onclick=()=>{location.hash="#autor-"+encodeURIComponent(account.uid)};
   if(necesitaUsername()) bindUsername();
@@ -1261,7 +1261,7 @@ async function viewList() {
    showDialog(`<h2>Filtrar por núcleos</h2>
     <p class="hint">Elige uno o varios. También verás los temas dirigidos a todo el municipio.</p>
     <div id="zoneOptions">${Object.entries({...NUCLEOS,[municipal]:"Solo temas para los cinco núcleos"}).map(([z,name])=>
-     `<label><input type="checkbox" value="${z}" ${selectedZones.includes(z)?"checked":""}> ${esc(name)}</label>`).join("")}</div>
+     `<label for="replyBody"><input type="checkbox" value="${z}" ${selectedZones.includes(z)?"checked":""}> ${esc(name)}</label>`).join("")}</div>
     <div class="row"><button id="allZones" class="sec">Ver todo</button><button id="useZones">Aplicar</button></div>`);
    const boxes=[...modal.querySelectorAll("#zoneOptions input")];
    for(const box of boxes)box.onchange=()=>{

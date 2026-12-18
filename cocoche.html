@@ -681,14 +681,14 @@
         }
     </style>
     <!-- Sistema de diseño común (fase 3): al cambiar infoespinar.css o infoespinar-tema.js, sube la versión ?v= en todas las páginas que los enlazan. -->
-    <link rel="stylesheet" href="infoespinar.css?v=20261218c">
+    <link rel="stylesheet" href="infoespinar.css?v=20261218f">
 </head>
 <body class="ie ie-fase3 ie-cocoche" style="--acento:#B45309">
 
 <div class="hero">
     <header class="header">
         <a href="index.html" class="header-link">
-            <img src="https://i.imgur.com/di5CaLV.png" class="header-flag" alt="">
+            <img src="https://i.imgur.com/di5CaLV.png" class="header-flag" alt="" loading="lazy" decoding="async">
             <span class="header-name">infoespinar.com</span>
         </a>
     </header>
@@ -792,11 +792,11 @@
         <!-- LUNES A VIERNES -->
         <div id="seccion-lv" class="oculto">
             <div class="input-row">
-                <label style="font-size:13px;color:var(--ink-mid);display:block;margin-bottom:6px;">Fecha de inicio</label>
+                <label style="font-size:13px;color:var(--ink-mid);display:block;margin-bottom:6px;" for="fechaInicioLV">Fecha de inicio</label>
                 <input id="fechaInicioLV" type="date">
             </div>
             <div class="input-row">
-                <label style="font-size:13px;color:var(--ink-mid);display:block;margin-bottom:6px;">Número máximo de viajes</label>
+                <label style="font-size:13px;color:var(--ink-mid);display:block;margin-bottom:6px;" for="maxViajesLV">Número máximo de viajes</label>
                 <select id="maxViajesLV">
                     <option value="5">5 viajes (1 semana)</option>
                     <option value="10">10 viajes (2 semanas)</option>
@@ -809,11 +809,11 @@
         <!-- PERSONALIZADA -->
         <div id="seccion-personalizada" class="oculto">
             <div class="input-row">
-                <label style="font-size:13px;color:var(--ink-mid);display:block;margin-bottom:6px;">Fecha de inicio</label>
+                <label style="font-size:13px;color:var(--ink-mid);display:block;margin-bottom:6px;" for="fechaInicioPers">Fecha de inicio</label>
                 <input id="fechaInicioPers" type="date">
             </div>
             <div class="input-row">
-                <label style="font-size:13px;color:var(--ink-mid);display:block;margin-bottom:6px;">Número máximo de viajes</label>
+                <label style="font-size:13px;color:var(--ink-mid);display:block;margin-bottom:6px;" for="maxViajesPers">Número máximo de viajes</label>
                 <select id="maxViajesPers">
                     <option value="5">5 viajes</option>
                     <option value="10">10 viajes</option>
@@ -1133,7 +1133,7 @@ function renderizar(data) {
 
         return `
         <div class="card">
-            <button class="btn-delete" title="Borrar anuncio" onclick="borrarViaje('${base.anuncio}')">🗑️</button><button type="button" class="btn-vincular-cuenta" onclick="vincularViaje('${base.anuncio}')">Vincular a mi cuenta</button>
+            <button class="btn-delete" title="Borrar anuncio" aria-label="Borrar anuncio" onclick="borrarViaje('${base.anuncio}')">🗑️</button><button type="button" class="btn-vincular-cuenta" onclick="vincularViaje('${base.anuncio}')">Vincular a mi cuenta</button>
             <div class="card-badge ${esConductor ? 'badge-conductor' : 'badge-pasajero'}">
                 ${esConductor ? '🚘 Conductor' : '🙋 Pasajero'}
             </div>
