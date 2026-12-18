@@ -126,14 +126,14 @@
         .footer { text-align: center; padding: 25px; color: #64748b; font-size: 12px; border-top: 1px solid #e2e8f0; margin-top: 40px; }
     </style>
     <!-- Sistema de diseño común (fase 3): al cambiar infoespinar.css o infoespinar-tema.js, sube la versión ?v= en todas las páginas que los enlazan. -->
-    <link rel="stylesheet" href="infoespinar.css?v=20261218c">
+    <link rel="stylesheet" href="infoespinar.css?v=20261218f">
 </head>
 <body class="ie ie-fase3 ie-actividades" style="--acento:#0D7A68">
 
 <div class="hero">
     <header class="header">
         <a href="index.html" class="header-logo-link">
-            <img src="https://i.imgur.com/di5CaLV.png" class="header-bandera" alt="Bandera">
+            <img src="https://i.imgur.com/di5CaLV.png" class="header-bandera" alt="Bandera" decoding="async">
             <span class="header-name">infoespinar.com</span>
         </a>
     </header>
@@ -388,7 +388,7 @@ function renderizar(data) {
 
         return `
         <div class="card" id="card-${p.id}">
-            <button class="btn-borrar" onclick="borrar('${p.id}')" title="Borrar propuesta">🗑️</button><button type="button" class="btn-vincular-cuenta" onclick="vincularActividad('${p.id}')">Vincular a mi cuenta</button>
+            <button class="btn-borrar" onclick="borrar('${p.id}')" title="Borrar propuesta" aria-label="Borrar propuesta">🗑️</button><button type="button" class="btn-vincular-cuenta" onclick="vincularActividad('${p.id}')">Vincular a mi cuenta</button>
             <div class="card-actividad-badge">${bloqueEmojis} ${p.actividad}</div>
             <div class="card-titulo">Propuesta de ${p.nombre}</div>
             <div class="card-meta">

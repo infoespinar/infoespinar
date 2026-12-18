@@ -252,13 +252,13 @@
         }
     </style>
     <!-- Sistema de diseño común (fase 3): al cambiar infoespinar.css o infoespinar-tema.js, sube la versión ?v= en todas las páginas que los enlazan. -->
-    <link rel="stylesheet" href="infoespinar.css?v=20261218c">
+    <link rel="stylesheet" href="infoespinar.css?v=20261218f">
 </head>
 <body class="ie ie-fase3 ie-inscripcion" style="--acento:#123327">
 
     <header class="header">
         <a href="index.html" class="header-logo-link">
-            <img src="https://i.imgur.com/di5CaLV.png" class="header-bandera" alt="Bandera El Espinar">
+            <img src="https://i.imgur.com/di5CaLV.png" class="header-bandera" alt="Bandera El Espinar" decoding="async">
             <h1>infoespinar.com</h1>
         </a>
     </header>
@@ -272,7 +272,7 @@
             <form id="formAnuncio" onsubmit="enviar(event)">
 
                 <div class="grupo-campo">
-                    <label class="titulo-campo">Nombre de la Empresa o Comercio *</label>
+                    <label class="titulo-campo" for="txtNombre">Nombre de la Empresa o Comercio *</label>
                     <input id="txtNombre" required placeholder="Ej: FONTANERÍA EL ESPINAR, PANADERÍA SAN RAFAEL..." oninput="this.value = this.value.toUpperCase()">
                 </div>
 
@@ -294,7 +294,7 @@
                         <label class="opcion-seleccion"><input type="checkbox" name="sector_opc" value="formación"> Formación 📚</label>
                         <label class="opcion-seleccion"><input type="checkbox" name="sector_opc" value="mascotas"> Mascotas 🐾</label>
                         <label class="opcion-seleccion"><input type="checkbox" name="sector_opc" value="artesanía-regalos"> Artesanía-Regalos 🎨</label>
-                        <label class="opcion-seleccion"><input type="checkbox" name="sector_opc" value="eventos"> Eventos 🎉</label>
+                        <label class="opcion-seleccion" for="chkOtroSector"><input type="checkbox" name="sector_opc" value="eventos"> Eventos 🎉</label>
                         <div style="grid-column: span 2; margin-top: 4px;">
                             <label class="opcion-seleccion"><input type="checkbox" name="sector_opc" value="Otros" id="chkOtroSector" onchange="alternarSectorOtro(this)"> Otros (Especificar cuál abajo)</label>
                         </div>
@@ -308,7 +308,7 @@
                         <label class="opcion-seleccion"><input type="checkbox" name="lugar_opc" value="El Espinar"> El Espinar</label>
                         <label class="opcion-seleccion"><input type="checkbox" name="lugar_opc" value="San Rafael"> San Rafael</label>
                         <label class="opcion-seleccion"><input type="checkbox" name="lugar_opc" value="La Estación"> La Estación</label>
-                        <label class="opcion-seleccion"><input type="checkbox" name="lugar_opc" value="LASR"> LASR</label>
+                        <label class="opcion-seleccion" for="chkOtroLugar"><input type="checkbox" name="lugar_opc" value="LASR"> LASR</label>
                         <label class="opcion-seleccion"><input type="checkbox" name="lugar_opc" value="Otro" id="chkOtroLugar" onchange="alternarLugarOtro(this)"> Otro pueblo</label>
                     </div>
                     <input type="text" id="txtOtroLugar" class="campo-oculto" placeholder="Especifica qué pueblos (ej: Villacastín...)">
@@ -316,22 +316,22 @@
 
                 <div class="fila-doble">
                     <div class="grupo-campo">
-                        <label class="titulo-campo">Teléfono Contacto *</label>
+                        <label class="titulo-campo" for="txtTelefono">Teléfono Contacto *</label>
                         <input id="txtTelefono" type="tel" required pattern="[0-9]{9}" maxlength="9" placeholder="Fijo o móvil de contacto">
                     </div>
                     <div class="grupo-campo">
-                        <label class="titulo-campo">WhatsApp (Opcional)</label>
+                        <label class="titulo-campo" for="txtWhatsapp">WhatsApp (Opcional)</label>
                         <input id="txtWhatsapp" type="tel" pattern="[0-9]{9}" maxlength="9" placeholder="Móvil para mensajes">
                     </div>
                 </div>
 
                 <div class="fila-doble">
                     <div class="grupo-campo">
-                        <label class="titulo-campo">Dirección física (Opcional)</label>
+                        <label class="titulo-campo" for="txtDireccion">Dirección física (Opcional)</label>
                         <input id="txtDireccion" placeholder="Ej: Calle Real Nº 14">
                     </div>
                     <div class="grupo-campo">
-                        <label class="titulo-campo">Email de contacto</label>
+                        <label class="titulo-campo" for="txtEmail">Email de contacto</label>
                         <input id="txtEmail" type="email" placeholder="Ej: info@tuweb.com">
                     </div>
                 </div>
@@ -340,7 +340,7 @@
                     <label class="titulo-campo">¿Dispone tu negocio de Página Web? *</label>
                     <div class="linea-nucleos" style="padding: 10px 16px; gap: 40px;">
                         <label class="opcion-seleccion"><input type="radio" name="tiene_web" value="si" onclick="evaluarWeb(this)" checked> Sí, tengo</label>
-                        <label class="opcion-seleccion"><input type="radio" name="tiene_web" value="no" onclick="evaluarWeb(this)"> No tengo</label>
+                        <label class="opcion-seleccion" for="txtWeb"><input type="radio" name="tiene_web" value="no" onclick="evaluarWeb(this)"> No tengo</label>
                     </div>
                     <input type="url" id="txtWeb" style="display: block; margin-top: 10px;" required placeholder="Introduce la dirección de tu web (ej: https://miempresa.com)">
                     <div id="ofertaWeb" class="bloque-oferta-web">

@@ -277,14 +277,14 @@ label.form-section-title {display:block;margin:10px 0 5px}
 <link rel="stylesheet" href="tablon.css?v=tiles1">
 <script src="tablon.js"></script>
     <!-- Sistema de diseño común (fase 3): al cambiar infoespinar.css o infoespinar-tema.js, sube la versión ?v= en todas las páginas que los enlazan. -->
-    <link rel="stylesheet" href="infoespinar.css?v=20261218c">
+    <link rel="stylesheet" href="infoespinar.css?v=20261218f">
 </head>
 <body class="ie ie-fase3 ie-particulares" style="--acento:#1E7A3C">
 
 <div class="hero">
     <header class="header">
         <a href="/" class="header-link">
-            <img src="https://i.imgur.com/di5CaLV.png" class="header-bandera" alt="Logo InfoEspinar">
+            <img src="https://i.imgur.com/di5CaLV.png" class="header-bandera" alt="Logo InfoEspinar" decoding="async">
             <span class="header-name">infoespinar.com</span>
         </a>
     </header>
@@ -319,13 +319,13 @@ label.form-section-title {display:block;margin:10px 0 5px}
         </select>
 
         <label class="form-section-title" for="contacto">Contacto</label><input type="tel" id="contacto" placeholder="Teléfono (9 cifras)" required pattern="[0-9]{9}" maxlength="9">
-        <div id="associate" hidden class="privacy-box"><label><input id="associateAccount" type="checkbox" checked> Asociar este anuncio a mi cuenta de InfoEspinar</label><small>Podrás gestionarlo desde Mis anuncios. Conserva el PIN como respaldo.</small></div>
+        <div id="associate" hidden class="privacy-box"><label for="imagen"><input id="associateAccount" type="checkbox" checked> Asociar este anuncio a mi cuenta de InfoEspinar</label><small>Podrás gestionarlo desde Mis anuncios. Conserva el PIN como respaldo.</small></div>
         <div id="mail"><input aria-label="Correo opcional" type="email" maxlength="254" id="email" placeholder="Email (opcional)">
         <p class="email-hint">📧 Si introduces tu email, te enviaremos el PIN de borrado por si lo necesitas más adelante.</p></div>
 
         <label class="form-section-title" for="imagen">Imagen</label><input type="file" id="imagen" accept="image/jpeg,image/png,image/webp">
         <small>JPG, PNG o WebP hasta 12 MB. <span id="photoInfo"></span></small><div class="img-preview-wrap" id="imgPreviewWrap">
-            <img id="imgPreview" src="" alt="Vista previa">
+            <img id="imgPreview" src="" alt="Vista previa" loading="lazy" decoding="async">
         </div>
         <p class="img-status" id="imgStatus"></p>
 
@@ -372,7 +372,7 @@ label.form-section-title {display:block;margin:10px 0 5px}
 <button type="button" class="action" id="dismiss">Cancelar</button>
 </form>
 </dialog>
-<dialog id="modal" aria-label="Foto ampliada"><button class="action">Cerrar</button><img id="imgGrande" alt=""></dialog>
+<dialog id="modal" aria-label="Foto ampliada"><button class="action">Cerrar</button><img id="imgGrande" alt="" loading="lazy" decoding="async"></dialog>
 
 <footer class="footer">© 2026 InfoEspinar. Todos los derechos reservados.
     <p>Contacto: <a href="mailto:infoespinaroficial@gmail.com">infoespinaroficial@gmail.com</a></p>

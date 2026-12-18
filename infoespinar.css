@@ -846,9 +846,7 @@ body.ie-privacidad .btn-volver{
   border-radius:var(--ie-radius-btn);font-weight:800;
 }
 
-/* redeploy fase 3 */
 
-/* redeploy fase 3 bis */
 
 /* ============================================================
    Taxi · armonización de color (17/12/2026)
@@ -1126,7 +1124,6 @@ body.ie-empleo .empty-icon{
   margin:0 auto 14px;
 }
 
-/* redeploy taxis empleo */
 
 /* Taxis · botón de llamar azul noche (17/12/2026)
    José: el terracota no cuadra en taxis. Azul profundo elegante,
@@ -1176,9 +1173,7 @@ body.ie-taxi .btn-carmin-suave:hover,body.ie-taxi .btn-turquesa-suave:hover{
 }
 #ie-account-bar a:hover{border-color:var(--acento);text-decoration:underline;text-underline-offset:3px}
 
-/* redeploy mi cuenta */
 
-/* redeploy mi cuenta 2 */
 
 /* Compartir coche: cuenta, vinculación y alerta legibles en oscuro.
    Solo cocoche; se mantiene el ámbar de la sección. */
@@ -1238,3 +1233,8 @@ body.ie-home .header{padding-bottom:48px}
    misma fila); solo se reduce al mismo tamaño de 36px. */
 body.ie-foro .theme-toggle{position:static;width:36px;height:36px;min-width:36px;flex-basis:36px}
 body.ie-foro .theme-toggle svg{width:20px;height:20px}
+
+/* Fase 4: accesibilidad */
+input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ie-focus);outline-offset:2px}
+img{max-width:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
