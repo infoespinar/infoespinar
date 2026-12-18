@@ -1035,17 +1035,22 @@ body.ie-actividades .footer{
    dispositivo pide reducirlo.
    ============================================================ */
 body.ie-home .header{
+  /* Degradado muy amplio (18/12/2026): en móvil cada tono ocupa
+     casi todo el hero en vez de verse en franjas estrechas, y
+     la animación se detiene en cada color antes de pasar al
+     siguiente. La base sigue siendo el azul original. */
   background:linear-gradient(120deg,
-    #1E3A8A 0%, #2563EB 14%, #123327 32%, #0D5C55 48%,
-    #4A2A5A 64%, #7A4A12 80%, #1E3A8A 100%);
-  background-size:280% 280%;
-  animation:ie-hero-color 56s ease-in-out infinite alternate;
+    #1E3A8A 0%, #2563EB 16%, #123327 34%, #0D5C55 52%,
+    #4A2A5A 70%, #7A4A12 88%, #1E3A8A 100%);
+  background-size:520% 520%;
+  animation:ie-hero-color 110s ease-in-out infinite alternate;
   color:#EEF2EC;
 }
 @keyframes ie-hero-color{
-  0%{background-position:0% 40%}
-  50%{background-position:55% 60%}
-  100%{background-position:100% 40%}
+  0%,18%{background-position:0% 40%}
+  32%,50%{background-position:33% 55%}
+  64%,82%{background-position:66% 45%}
+  94%,100%{background-position:100% 40%}
 }
 body.ie-home .header p{color:#E6EDF7}
 @media (prefers-reduced-motion:reduce){
