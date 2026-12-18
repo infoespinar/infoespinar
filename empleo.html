@@ -394,7 +394,7 @@
         }
     </style>
     <!-- Sistema de diseño común (fase 3): al cambiar infoespinar.css o infoespinar-tema.js, sube la versión ?v= en todas las páginas que los enlazan. -->
-    <link rel="stylesheet" href="infoespinar.css?v=20261218f">
+    <link rel="stylesheet" href="infoespinar.css?v=20261218h">
 </head>
 <body class="ie ie-fase3 ie-empleo" style="--acento:#3B4FA0">
 
@@ -474,7 +474,6 @@
 
     <p class="section-label">Ofertas disponibles</p>
     <div id="loading">Cargando anuncios…</div>
-    <div class="ie-account-tools" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0"><button type="button" id="btnMisPublicaciones" disabled>Mis ofertas de empleo</button><span id="estadoCuentaPublicaciones" role="status"></span></div>
     <div id="tablon" class="grid-masonry"></div>
 
 </main>
@@ -681,15 +680,7 @@ function copiarPin(pin, btn) {
     });
 }
 
-async function actualizarCuentaEmpleo(){
- const btn=document.getElementById('btnMisPublicaciones'), st=document.getElementById('estadoCuentaPublicaciones');
- const user=await window.InfoEspinarPublicaciones?.currentAccount().catch(()=>null);
- if(!user){btn.disabled=true;st.textContent='Entra en Mi cuenta para ver tus ofertas; sin cuenta puedes publicar y borrar con PIN.';return;}
- if(!user.emailVerified){btn.disabled=true;st.textContent='Verifica tu correo en el foro para vincular ofertas a tu cuenta.';return;}
- if(!empleoAccountVersion){btn.disabled=true;st.textContent='Vinculación con cuenta pendiente de activar en el servicio; el PIN sigue funcionando.';return;}
- try{empleoOwned=await window.InfoEspinarPublicaciones.mineIds(urlScript);btn.disabled=false;st.textContent='';if(location.hash==='#mis-ofertas'&&!empleoMineOnly)btn.click();}catch{btn.disabled=true;st.textContent='No se pudieron comprobar tus ofertas.';}
-}
-document.getElementById('btnMisPublicaciones').onclick=()=>{empleoMineOnly=!empleoMineOnly;document.querySelectorAll('#tablon .tarjeta').forEach(c=>{c.style.display=!empleoMineOnly||empleoOwned.has(c.id.replace('tarjeta-',''))?'':'none';});document.getElementById('btnMisPublicaciones').textContent=empleoMineOnly?'Todas las ofertas':'Mis ofertas de empleo';};
+async function actualizarCuentaEmpleo(){const user=await window.InfoEspinarPublicaciones?.currentAccount().catch(()=>null);if(!user||!user.emailVerified||!empleoAccountVersion){empleoOwned=new Set();return;}try{empleoOwned=await window.InfoEspinarPublicaciones.mineIds(urlScript);}catch{empleoOwned=new Set();}}
 async function vincularEmpleo(id){const pin=prompt('Introduce el PIN de 5 dígitos para vincular esta oferta a tu cuenta:');if(!pin)return;try{const r=await window.InfoEspinarPublicaciones.claimPublication(urlScript,id,pin.trim());if(r.status!=='ok')throw Error(r.status);alert('✅ Oferta vinculada a tu cuenta.');await actualizarCuentaEmpleo();}catch{alert('No se pudo vincular. Entra con tu cuenta verificada y comprueba el PIN.');}}
 window.addEventListener('ie-cuenta',actualizarCuentaEmpleo);
 cargar();
