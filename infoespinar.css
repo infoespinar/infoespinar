@@ -1243,3 +1243,33 @@ body.ie-foro .theme-toggle svg{width:20px;height:20px}
 input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ie-focus);outline-offset:2px}
 img{max-width:100%}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Cabeceras de compartir coche, actividades, empleo y
+   compra-venta armonizadas con el resto (18/12/2026):
+   mismo hero, logo en píldora, escala y subtítulo comunes,
+   con el color propio de cada sección en --acento. */
+body.ie-cocoche .hero,body.ie-actividades .hero,
+body.ie-empleo .hero,body.ie-particulares .hero{
+  padding:0 24px 64px;text-align:center;
+}
+body.ie-cocoche .hero::after,body.ie-actividades .hero::after,
+body.ie-empleo .hero::after,body.ie-particulares .hero::after{
+  background:var(--ie-bg);
+}
+body.ie-cocoche .hero .header,body.ie-actividades .hero .header,
+body.ie-empleo .hero .header,body.ie-particulares .hero .header{
+  padding:20px 24px;justify-content:center;
+}
+body.ie-cocoche .header-link,body.ie-actividades .header-logo-link,
+body.ie-empleo .header-link,body.ie-particulares .header-link{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(238,242,236,.10);
+  border:1.5px solid rgba(238,242,236,.28);
+  border-radius:999px;padding:8px 18px 8px 10px;
+  color:#EEF2EC;text-decoration:none;
+}
+body.ie-cocoche .header-flag,body.ie-actividades .header-bandera,
+body.ie-empleo .header-bandera,body.ie-particulares .header-bandera{
+  width:32px;height:32px;border-radius:8px;object-fit:cover;
+}
+body.ie-empleo .hero-eyebrow{color:#D9E4DC}
