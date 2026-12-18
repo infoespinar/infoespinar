@@ -295,7 +295,6 @@ label.form-section-title {display:block;margin:10px 0 5px}
 <main class="main">
 
     <div id="accountControls" hidden style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-  <button class="action" type="button" id="mine" aria-pressed="false">Mis anuncios</button>
   <span id="accountStatus" role="status" style="font-size:13px"></span>
 </div>
 <button class="btn-publicar" id="open">Publicar anuncio</button>
@@ -388,9 +387,6 @@ let account = null, accountModule = null, ownedIds = new Set(), mineOnly = false
 function accountEnabled(){ return accountVersion && !!account?.emailVerified && !!accountModule; }
 function updateAccountUI(){
   $('accountControls').hidden = !account;
-  $('mine').disabled = !accountEnabled() || !ownershipReady;
-  $('mine').textContent=mineOnly?'Todos los anuncios':'Mis anuncios';
-  $('mine').setAttribute('aria-pressed',String(mineOnly));
   $('accountStatus').textContent=!account ? '' : !account.emailVerified ? 'Verifica tu correo en el foro para gestionar anuncios con la cuenta.' : !accountVersion ? 'Gestión con cuenta pendiente de activar.' : !ownershipReady ? 'Comprobando tus anuncios…' : '';
 }
 async function accountRequest(params,uid){
@@ -410,7 +406,6 @@ async function refreshOwned(){
     if(r.status!=='ok'||!Array.isArray(r.ids))throw Error();
     ownedIds=new Set(r.ids);
     ownershipReady=true;
-    if(location.hash==='#mis-anuncios') mineOnly=true;
     updateAccountUI();render();
   } catch {
     if(seq!==ownershipSeq)return;
@@ -418,13 +413,6 @@ async function refreshOwned(){
     $('accountStatus').textContent='No se pudo comprobar la cuenta. Puedes seguir utilizando tu PIN.';
   }
 }
-$('mine').onclick=()=>{
-  if (!ownershipReady || busy) return;
-  mineOnly=!mineOnly;
-  if (mineOnly) history.replaceState(null,'','#mis-anuncios');
-  else if(location.hash==='#mis-anuncios')history.replaceState(null,'',location.pathname+location.search);
-  $('clear').click(); updateAccountUI();
-};
 import('./infoespinar-cuenta.js?v=20261217m').then(m=>{
   accountModule=m;
   m.observeSession(user=>{
@@ -625,7 +613,7 @@ function focusShared() {
   } else if (loaded) $('loading').textContent = 'Este anuncio ya no está disponible.';
   $('loading').hidden = !$('loading').textContent;
 }
-window.addEventListener('hashchange',()=>{ mineOnly=location.hash==='#mis-anuncios' && ownershipReady; updateAccountUI(); $('clear').click(); focusShared(); });
+window.addEventListener('hashchange',()=>{ focusShared(); });
 Tablon.filters($('toggle'), $('filterPanel'));
 let pendingAd=null, editPin='', editTimeout;
 async function editOwned(ad){
