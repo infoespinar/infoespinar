@@ -118,6 +118,12 @@ dialog .row{justify-content:center}
 #zoneOptions input{width:19px;height:19px;flex:none;margin:0;accent-color:#24634e}
 @media(max-width:600px){#place{font-size:14px;padding:7px}}
 .mod-panel .row,.mod-panel article{margin:12px 0}.mod-panel button,.thread-actions button{white-space:normal}.mod-panel article{overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:16px}.mod-panel [aria-pressed=true]{outline:2px solid var(--green)}.mod-panel .reason{border-left:3px solid #d3a24e;background:var(--paper);padding:10px;margin:10px 0}.actions,.thread-actions{flex-wrap:wrap}.wa{font-size:14px}.mod-panel h3{margin:8px 0}
+.nucleo-chips{display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center}
+.nucleo-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--nc) 20%,var(--card));border:1px solid color-mix(in srgb,var(--nc) 55%,var(--card));border-radius:999px;padding:2px 9px;line-height:1.5;white-space:nowrap}
+.nucleo-chip::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--nc);flex:none}
+.topic .body.clamped{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.read-more{background:none;color:var(--green);font-weight:700;padding:6px 2px;min-height:36px;font-size:14px}
+.read-more:hover{text-decoration:underline;background:none}
 </style>
 <script>
 (()=>{const root=document.documentElement;const media=matchMedia('(prefers-color-scheme: dark)');let choice;try{choice=localStorage.getItem('ie-tema')||localStorage.getItem('infoespinar-theme')}catch{};function apply(){const dark=(choice|| (media.matches?'dark':'light'))==='dark';root.dataset.theme=dark?'dark':'light';const btn=document.getElementById('themeToggle');if(btn){btn.innerHTML=dark?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg>';btn.setAttribute('aria-label',dark?'Activar modo claro':'Activar modo oscuro');btn.title=dark?'Activar modo claro':'Activar modo oscuro';btn.setAttribute('aria-pressed',String(dark));}document.querySelector('meta[name="theme-color"]').content=dark?'#102c20':'#164b36';}apply();document.addEventListener('DOMContentLoaded',()=>{apply();document.getElementById('themeToggle').addEventListener('click',()=>{choice=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('ie-tema',choice)}catch{}apply()});});media.addEventListener?.('change',()=>{if(!choice)apply()});})();
@@ -634,6 +640,7 @@ document.addEventListener("click",async e=>{
  if(!b)return;
  if($("#lst")&&b.matches('a[href^="#hilo-"],[data-author-hash]'))listY=scrollY;
  if(b.matches(".photos img"))zoom(b);
+ if(b.classList.contains("read-more")){const body=b.previousElementSibling;const open=body.classList.toggle("clamped");b.textContent=open?"Leer más":"Leer menos";b.setAttribute("aria-expanded",String(!open));return}
  if(b.dataset.like)await toggleReaction(b);
  if(b.dataset.share){
   const url=location.href.split("#")[0]+"#hilo-"+encodeURIComponent(b.dataset.share);
@@ -647,16 +654,20 @@ function topicHtml(t){
  const id=esc(t.id), href="#hilo-"+encodeURIComponent(t.id);
  const zones=obtenerNucleosDeTema(t);
  const names=zones.map(nucleosDe);
- const label=esParaTodosLosNucleos(t)?"Todo el municipio":esc(names.slice(0,2).join(" · "))+
- (zones.length>2?` <button class="zones-more" data-zones="${esc(names.join(" · "))}">+${zones.length-2}</button>`:"");
- const meta=`<div class="topic-meta">${autorBoton(t.authorName||t.nombre,t.authorId)}<span>${label} · <time data-time="${id}">${esc(relative(t.createdAt))}</time></span></div>`;
+ const chip=z=>`<span class="nucleo-chip" style="--nc:${esc(COLORES_GRUPO[z]||"#e0a946")}">${esc(nucleosDe(z))}</span>`;
+ const label=esParaTodosLosNucleos(t)?`<span class="nucleo-chips"><span class="nucleo-chip" style="--nc:${esc(COLORES_GRUPO.general_todos)}">Todo el municipio</span></span>`:
+  `<span class="nucleo-chips">${zones.slice(0,3).map(chip).join("")}${zones.length>3?`<button class="zones-more" data-zones="${esc(names.join(" · "))}">+${zones.length-3}</button>`:""}</span>`;
+ const meta=`<div class="topic-meta">${autorBoton(t.authorName||t.nombre,t.authorId)}${label}<span><time data-time="${id}">${esc(relative(t.createdAt))}</time></span></div>`;
+ const bodyText=String(t.body||"");
+ const longBody=bodyText.length>420||bodyText.split("\n").length>7;
+ const bodyHtml=`<div class="body${longBody?" clamped":""}">${textoConEnlaces(bodyText)}</div>${longBody?'<button type="button" class="read-more" aria-expanded="false">Leer más</button>':""}`;
  const tag=`<button class="category" style="--tint:${esc(etiqueta(t.categoria))}" data-cat="${esc(t.categoria||'general')}">${esc(catDe(t.categoria))}</button>`;
  const title=`<h2>${t.pin?'📌 ':''}${t.closed?'🔒 ':''}<a href="${href}">${esc(t.title||"Sin título")}</a></h2>`;
  const photos=renderImagenes(t,t.title||"Foto del tema");
  const stats=`${reaction(t.id,t.likeCount)}<a href="${href}" aria-label="Respuestas">${chat} <span data-count>Responder</span></a>`;
  return `<article class="topic" data-topic="${id}">`+(listMode==="foro"?
   `<div>${tag}${title}${meta}</div>${photos}<div class="stats">${stats}${wa(t.id)}</div>`:
-  `<div class="topic-meta">${meta}${tag}</div>${title}<div class="body">${textoConEnlaces(t.body||"")}</div>${photos}<div class="actions">${stats}${shareButton(t.id)}</div><a class="preview" href="${href}" hidden></a>`)+"</article>";
+  `<div class="topic-meta">${meta}${tag}</div>${title}${bodyHtml}${photos}<div class="actions">${stats}${shareButton(t.id)}</div><a class="preview" href="${href}" hidden></a>`)+"</article>";
 }
 
 let pageEvents=new AbortController();
