@@ -391,7 +391,7 @@ function updateAccountUI(){
   $('mine').disabled = !accountEnabled() || !ownershipReady;
   $('mine').textContent=mineOnly?'Todos los anuncios':'Mis anuncios';
   $('mine').setAttribute('aria-pressed',String(mineOnly));
-  $('accountStatus').textContent=!account ? '' : !account.emailVerified ? 'Verifica tu correo en el foro para gestionar anuncios con la cuenta.' : !accountVersion ? 'Gestión con cuenta pendiente de activar.' : !ownershipReady ? 'Comprobando tus anuncios…' : ownedIds.size+' anuncio'+(ownedIds.size===1?'':'s')+' de tu cuenta';
+  $('accountStatus').textContent=!account ? '' : !account.emailVerified ? 'Verifica tu correo en el foro para gestionar anuncios con la cuenta.' : !accountVersion ? 'Gestión con cuenta pendiente de activar.' : !ownershipReady ? 'Comprobando tus anuncios…' : '';
 }
 async function accountRequest(params,uid){
   if (!accountEnabled() || account.uid!==uid) throw Error('Sesión no disponible');
