@@ -7,7 +7,7 @@
 <script>try{var t=localStorage.getItem('ie-tema');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <link rel="icon" type="image/png" href="favicon.png">
 <title>Mi cuenta | infoespinar.com</title>
-<link rel="stylesheet" href="infoespinar.css?v=20261218d">
+<link rel="stylesheet" href="infoespinar.css?v=20261218e">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh}
 .cuenta-header{position:relative;background:linear-gradient(135deg,#123327,#1D4A38 60%,#265C44);color:#EEF2EC;padding:18px 3% 34px}
@@ -19,8 +19,8 @@
 .cuenta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .cuenta-card{display:flex;flex-direction:column;gap:8px;min-height:168px;padding:20px;border:1px solid var(--ie-card-line);border-top:7px solid var(--acento);border-radius:18px;background:var(--ie-surface);color:var(--ie-ink);text-decoration:none}
 .cuenta-card:hover{border-color:var(--acento)}.cuenta-card h2{font-size:1.35rem;margin:0}.cuenta-card p{margin:0;color:var(--ie-muted);font-size:.95rem;line-height:1.5}.cuenta-card span{margin-top:auto;font-weight:800;color:color-mix(in srgb,var(--acento),#fff var(--ie-ac-boost))}
-.cuenta-seccion{border:1px solid var(--ie-card-line);border-top:7px solid var(--acento);border-radius:18px;background:var(--ie-surface);color:var(--ie-ink);padding:18px 20px;margin-bottom:14px}
-.cuenta-seccion-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}.cuenta-seccion-head h2{font-size:1.3rem;margin:0}.cuenta-seccion-head a{margin-left:auto;font-weight:800;color:color-mix(in srgb,var(--acento),#fff var(--ie-ac-boost));text-decoration:none}
+.cuenta-seccion{border:1.5px solid color-mix(in srgb,var(--acento) 55%,var(--ie-card-line));border-top:7px solid var(--acento);border-radius:18px;background:color-mix(in srgb,var(--acento) 5%,var(--ie-surface));color:var(--ie-ink);padding:18px 20px;margin-bottom:14px}
+.cuenta-seccion-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}.cuenta-seccion-head h2{font-size:1.3rem;margin:0;color:color-mix(in srgb,var(--acento),#fff var(--ie-ac-boost))}.cuenta-seccion-head a{margin-left:auto;font-weight:800;color:color-mix(in srgb,var(--acento),#fff var(--ie-ac-boost));text-decoration:none}
 .cuenta-lista{list-style:none;margin:12px 0 0;padding:0}.cuenta-lista li{border-top:1px solid var(--ie-line);padding:10px 0}.cuenta-lista li:first-child{border-top:0}
 .cuenta-lista a{color:var(--ie-ink);font-weight:700;text-decoration:none}.cuenta-lista a:hover{text-decoration:underline}
 .cuenta-meta{display:block;color:var(--ie-muted);font-size:.92rem;margin-top:2px}.cuenta-vacio{color:var(--ie-muted);margin:12px 0 0;line-height:1.5}
@@ -86,8 +86,8 @@
     </div>
     <div id="cuentaGrid" hidden>
       <section class="cuenta-seccion" style="--acento:#33691E"><div class="cuenta-seccion-head"><h2>Mis temas</h2><a href="foro.html">Ir al foro →</a></div><div id="listaTemas"><p class="cuenta-vacio">Cargando tus temas…</p></div></section>
-      <section class="cuenta-seccion" style="--acento:#1E7A3C"><div class="cuenta-seccion-head"><h2>Mis anuncios</h2><a href="particulares.html#mis-anuncios">Ir a compra-venta →</a></div><div id="listaAnuncios"><p class="cuenta-vacio">Cargando tus anuncios…</p></div></section>
-      <section class="cuenta-seccion" style="--acento:#0D7A68"><div class="cuenta-seccion-head"><h2>Mis actividades</h2><a href="actividades.html#mis-actividades">Ir a actividades →</a></div><div id="listaActividades"><p class="cuenta-vacio">Cargando tus actividades…</p></div></section>
+      <section class="cuenta-seccion" style="--acento:#65A30D"><div class="cuenta-seccion-head"><h2>Mis anuncios</h2><a href="particulares.html#mis-anuncios">Ir a compra-venta →</a></div><div id="listaAnuncios"><p class="cuenta-vacio">Cargando tus anuncios…</p></div></section>
+      <section class="cuenta-seccion" style="--acento:#0891B2"><div class="cuenta-seccion-head"><h2>Mis actividades</h2><a href="actividades.html#mis-actividades">Ir a actividades →</a></div><div id="listaActividades"><p class="cuenta-vacio">Cargando tus actividades…</p></div></section>
       <section class="cuenta-seccion" style="--acento:#B45309"><div class="cuenta-seccion-head"><h2>Mis viajes</h2><a href="cocoche.html#mis-viajes">Ir a compartir coche →</a></div><div id="listaViajes"><p class="cuenta-vacio">Cargando tus viajes…</p></div></section>
       <section class="cuenta-seccion" style="--acento:#3B4FA0"><div class="cuenta-seccion-head"><h2>Mis ofertas de empleo</h2><a href="empleo.html#mis-ofertas">Ir a empleo →</a></div><div id="listaEmpleo"><p class="cuenta-vacio">Cargando tus ofertas…</p></div></section>
     </div>
