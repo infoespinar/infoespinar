@@ -1273,3 +1273,14 @@ body.ie-empleo .header-bandera,body.ie-particulares .header-bandera{
   width:32px;height:32px;border-radius:8px;object-fit:cover;
 }
 body.ie-empleo .hero-eyebrow{color:#D9E4DC}
+
+/* Nota informativa al pie del directorio (18/12/2026):
+   centrada, con ancho de lectura cómodo y aire alrededor,
+   igual en todas las páginas que la llevan. */
+body.ie .disclaimer-box{
+  max-width:760px;margin:28px auto 8px;
+  padding:16px 22px;
+  text-align:center;text-wrap:balance;
+  font-size:.92rem;line-height:1.6;
+}
+body.ie .disclaimer-box strong{color:var(--ie-ink)}
