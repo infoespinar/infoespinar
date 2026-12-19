@@ -117,7 +117,7 @@ dialog .row{justify-content:center}
 #zoneOptions label:has(:checked){background:var(--green-soft)}
 #zoneOptions input{width:19px;height:19px;flex:none;margin:0;accent-color:#24634e}
 @media(max-width:600px){#place{font-size:14px;padding:7px}}
-.mod-panel .row,.mod-panel article{margin:12px 0}.mod-panel button,.thread-actions button{white-space:normal}.mod-panel article{overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:16px}.mod-panel [aria-pressed=true]{outline:2px solid var(--green)}.mod-panel .reason{border-left:3px solid #d3a24e;background:var(--paper);padding:10px;margin:10px 0}.actions,.thread-actions{flex-wrap:wrap}.mod-panel h3{margin:8px 0}
+.mod-panel .row,.mod-panel article{margin:12px 0}.mod-panel button,.thread-actions button{white-space:normal}.mod-panel article{overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:16px}.mod-panel [aria-pressed=true]{outline:2px solid var(--green)}.mod-panel .reason{border-left:3px solid #d3a24e;background:var(--paper);padding:10px;margin:10px 0}.actions,.thread-actions{flex-wrap:wrap}.thread-actions .mod-actions{margin-left:auto;text-align:right;max-width:100%}.thread-actions .mod-actions .row{justify-content:flex-end}.mod-panel h3{margin:8px 0}
 .nucleo-chips{display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center}
 .nucleo-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--nc) 20%,var(--card));border:1px solid color-mix(in srgb,var(--nc) 55%,var(--card));border-radius:999px;padding:2px 9px;line-height:1.5;white-space:nowrap}
 .nucleo-chip::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--nc);flex:none}
@@ -1586,10 +1586,11 @@ async function viewThread(id, focusId="", after=null) {
 
         <div class="thread-actions">
           ${user?.uid === tema.authorId && user.emailVerified ? '<button class="link" id="editThread">Editar tema</button>' : ""}
-          ${modActions(id,"",tema)}<button class="link" id="reportThread">Denunciar tema</button>
+          <button class="link" id="reportThread">Denunciar tema</button>
           ${user && (!isMod || vecino) && user.uid === tema.authorId
             ? '<button class="link" id="deleteThread">Eliminar tema</button>'
             : ""}
+          ${modActions(id,"",tema)}
         </div>
       </article>
 
@@ -1612,13 +1613,13 @@ async function viewThread(id, focusId="", after=null) {
 
               <div class="thread-actions">
                 <button class="link" data-copy="${esc(id+'/'+post.id)}">Copiar enlace</button>
-                ${modActions(id,post.id,post)}
                 ${puedeResponder?`<button class="link mention" data-name="${esc(autorPost)}">Responder</button>`:""}
                 ${user?.uid === post.authorId && user.emailVerified ? `<button class="link editPost" data-id="${esc(post.id)}">Editar</button>` : ""}
                 <button class="link reportPost" data-id="${esc(post.id)}">Denunciar</button>
                 ${user && (!isMod || vecino) && user.uid === post.authorId
                   ? `<button class="link deletePost" data-id="${esc(post.id)}">Eliminar</button>`
                   : ""}
+                ${modActions(id,post.id,post)}
               </div>
             </article>
           `;
@@ -1885,7 +1886,7 @@ function untilLabel(t){return t.toDate().getFullYear()>=9999?"Indefinida":fmt(t)
 function modActions(tid,pid,data){
  if(!isMod||vecino)return "";
  const names=pid?[]:[data.pin?"Desfijar":"Fijar",data.closed?"Reabrir":"Cerrar tema"];
- return '<details><summary>Moderar</summary><div class="row">'+[...names,"Ocultar","Papelera"].map(a=>`<button class="sec" data-moderate="${esc(a)}" data-tid="${esc(tid)}" data-pid="${esc(pid)}">${a}</button>`).join("")+'</div></details>';
+ return '<details class="mod-actions"><summary>Moderar</summary><div class="row">'+[...names,"Ocultar","Papelera"].map(a=>`<button class="sec" data-moderate="${esc(a)}" data-tid="${esc(tid)}" data-pid="${esc(pid)}">${a}</button>`).join("")+'</div></details>';
 }
 function contentRef(tid,pid){
  return pid?doc(db,"threads",tid,"posts",pid):doc(db,"threads",tid);
