@@ -1284,3 +1284,20 @@ body.ie .disclaimer-box{
   font-size:.92rem;line-height:1.6;
 }
 body.ie .disclaimer-box strong{color:var(--ie-ink)}
+
+/* Portada (19/12/2026): el interruptor de tema sale del hero y
+   queda sobre el fondo beige, a la altura de «Información de
+   interés» y pegado a la derecha, sin crear hueco en la cabecera. */
+body.ie-home .header{padding-bottom:30px}
+body.ie-home .main-container{position:relative}
+body.ie-home .ie-theme-toggle-home{
+  top:42px;bottom:auto;right:20px;
+  width:36px;height:36px;font-size:16px;
+  background:var(--ie-surface);color:var(--ie-ink);
+  border:1.5px solid var(--ie-line);
+  box-shadow:var(--ie-shadow-card);
+}
+@media (max-width:640px){
+  body.ie-home .header{padding-bottom:26px}
+  body.ie-home .ie-theme-toggle-home{top:30px;right:16px}
+}

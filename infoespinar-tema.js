@@ -44,12 +44,15 @@
     // Esquina inferior derecha del hero: si la cabecera va dentro
   // de un .hero (actividades, empleo, cocoche, particulares),
   // el botón se cuelga del hero para quedar abajo del todo.
-  var host = header.closest('.hero') || header;
+  // En portada el botón va fuera del hero, sobre el fondo beige,
+  // a la altura de «Información de interés» y a la derecha del todo.
+  var isHome = document.body && document.body.classList.contains('ie-home');
+  var host = isHome ? (document.querySelector('.main-container') || header) : (header.closest('.hero') || header);
 
   if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'ie-theme-toggle';
+    btn.className = 'ie-theme-toggle' + (isHome ? ' ie-theme-toggle-home' : '');
     btn.addEventListener('click', function () {
       apply(effective() === 'dark' ? 'light' : 'dark', true);
     });
