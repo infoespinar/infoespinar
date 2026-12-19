@@ -74,7 +74,7 @@ button[data-like][aria-pressed=true]{color:#cc4561}
 button[data-like][aria-pressed=true] svg{fill:currentColor}
 .preview{display:block;padding:9px 12px;color:var(--ink);background:var(--green-soft);font-size:13px;border-radius:10px;text-decoration:none;margin-top:8px}
 .preview div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.video-embeds{display:grid;gap:12px;margin:13px 0}.video-embed{width:100%;max-width:680px;margin:0 auto;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#000}.video-embed iframe{display:block;width:100%;height:100%;border:0}.video-embed.youtube{aspect-ratio:16/9}.video-embed.vertical{max-width:420px;aspect-ratio:9/16;max-height:640px}
+.video-embeds{display:grid;gap:12px;margin:13px 0}.post-video{display:block;width:100%;max-width:680px;max-height:640px;margin:13px auto;border:1px solid var(--line);border-radius:13px;background:#000}.video-preview{display:block;width:min(100%,360px);max-height:360px;margin-top:8px;border-radius:10px;background:#000}.video-embed{width:100%;max-width:680px;margin:0 auto;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#000}.video-embed iframe{display:block;width:100%;height:100%;border:0}.video-embed.youtube{aspect-ratio:16/9}.video-embed.vertical{max-width:420px;aspect-ratio:9/16;max-height:640px}
 .photos{display:flex;gap:5px;border-radius:13px;overflow:hidden;margin:13px 0}
 .photos:empty{display:none}
 .photos .post-image{width:0;flex:1;min-width:0;max-height:none;height:clamp(170px,23vw,260px);margin:0;object-fit:cover;border-radius:0;cursor:zoom-in}
@@ -203,6 +203,16 @@ const db = getFirestore(appFirebase);
 
 const IMGBB_API_KEY = "889d9ccbbcd91efdb92e1cdaee18b11d"; // Clave pública: vigilar abusos.
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024; // 15 MB
+// Vídeo corto desde el móvil (Cloudinary, plan gratuito).
+// Para activarlo basta rellenar estos dos datos públicos de la cuenta de
+// InfoEspinar: el nombre de la nube (cloud name) y un preset de subida
+// SIN FIRMAR (unsigned) limitado a vídeo. No son secretos: nunca pongas
+// aquí la API secret. Mientras estén vacíos, la subida queda desactivada
+// y el foro sigue funcionando igual (enlaces incrustados incluidos).
+const CLOUDINARY_CLOUD_NAME = "";
+const CLOUDINARY_UPLOAD_PRESET = "";
+const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB
+const MAX_VIDEO_SECONDS = 60;
 const MAX_IMAGE_SIDE = 1920;
 const IMAGE_QUALITY = 0.85;
 
@@ -419,6 +429,109 @@ function incrustacionesVideo(texto) {
     bloques.push(`<div class="video-embed ${clase}"><iframe src="${esc(src)}" title="${titulo}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`);
   }
   return bloques.length ? `<div class="video-embeds">${bloques.join("")}</div>` : "";
+}
+
+
+function urlVideoAdjuntoSegura(url) {
+  try {
+    const u = new URL(String(url || "").trim());
+    if (u.protocol !== "https:" || u.hostname !== "res.cloudinary.com") return "";
+    if (!/^\/[^/]+\/video\/upload\//.test(u.pathname)) return "";
+    if (CLOUDINARY_CLOUD_NAME && !u.pathname.startsWith("/" + CLOUDINARY_CLOUD_NAME + "/")) return "";
+    return u.href;
+  } catch { return ""; }
+}
+
+function renderVideoAdjunto(item) {
+  const src = urlVideoAdjuntoSegura(item?.videoUrl);
+  if (!src) return "";
+  return `<video class="post-video" controls preload="metadata" playsinline src="${esc(src)}"></video>`;
+}
+
+function cloudinaryConfigurado() {
+  return Boolean(CLOUDINARY_CLOUD_NAME.trim() && CLOUDINARY_UPLOAD_PRESET.trim());
+}
+
+function campoVideo(id) {
+  const activo = cloudinaryConfigurado();
+  return `
+        <label for="${id}">Adjuntar un vídeo corto (opcional, máximo 60 segundos y 25 MB)</label>
+        <p class="hint">${activo ? "Puedes grabarlo o elegirlo desde el móvil. Se sube tal cual, sin editar." : "La subida directa de vídeo estará disponible en cuanto se active. Mientras tanto, pega un enlace de YouTube, Instagram o TikTok en el mensaje y se verá incrustado."}</p>
+        <input id="${id}" type="file" accept="video/mp4,video/webm,video/quicktime" ${activo ? "" : "disabled"}>
+        <p class="hint" id="${id}Hint" aria-live="polite" style="overflow-wrap:anywhere">${activo ? "Sin vídeo adjunto." : ""}</p>`;
+}
+
+async function duracionVideo(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    return await new Promise((resolve, reject) => {
+      const v = document.createElement("video");
+      v.preload = "metadata";
+      v.onloadedmetadata = () => resolve(v.duration);
+      v.onerror = () => reject(new Error("No se ha podido leer el vídeo. Prueba con otro archivo."));
+      v.src = url;
+    });
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function validarVideo(file) {
+  if (!file) return null;
+  if (!["video/mp4", "video/webm", "video/quicktime"].includes(file.type)) {
+    throw new Error("Solo se admiten vídeos MP4, WEBM o MOV.");
+  }
+  if (file.size > MAX_VIDEO_BYTES) throw new Error("El vídeo no puede superar los 25 MB.");
+  const segundos = await duracionVideo(file);
+  if (!Number.isFinite(segundos) || segundos <= 0) throw new Error("No se ha podido comprobar la duración del vídeo.");
+  if (segundos > MAX_VIDEO_SECONDS) throw new Error("El vídeo no puede durar más de 60 segundos.");
+  return segundos;
+}
+
+function configurarVideo(input) {
+  if (!input) return;
+  const hint = document.getElementById(input.id + "Hint");
+  let url = "";
+  const release = () => { if (url) URL.revokeObjectURL(url); url = ""; };
+  pageEvents.signal.addEventListener("abort", release, {once:true});
+  input.onchange = async () => {
+    release();
+    const file = input.files?.[0];
+    if (!file) { hint.textContent = "Sin vídeo adjunto."; return; }
+    try {
+      const segundos = await validarVideo(file);
+      url = URL.createObjectURL(file);
+      hint.innerHTML = "";
+      const v = document.createElement("video");
+      v.src = url; v.controls = true; v.playsInline = true; v.className = "video-preview";
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "link"; b.textContent = "Quitar vídeo";
+      b.onclick = () => { input.value = ""; input.onchange(); };
+      const info = document.createElement("span");
+      info.textContent = `Vídeo listo (${Math.ceil(segundos)} s). `;
+      hint.append(info, v, b);
+    } catch (e) {
+      input.value = "";
+      hint.textContent = e.message;
+    }
+  };
+}
+
+async function subirVideo(file) {
+  if (!file) return {};
+  if (!cloudinaryConfigurado()) throw new Error("La subida directa de vídeo aún no está activada.");
+  const segundos = await validarVideo(file);
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET.trim());
+  formData.append("folder", "infoespinar-foro");
+  const respuesta = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(CLOUDINARY_CLOUD_NAME.trim())}/video/upload`, {
+    method: "POST",
+    body: formData
+  });
+  const datos = await respuesta.json().catch(() => ({}));
+  const url = urlVideoAdjuntoSegura(datos.secure_url);
+  if (!respuesta.ok || !url) throw new Error(datos.error?.message || "No se ha podido subir el vídeo.");
+  if (Number(datos.duration) > MAX_VIDEO_SECONDS) throw new Error("El vídeo no puede durar más de 60 segundos.");
+  return {videoUrl: url, videoDuration: Math.round(Number(datos.duration) || segundos)};
 }
 
 function barraFormato(idCampo) {
@@ -782,7 +895,7 @@ function topicHtml(t){
  const stats=`${reaction(t.id,t.likeCount)}<a href="${href}" aria-label="Respuestas">${chat} <span data-count>Responder</span></a>`;
  return `<article class="topic" data-topic="${id}">`+(listMode==="foro"?
   `<div>${tag}${title}${meta}</div>${photos}<div class="stats">${stats}${shareButton(t.id)}</div>`:
-  `<div class="topic-meta">${meta}${tag}</div>${title}${bodyHtml}${incrustacionesVideo(bodyText)}${photos}<div class="actions">${stats}${shareButton(t.id)}</div><a class="preview" href="${href}" hidden></a>`)+"</article>";
+  `<div class="topic-meta">${meta}${tag}</div>${title}${bodyHtml}${incrustacionesVideo(bodyText)}${renderVideoAdjunto(t)}${photos}<div class="actions">${stats}${shareButton(t.id)}</div><a class="preview" href="${href}" hidden></a>`)+"</article>";
 }
 
 let pageEvents=new AbortController();
@@ -1195,6 +1308,7 @@ async function viewList() {
         <p class="hint">Las fotos se optimizan antes de subirlas. Máximo 1920 px por lado. Solo los GIF de hasta 1920 px conservan la animación.</p>
         <input id="newImage" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif">
         <p class="hint" id="newImageHint" aria-live="polite" style="overflow-wrap:anywhere">Sin imagen adjunta.</p>
+        ${campoVideo("newVideo")}
 
         <fieldset>
           <legend>Núcleos a los que afecta</legend>
@@ -1226,6 +1340,7 @@ async function viewList() {
     `);
 
     configurarImagenes($("#newImage"));
+    configurarVideo($("#newVideo"));
 
     $("#selectAllNucleos").onclick = () => {
       document.querySelectorAll('input[name="nucleoTema"]').forEach(cb => { cb.checked = true; });
@@ -1445,6 +1560,7 @@ async function publicarTema() {
   const titulo = $("#newTitle").value.trim();
   const cuerpo = $("#newBody").value.trim();
   const files = Array.from($("#newImage").files);
+  const videoFile = $("#newVideo")?.files?.[0] || null;
   const categoria = $("#newCat").value;
   const nucleosElegidos = Array.from(document.querySelectorAll('input[name="nucleoTema"]:checked'))
     .map(cb => cb.value);
@@ -1468,10 +1584,11 @@ async function publicarTema() {
 
   const boton = $("#publishThread");
   boton.disabled = true;
-  boton.textContent = files.length ? "Procesando y subiendo imágenes…" : "Publicando…";
+  boton.textContent = videoFile ? "Subiendo vídeo…" : files.length ? "Procesando y subiendo imágenes…" : "Publicando…";
 
   try {
     const imagenes = await subirImagenes(files);
+    const video = await subirVideo(videoFile);
 
     const payload = {
       title: titulo,
@@ -1484,7 +1601,7 @@ async function publicarTema() {
       createdAt: serverTimestamp()
     };
 
-    Object.assign(payload, imagenes);
+    Object.assign(payload, imagenes, video);
 
     const ref = await publish(payload);
     listY=0;searchText="";savedCat="todos";order="recent";
@@ -1644,6 +1761,7 @@ async function viewThread(id, focusId="", after=null) {
 
         <div class="body">${textoConFormato(tema.body || "")}</div>
         ${incrustacionesVideo(tema.body || "")}
+        ${renderVideoAdjunto(tema)}
         ${renderImagenes(tema, tema.title || "Imagen del tema")}
 
         <div class="actions">${reaction(id,tema.likeCount)}${shareButton(id)}</div>
@@ -1674,6 +1792,7 @@ async function viewThread(id, focusId="", after=null) {
 
               <div class="body">${textoConFormato(post.body || "")}</div>
               ${incrustacionesVideo(post.body || "")}
+              ${renderVideoAdjunto(post)}
               ${renderImagenes(post, "Imagen de respuesta")}
 
               <div class="thread-actions">
@@ -1714,6 +1833,7 @@ async function viewThread(id, focusId="", after=null) {
         <p class="hint">Las fotos se optimizan antes de subirlas. Máximo 1920 px por lado. Solo los GIF de hasta 1920 px conservan la animación.</p>
           <input id="replyImage" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif">
           <p class="hint" id="replyImageHint" aria-live="polite" style="overflow-wrap:anywhere">Sin imagen adjunta.</p>
+          ${campoVideo("replyVideo")}
 
           <div class="row" style="margin-top:10px">
             <button id="sendReply">Publicar respuesta</button>
@@ -1741,6 +1861,7 @@ async function viewThread(id, focusId="", after=null) {
     if ($("#replyImage")) {
       configurarImagenes($("#replyImage"));
     }
+    configurarVideo($("#replyVideo"));
 
     if (puedeResponder && $("#sendReply")) {
       $("#sendReply").onclick = () => publicarRespuesta(id);
@@ -1777,6 +1898,7 @@ async function viewThread(id, focusId="", after=null) {
 async function publicarRespuesta(threadId) {
   const cuerpo = $("#replyBody").value.trim();
   const files = Array.from($("#replyImage").files);
+  const videoFile = $("#replyVideo")?.files?.[0] || null;
   const errorEl = $("#replyError");
 
   if (!user || !user.emailVerified || necesitaUsername()) {
@@ -1791,10 +1913,11 @@ async function publicarRespuesta(threadId) {
 
   const boton = $("#sendReply");
   boton.disabled = true;
-  boton.textContent = files.length ? "Procesando y subiendo imágenes…" : "Publicando…";
+  boton.textContent = videoFile ? "Subiendo vídeo…" : files.length ? "Procesando y subiendo imágenes…" : "Publicando…";
 
   try {
     const imagenes = await subirImagenes(files);
+    const video = await subirVideo(videoFile);
 
     const payload = {
       body: cuerpo,
@@ -1803,7 +1926,7 @@ async function publicarRespuesta(threadId) {
       createdAt: serverTimestamp()
     };
 
-    Object.assign(payload, imagenes);
+    Object.assign(payload, imagenes, video);
 
     const reply=await publish(payload,threadId);
     location.hash="hilo-"+threadId+"/"+reply.id;
@@ -1903,15 +2026,15 @@ function ask(title,options=[]){
  return new Promise(resolve=>{
   showDialog(`<form id="reasonForm"><h2>${esc(title)}</h2>
    ${options.length?'<label>Motivo<select>'+options.map(x=>'<option>'+esc(x)+'</option>').join("")+'</select></label>':""}
-   <label>${options.length?'Detalles (opcional)':'Motivo privado'}<textarea maxlength="450" ${options.length?'':'required'}></textarea></label>
+   <label>${options.length?'Detalles (opcional)':'Motivo (opcional, queda en el historial)'}<textarea maxlength="450"></textarea></label>
    <button>Confirmar</button></form>`);
-  let result="";
+  let result=null;
   modal.addEventListener("close",()=>resolve(result),{once:true});
   $("#reasonForm").onsubmit=e=>{
    e.preventDefault();
    const prefix=modal.querySelector("select")?.value||"";
    result=[prefix,modal.querySelector("textarea").value.trim()].filter(Boolean).join(" · ");
-   if(result)modal.close();
+   modal.close();
   };
  });
 }
@@ -1959,7 +2082,7 @@ function contentRef(tid,pid){
 async function intervene(action,ref,callback){
  const actor=user.uid,version=viewVersion;
  const reason=await ask(action);
- if(!reason||version!==viewVersion||actor!==user?.uid)return false;
+ if(reason===null||version!==viewVersion||actor!==user?.uid)return false;
  try{
   await runTransaction(db,async tx=>{
    const snap=await tx.get(ref);
@@ -2036,7 +2159,7 @@ async function viewModeration(){
    card.innerHTML=`<small>${pid?"Respuesta":"Tema"} · ${esc(fmt(r.createdAt))}</small><div class="reason">${esc(r.reason)}</div><a href="#hilo-${encodeURIComponent(r.threadId)}${pid?"/"+encodeURIComponent(pid):""}">Revisar publicación</a>`;
    row.append(button("Ver contenido",async()=>{
     const item=(await getDoc(contentRef(r.threadId,pid))).data();
-    if(live())showDialog(item?`<h2>${esc(item.title||"Respuesta")}</h2><p>@${esc(item.authorName)}</p><p class="body">${esc(item.body)}</p>${renderImagenes(item,"Adjunto")}`:"Publicación retirada.");
+    if(live())showDialog(item?`<h2>${esc(item.title||"Respuesta")}</h2><p>@${esc(item.authorName)}</p><p class="body">${esc(item.body)}</p>${renderVideoAdjunto(item)}${renderImagenes(item,"Adjunto")}`:"Publicación retirada.");
    }));
    act("Descartar denuncia",tx=>tx.delete(d.ref));
   }else if(page===1){
@@ -2053,7 +2176,7 @@ async function viewModeration(){
     act("Añadir nota interna",()=>{},"Nota interna");
     row.append(button("Ver notas",async()=>{
      const entries=await getDocs(query(collection(db,"history"),where("target","==",d.ref.path),orderBy("createdAt","desc"),limit(20)));
-     if(live())showDialog("<h2>Últimas intervenciones</h2>"+(entries.docs.map(x=>'<p class="reason">'+esc(x.data().action)+" · "+esc(x.data().reason)+'</p>').join("")||"Sin anotaciones."));
+     if(live())showDialog("<h2>Últimas intervenciones</h2>"+(entries.docs.map(x=>'<p class="reason">'+esc(x.data().action)+" · "+esc(x.data().reason||"Sin motivo")+'</p>').join("")||"Sin anotaciones."));
     }));
    }
   }else if(page===2){
@@ -2068,7 +2191,7 @@ async function viewModeration(){
    else row.append(button("Eliminar definitivamente",async()=>{
     if(confirm("¿Eliminar el contenido de la papelera? No se podrá restaurar. Las imágenes externas y subcolecciones requieren limpieza aparte.")&&await intervene("Eliminar definitivamente",d.ref,tx=>tx.delete(d.ref)))load();
    }));
-  }else card.innerHTML=`<small>${esc(fmt(r.createdAt))}</small><h3>${esc(r.action)}</h3><p>${esc(r.reason)}</p><small>Moderador · ${esc(r.actor)}<br>${esc(r.target)}</small>`;
+  }else card.innerHTML=`<small>${esc(fmt(r.createdAt))}</small><h3>${esc(r.action)}</h3><p>${esc(r.reason||"Sin motivo")}</p><small>Moderador · ${esc(r.actor)}<br>${esc(r.target)}</small>`;
   card.append(row);panel.append(card);
  }
  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
