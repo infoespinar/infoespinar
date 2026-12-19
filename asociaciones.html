@@ -71,6 +71,20 @@
         }
 
         
+
+        /* Filtro por tipo y núcleo */
+        .filtro-asoc { margin: 0 0 18px; display: flex; flex-direction: column; gap: 10px; }
+        .filtro-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .filtro-etiqueta { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .5px; color: #0F766E; margin-right: 2px; }
+        .filtro-chip { font: inherit; font-size: 13px; font-weight: 700; padding: 7px 14px; border-radius: 999px; border: 1.5px solid #0F766E; background: transparent; color: #0F766E; cursor: pointer; }
+        .filtro-chip.activo { background: #0F766E; color: #fff; }
+        .filtro-cuenta { font-size: 13px; color: #64748b; margin: 0 0 14px; text-align: center; }
+        .filtro-vacio { display: none; text-align: center; padding: 32px 16px; font-size: 15px; color: #64748b; }
+        html[data-theme="dark"] .filtro-chip { border-color: #2dd4bf; color: #2dd4bf; }
+        html[data-theme="dark"] .filtro-chip.activo { background: #0F766E; color: #fff; }
+        html[data-theme="dark"] .filtro-etiqueta { color: #2dd4bf; }
+        @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .filtro-chip { border-color: #2dd4bf; color: #2dd4bf; } html:not([data-theme="light"]) .filtro-chip.activo { background: #0F766E; color: #fff; } html:not([data-theme="light"]) .filtro-etiqueta { color: #2dd4bf; } }
+
         .disclaimer-box { background-color: #f1f5f9; border-left: 4px solid #64748b; padding: 15px; margin-top: 40px; font-size: 13px; color: #475569; }
         .footer { text-align: center; padding: 25px; color: #64748b; font-size: 12px; }
     </style>
@@ -92,6 +106,21 @@
                 <h3 class="banner-nombre">¡Aparece gratis en InfoEspinar!</h3>
             </div>
         </a>
+        <div class="filtro-asoc" role="group" aria-label="Filtrar asociaciones y peñas">
+            <div class="filtro-fila"><span class="filtro-etiqueta">Tipo</span>
+                <button type="button" class="filtro-chip activo" data-filtro-tipo="todas">Todas</button>
+                <button type="button" class="filtro-chip" data-filtro-tipo="asociacion">Asociaciones</button>
+                <button type="button" class="filtro-chip" data-filtro-tipo="pena">Peñas</button>
+            </div>
+            <div class="filtro-fila"><span class="filtro-etiqueta">Núcleo</span>
+                <button type="button" class="filtro-chip activo" data-filtro-nucleo="todos">Todos</button>
+                <button type="button" class="filtro-chip" data-filtro-nucleo="El Espinar">El Espinar</button>
+                <button type="button" class="filtro-chip" data-filtro-nucleo="San Rafael">San Rafael</button>
+                <button type="button" class="filtro-chip" data-filtro-nucleo="La Estación">La Estación</button>
+                <button type="button" class="filtro-chip" data-filtro-nucleo="Los Ángeles de San Rafael">Los Ángeles de San Rafael</button>
+            </div>
+        </div>
+        <p class="filtro-cuenta" id="filtro-cuenta" aria-live="polite"></p>
         <div class="grid-comercios">
 <div class="tarjeta-comercio" data-search="asociacion hesperides de ciencia y tecnologia el espinar asociacion cultural divulgacion de ciencia y astronomia, observaciones y astroespinar.">
 <div class="info-comercio"><div class="nombre-comercio">Asociación Hespérides de Ciencia y Tecnología</div><a href="https://asociacionhesperides.org/" target="_blank" rel="noopener" class="enlace-web">🌐 asociacionhesperides.org</a>
@@ -379,6 +408,7 @@
 <div class="direccion-comercio">Peña festiva de Los Ángeles de San Rafael.</div>
 <div class="bloque-botones"><div class="btn-group"></div></div></div></div>
         </div>
+        <p class="filtro-vacio" id="filtro-vacio">No hay ninguna con ese filtro. Prueba con otro tipo o núcleo.</p>
         <div class="disclaimer-box">
             <strong>Nota:</strong> Esta información se facilita como servicio a los ciudadanos. Los datos han sido recopilados de fuentes públicas. Si observa algún error o desea actualizar su información, por favor póngase en contacto con nosotros.
         </div>
@@ -387,6 +417,38 @@
         <p>© 2026 InfoEspinar. Todos los derechos reservados.</p>
     <p>Contacto: <a href="mailto:infoespinaroficial@gmail.com">infoespinaroficial@gmail.com</a></p>
 </footer>
+<script>
+(function(){
+  var tarjetas=[].slice.call(document.querySelectorAll('.tarjeta-comercio'));
+  tarjetas.forEach(function(t){
+    var b=t.querySelectorAll('.burbuja-nucleo');
+    t.dataset.nucleo=b[0]?b[0].textContent.trim():'';
+    var tipo=b[1]?b[1].textContent.trim():'';
+    t.dataset.tipo=(tipo==='Peña'||tipo==='Panda')?'pena':'asociacion';
+  });
+  var tipo='todas', nucleo='todos';
+  var cuenta=document.getElementById('filtro-cuenta'), vacio=document.getElementById('filtro-vacio');
+  function aplicar(){
+    var n=0;
+    tarjetas.forEach(function(t){
+      var ok=(tipo==='todas'||t.dataset.tipo===tipo)&&(nucleo==='todos'||t.dataset.nucleo===nucleo);
+      t.style.display=ok?'':'none'; if(ok)n++;
+    });
+    cuenta.textContent=n+(n===1?' ficha':' fichas');
+    vacio.style.display=n?'none':'block';
+  }
+  function conectar(attr,fn){
+    var chips=[].slice.call(document.querySelectorAll('['+attr+']'));
+    chips.forEach(function(c){c.addEventListener('click',function(){
+      chips.forEach(function(x){x.classList.remove('activo')}); c.classList.add('activo');
+      fn(c.getAttribute(attr)); aplicar();
+    });});
+  }
+  conectar('data-filtro-tipo',function(v){tipo=v});
+  conectar('data-filtro-nucleo',function(v){nucleo=v});
+  aplicar();
+})();
+</script>
 <script src="infoespinar-tema.js?v=20261218c" defer></script>
 </body>
 </html>
