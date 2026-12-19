@@ -254,6 +254,7 @@
            CATEGORÍAS con acento inferior por color
         ============================================================ */
         .grid-servicios { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; }
+        .grid-servicios .card-ancha-movil { grid-column: 1 / -1; }
         .card-servicio {
             background-color: #ffffff; border-radius: 14px; padding: 16px 10px;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -276,6 +277,7 @@
 
         @media screen and (min-width: 768px) {
             .grid-servicios { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+            .grid-servicios .card-ancha-movil { grid-column: auto; }
         }
 
         /* ============================================================
@@ -532,7 +534,7 @@
         <a href="mascotas.html"        class="card-servicio" style="--accent:#d97706"><div class="servicio-icono">🐾</div><span class="servicio-texto">Mascotas</span></a>
         <a href="alojamientos.html"    class="card-servicio" style="--accent:#0891b2"><div class="servicio-icono">🛎️</div><span class="servicio-texto">Alojamientos</span></a>
         <a href="alimentacion.html"    class="card-servicio" style="--accent:#16a34a"><div class="servicio-icono">🍉</div><span class="servicio-texto">Alimentación</span></a>
-        <a href="asociaciones.html"    class="card-servicio" style="--accent:#0f766e"><div class="servicio-icono">🤝</div><span class="servicio-texto">Asociaciones y Peñas</span></a>
+        <a href="asociaciones.html"    class="card-servicio card-ancha-movil" style="--accent:#0f766e"><div class="servicio-icono">🤝</div><span class="servicio-texto">Asociaciones y Peñas</span></a>
     </div>
 
     <!-- EMERGENCIAS -->
