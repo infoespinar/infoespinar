@@ -892,7 +892,7 @@ function topicHtml(t){
  const tag=`<button class="category" style="--tint:${esc(etiqueta(t.categoria))}" data-cat="${esc(t.categoria||'general')}">${esc(catDe(t.categoria))}</button>`;
  const title=`<h2>${t.pin?'📌 ':''}${t.closed?'🔒 ':''}<a href="${href}">${esc(t.title||"Sin título")}</a></h2>`;
  const photos=renderImagenes(t,t.title||"Foto del tema");
- const stats=`${reaction(t.id,t.likeCount)}<a href="${href}" aria-label="Respuestas">${chat} <span data-count>Responder</span></a>`;
+ const stats=`${reaction(t.id,t.likeCount)}<a href="${href}/respuestas" aria-label="Ir a las respuestas">${chat} <span data-count>Responder</span></a>`;
  return `<article class="topic" data-topic="${id}">`+(listMode==="foro"?
   `<div>${tag}${title}${meta}</div>${photos}<div class="stats">${stats}${shareButton(t.id)}</div>`:
   `<div class="topic-meta">${meta}${tag}</div>${title}${bodyHtml}${incrustacionesVideo(bodyText)}${renderVideoAdjunto(t)}${photos}<div class="actions">${stats}${shareButton(t.id)}</div><a class="preview" href="${href}" hidden></a>`)+"</article>";
@@ -1232,7 +1232,8 @@ function route() {
   if (hash === "#mi-perfil" && user) { viewProfile(); } else if (hash === "#moderacion" && isMod) { viewModeration(); } else if (hash.startsWith("#hilo-")) {
     const [tid,pid]=hash.slice(6).split("/");
     if(!/^[a-zA-Z0-9_-]+$/.test(tid) || (pid&&!/^[a-zA-Z0-9_-]+$/.test(pid)))return viewList();
-    viewThread(tid,pid);
+    if(pid==="respuestas")viewThread(tid,"",null,"respuestas");
+    else viewThread(tid,pid);
   } else if (hash.startsWith("#autor-")) {
     viewAuthor(decodeURIComponent(hash.replace("#autor-", "")));
   } else {
@@ -1696,7 +1697,7 @@ async function viewAuthor(rawParam,after=null) {
    VER UNA CONVERSACIÓN
 -------------------------- */
 
-async function viewThread(id, focusId="", after=null) {
+async function viewThread(id, focusId="", after=null, destino="") {
   const version = ++viewVersion;
   const app = $("#app");
 
@@ -1813,6 +1814,7 @@ async function viewThread(id, focusId="", after=null) {
       </div>
 
       ${postsSnap.size>20?'<button id="nextPage">Siguientes respuestas →</button>':""}
+      <div id="responder">
       ${restricted()?'<p class="card">La participación de esta cuenta está desactivada.</p>':tema.closed?'<p class="card">Tema cerrado a nuevas respuestas.</p>':!user ? `
         ${loginPlegado()}
       ` : !user.emailVerified ? `
@@ -1840,6 +1842,7 @@ async function viewThread(id, focusId="", after=null) {
           </div>
         </div>
       `}
+      </div>
     `;
 
     $("#backList").onclick = () => { location.hash = ""; };
@@ -1847,6 +1850,10 @@ async function viewThread(id, focusId="", after=null) {
     if($("#firstPage"))$("#firstPage").onclick=()=>{history.replaceState(null,"","#hilo-"+id);viewThread(id)};
     if($("#nextPage"))$("#nextPage").onclick=()=>viewThread(id,"",postsSnap.docs[19]);
     if(focusId||after)$("#posts").scrollIntoView();
+    if(destino==="respuestas"){
+      const objetivo=posts.length?document.querySelector("#posts .post-card"):$("#responder");
+      requestAnimationFrame(()=>objetivo?.scrollIntoView({behavior:"smooth",block:"start"}));
+    }
     bindActions();
 
     markLikes();
