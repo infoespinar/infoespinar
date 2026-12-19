@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#123327">
+    <script>try{var t=localStorage.getItem('ie-tema');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <title>Asociaciones y Peñas | infoespinar.com</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap');
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Lato', sans-serif; background-color: #f4f6f9; color: #334155; min-height: 100vh; }
+
+        /* Header Estilo unificado */
+        .header { background: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%); color: white; text-align: center; padding: 25px 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .header-logo-link { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: white; background: rgba(255, 255, 255, 0.08); padding: 8px 16px; border-radius: 30px; border: 1px solid rgba(255, 255, 255, 0.15); transition: background 0.2s, transform 0.2s; }
+        .header-logo-link:hover { background: rgba(255, 255, 255, 0.15); transform: translateY(-1px); }
+        .header-bandera { width: 32px; height: 32px; object-fit: cover; border-radius: 6px; aspect-ratio: 1 / 1; }
+        .header h1 { font-size: 20px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; }
+
+        .main-container { max-width: 1200px; margin: 0 auto; padding: 20px 12px; }
+        .titulo-seccion-principal { font-size: 26px; font-weight: 900; text-align: center; margin: 20px 0; text-transform: uppercase; color: #0F766E; }
+
+        .banner-comercio { width: 100%; height: 120px; border-radius: 14px; overflow: hidden; position: relative; display: flex; align-items: center; text-decoration: none; background-color: #1e293b; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 25px; }
+        .banner-info { padding: 15px 20px; z-index: 2; }
+        .banner-label { display: inline-block; background: #0F766E; color: #fff; font-size: 9px; font-weight: bold; padding: 3px 8px; border-radius: 4px; margin-bottom: 4px; text-transform: uppercase; }
+        .banner-nombre { color: white; font-size: 19px; font-weight: 700; margin: 0; }
+
+        .grid-comercios { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; width: 100%; }
+        .tarjeta-comercio { background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid #0F766E; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; }
+        .nombre-comercio { font-size: 18px; font-weight: 700; color: #0F766E; margin-bottom: 15px; }
+
+        .enlace-web { display: inline-block;  font-size: 13.5px;
+            color: #475569;
+            text-decoration: none;
+            font-weight: 400;
+            margin-bottom: 8px;
+            word-break: break-all;
+        }
+        .enlace-web:hover { text-decoration: underline; olor: #7c3aed; }
+        .btn-group { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; color: white; }
+        .btn-llamar { background-color: #0f172a; }
+        .btn-instagram { background-color: #e1306c; color: #fff; }
+        .btn:hover { opacity: 0.9; }
+        .btn-whatsapp { background-color: #10b981; flex: 1; }
+        .btn-maps    { background-color: #1a73e8; width: 100%; }
+        .btn-mail   { background-color: #facc15; color: #000000; width: 100%; }
+
+        .burbuja-nucleo {
+            display: inline-block;
+            background-color: #f3f0fa;
+            color: #5b21b6;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid #ddd6fe;
+        }
+
+        .direccion-comercio {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            margin-top: 2px;
+        }
+
+        
+        .disclaimer-box { background-color: #f1f5f9; border-left: 4px solid #64748b; padding: 15px; margin-top: 40px; font-size: 13px; color: #475569; }
+        .footer { text-align: center; padding: 25px; color: #64748b; font-size: 12px; }
+    </style>
+    <!-- Sistema de diseño común (fase 2): al cambiar infoespinar.css o infoespinar-tema.js, sube la versión ?v= en todas las páginas que los enlazan. -->
+    <link rel="stylesheet" href="infoespinar.css?v=20261219botones">
+</head>
+<body class="ie ie-seccion ie-asociaciones" style="--acento:#0F766E">
+    <header class="header">
+        <a href="index.html" class="header-logo-link">
+            <img src="https://i.imgur.com/di5CaLV.png" class="header-bandera" alt="Bandera" decoding="async">
+            <h1>infoespinar.com</h1>
+        </a>
+    </header>
+    <main class="main-container">
+        <h2 class="titulo-seccion-principal">Asociaciones y Peñas</h2>
+        <a href="./inscripcion.html" class="banner-comercio">
+            <div class="banner-info">
+                <span class="banner-label">¿Formas parte de una?</span>
+                <h3 class="banner-nombre">¡Aparece gratis en InfoEspinar!</h3>
+            </div>
+        </a>
+        <div class="grid-comercios">
+<div class="tarjeta-comercio" data-search="asociacion hesperides de ciencia y tecnologia el espinar asociacion cultural divulgacion de ciencia y astronomia, observaciones y astroespinar.">
+<div class="info-comercio"><div class="nombre-comercio">Asociación Hespérides de Ciencia y Tecnología</div><a href="https://asociacionhesperides.org/" target="_blank" rel="noopener" class="enlace-web">🌐 asociacionhesperides.org</a>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">El Espinar</span> <span class="burbuja-nucleo">Asociación cultural</span></div>
+<div class="direccion-comercio">Divulgación de ciencia y astronomía, observaciones y AstroEspinar.</div><div class="direccion-comercio">📍 Calle Alcantarillón, 10, 40400</div>
+<div class="bloque-botones"><div class="btn-group"><a href="tel:+34722143570" class="btn btn-llamar">📞 Llamar</a><a href="https://www.google.com/maps/search/?api=1&query=Asociaci%C3%B3n%20Hesp%C3%A9rides%20de%20Ciencia%20y%20Tecnolog%C3%ADa%20Calle%20Alcantarill%C3%B3n%2C%2010%2C%2040400" target="_blank" rel="noopener" class="btn btn-maps">📍 Ver en Maps</a><a href="mailto:info@asociacionhesperides.org" class="btn btn-email">📧 Email</a></div></div></div></div>
+<div class="tarjeta-comercio" data-search="asociacion cultural grupo de danzas de el espinar el espinar asociacion cultural danzas regionales, escuela infantil y festival respingona folk.">
+<div class="info-comercio"><div class="nombre-comercio">Asociación Cultural Grupo de Danzas de El Espinar</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">El Espinar</span> <span class="burbuja-nucleo">Asociación cultural</span></div>
+<div class="direccion-comercio">Danzas regionales, escuela infantil y festival Respingona Folk.</div>
+<div class="bloque-botones"><div class="btn-group"><a href="mailto:jotaselespinar@hotmail.com" class="btn btn-email">📧 Email</a></div></div></div></div>
+<div class="tarjeta-comercio" data-search="esclavitud del santisimo cristo del caloco el espinar cofradia cofradia de la ermita y fiestas del cristo del caloco.">
+<div class="info-comercio"><div class="nombre-comercio">Esclavitud del Santísimo Cristo del Caloco</div><a href="https://cofradiacristocalo.wixsite.com/la-cofrad" target="_blank" rel="noopener" class="enlace-web">🌐 cofradiacristocalo.wixsite.com/la-cofrad</a>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">El Espinar</span> <span class="burbuja-nucleo">Cofradía</span></div>
+<div class="direccion-comercio">Cofradía de la ermita y fiestas del Cristo del Caloco.</div><div class="direccion-comercio">📍 Carretera de la Coruña, N-VI, km 70, 40400</div>
+<div class="bloque-botones"><div class="btn-group"><a href="https://www.google.com/maps/search/?api=1&query=Esclavitud%20del%20Sant%C3%ADsimo%20Cristo%20del%20Caloco%20Carretera%20de%20la%20Coru%C3%B1a%2C%20N-VI%2C%20km%2070%2C%2040400" target="_blank" rel="noopener" class="btn btn-maps">📍 Ver en Maps</a><a href="mailto:cofradiacristocaloco@gmail.com" class="btn btn-email">📧 Email</a></div></div></div></div>
+<div class="tarjeta-comercio" data-search="centro de iniciativas turisticas municipio de el espinar el espinar asociacion de comerciantes y empresarios promocion turistica y de los comercios y profesionales del municipio.">
+<div class="info-comercio"><div class="nombre-comercio">Centro de Iniciativas Turísticas Municipio de El Espinar</div><a href="https://elespinar.es/centro-de-iniciativas-turisticas-de-el-espinar-2/" target="_blank" rel="noopener" class="enlace-web">🌐 elespinar.es/centro-de-iniciativas-turisticas-de-el-espinar-2</a>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">El Espinar</span> <span class="burbuja-nucleo">Asociación de comerciantes y empresarios</span></div>
+<div class="direccion-comercio">Promoción turística y de los comercios y profesionales del municipio.</div><div class="direccion-comercio">📍 Plaza de la Constitución, 1, 40400</div>
+<div class="bloque-botones"><div class="btn-group"><a href="https://www.google.com/maps/search/?api=1&query=Centro%20de%20Iniciativas%20Tur%C3%ADsticas%20Municipio%20de%20El%20Espinar%20Plaza%20de%20la%20Constituci%C3%B3n%2C%201%2C%2040400" target="_blank" rel="noopener" class="btn btn-maps">📍 Ver en Maps</a><a href="mailto:citelespinar@gmail.com" class="btn btn-email">📧 Email</a></div></div></div></div>
+<div class="tarjeta-comercio" data-search="asociacion de comerciantes del municipio de el espinar el espinar asociacion de comerciantes dinamizacion del comercio local del municipio.">
+<div class="info-comercio"><div class="nombre-comercio">Asociación de Comerciantes del Municipio de El Espinar</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">El Espinar</span> <span class="burbuja-nucleo">Asociación de comerciantes</span></div>
+<div class="direccion-comercio">Dinamización del comercio local del municipio.</div>
+<div class="bloque-botones"><div class="btn-group"><a href="mailto:Asociacioncomercio21@gmail.com" class="btn btn-email">📧 Email</a></div></div></div></div>
+<div class="tarjeta-comercio" data-search="asociacion social los fuertes el espinar asociacion social apoyo social y lucha contra el cancer en el municipio.">
+<div class="info-comercio"><div class="nombre-comercio">Asociación Social Los Fuertes</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">El Espinar</span> <span class="burbuja-nucleo">Asociación social</span></div>
+<div class="direccion-comercio">Apoyo social y lucha contra el cáncer en el municipio.</div>
+<div class="bloque-botones"><div class="btn-group"><a href="mailto:asociacionsociallosfuertes@gmail.com" class="btn btn-email">📧 Email</a></div></div></div></div>
+<div class="tarjeta-comercio" data-search="ampa alfa del ies maria zambrano el espinar ampa asociacion de madres y padres del ies maria zambrano.">
+<div class="info-comercio"><div class="nombre-comercio">AMPA Alfa del IES María Zambrano</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">El Espinar</span> <span class="burbuja-nucleo">AMPA</span></div>
+<div class="direccion-comercio">Asociación de madres y padres del IES María Zambrano.</div>
+<div class="bloque-botones"><div class="btn-group"><a href="mailto:ampaalfa@gmail.com" class="btn btn-email">📧 Email</a></div></div></div></div>
+<div class="tarjeta-comercio" data-search="ampa el arci el espinar ampa asociacion de madres y padres del ceip arcipreste de hita.">
+<div class="info-comercio"><div class="nombre-comercio">AMPA El Arci</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">El Espinar</span> <span class="burbuja-nucleo">AMPA</span></div>
+<div class="direccion-comercio">Asociación de madres y padres del CEIP Arcipreste de Hita.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="pena drink team el espinar pena pena festiva; organiza san patricio y actividades de fiestas.">
+<div class="info-comercio"><div class="nombre-comercio">Peña Drink Team</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">El Espinar</span> <span class="burbuja-nucleo">Peña</span></div>
+<div class="direccion-comercio">Peña festiva; organiza San Patricio y actividades de fiestas.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="pena los kalaveras el espinar pena pena festiva de el espinar.">
+<div class="info-comercio"><div class="nombre-comercio">Peña Los Kalaveras</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">El Espinar</span> <span class="burbuja-nucleo">Peña</span></div>
+<div class="direccion-comercio">Peña festiva de El Espinar.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="panda la chundarata el espinar panda panda festiva de el espinar.">
+<div class="info-comercio"><div class="nombre-comercio">Panda La Chundarata</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">El Espinar</span> <span class="burbuja-nucleo">Panda</span></div>
+<div class="direccion-comercio">Panda festiva de El Espinar.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="pena los charros el espinar pena pena festiva de el espinar.">
+<div class="info-comercio"><div class="nombre-comercio">Peña Los Charros</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">El Espinar</span> <span class="burbuja-nucleo">Peña</span></div>
+<div class="direccion-comercio">Peña festiva de El Espinar.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="pena el tocon el espinar pena pena festiva de el espinar.">
+<div class="info-comercio"><div class="nombre-comercio">Peña El Tocón</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">El Espinar</span> <span class="burbuja-nucleo">Peña</span></div>
+<div class="direccion-comercio">Peña festiva de El Espinar.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="pena la cuba el espinar pena pena festiva de el espinar.">
+<div class="info-comercio"><div class="nombre-comercio">Peña La Cuba</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">El Espinar</span> <span class="burbuja-nucleo">Peña</span></div>
+<div class="direccion-comercio">Peña festiva de El Espinar.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="panda el paleto el espinar panda panda festiva de el espinar.">
+<div class="info-comercio"><div class="nombre-comercio">Panda El Paleto</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">El Espinar</span> <span class="burbuja-nucleo">Panda</span></div>
+<div class="direccion-comercio">Panda festiva de El Espinar.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="asociacion de empresarios y comerciantes de san rafael san rafael asociacion de comerciantes dinamizacion comercial; organiza la carrera de autos locos.">
+<div class="info-comercio"><div class="nombre-comercio">Asociación de Empresarios y Comerciantes de San Rafael</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">San Rafael</span> <span class="burbuja-nucleo">Asociación de comerciantes</span></div>
+<div class="direccion-comercio">Dinamización comercial; organiza la Carrera de Autos Locos.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="ampa de san rafael san rafael ampa asociacion de madres y padres del cra san rafael.">
+<div class="info-comercio"><div class="nombre-comercio">AMPA de San Rafael</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">San Rafael</span> <span class="burbuja-nucleo">AMPA</span></div>
+<div class="direccion-comercio">Asociación de madres y padres del CRA San Rafael.</div>
+<div class="bloque-botones"><div class="btn-group"><a href="mailto:ampasanrafael@yahoo.es" class="btn btn-email">📧 Email</a></div></div></div></div>
+<div class="tarjeta-comercio" data-search="pena la escoba san rafael pena pena festiva historica de san rafael, fundada en 1972.">
+<div class="info-comercio"><div class="nombre-comercio">Peña La Escoba</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">San Rafael</span> <span class="burbuja-nucleo">Peña</span></div>
+<div class="direccion-comercio">Peña festiva histórica de San Rafael, fundada en 1972.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="pena la tranka san rafael pena pena festiva de san rafael.">
+<div class="info-comercio"><div class="nombre-comercio">Peña La Tranka</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">San Rafael</span> <span class="burbuja-nucleo">Peña</span></div>
+<div class="direccion-comercio">Peña festiva de San Rafael.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="pena las montanas san rafael pena pena festiva de san rafael.">
+<div class="info-comercio"><div class="nombre-comercio">Peña Las Montañas</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">San Rafael</span> <span class="burbuja-nucleo">Peña</span></div>
+<div class="direccion-comercio">Peña festiva de San Rafael.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="panda el paraguas san rafael panda panda festiva de san rafael.">
+<div class="info-comercio"><div class="nombre-comercio">Panda El Paraguas</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">San Rafael</span> <span class="burbuja-nucleo">Panda</span></div>
+<div class="direccion-comercio">Panda festiva de San Rafael.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="pena la carga lena san rafael pena pena festiva de san rafael.">
+<div class="info-comercio"><div class="nombre-comercio">Peña La Carga Leña</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">San Rafael</span> <span class="burbuja-nucleo">Peña</span></div>
+<div class="direccion-comercio">Peña festiva de San Rafael.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="asociacion de amas de casa de san rafael san rafael asociacion actividades vecinales y concurso de gazpachos en fiestas.">
+<div class="info-comercio"><div class="nombre-comercio">Asociación de Amas de Casa de San Rafael</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">San Rafael</span> <span class="burbuja-nucleo">Asociación</span></div>
+<div class="direccion-comercio">Actividades vecinales y concurso de gazpachos en fiestas.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="escuela de dulzainas de san rafael san rafael asociacion cultural musica tradicional y pasacalles en fiestas del municipio.">
+<div class="info-comercio"><div class="nombre-comercio">Escuela de Dulzainas de San Rafael</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">San Rafael</span> <span class="burbuja-nucleo">Asociación cultural</span></div>
+<div class="direccion-comercio">Música tradicional y pasacalles en fiestas del municipio.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="asociacion familiar san antonio la estacion asociacion familiar y cultural cultura para todas las generaciones; semana cultural de la estacion.">
+<div class="info-comercio"><div class="nombre-comercio">Asociación Familiar San Antonio</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">La Estación</span> <span class="burbuja-nucleo">Asociación familiar y cultural</span></div>
+<div class="direccion-comercio">Cultura para todas las generaciones; Semana Cultural de La Estación.</div><div class="direccion-comercio">📍 Plaza del Caño, s/n, 40400 La Estación de El Espinar</div>
+<div class="bloque-botones"><div class="btn-group"><a href="https://www.google.com/maps/search/?api=1&query=Asociaci%C3%B3n%20Familiar%20San%20Antonio%20Plaza%20del%20Ca%C3%B1o%2C%20s/n%2C%2040400%20La%20Estaci%C3%B3n%20de%20El%20Espinar" target="_blank" rel="noopener" class="btn btn-maps">📍 Ver en Maps</a><a href="https://www.instagram.com/asociacionfamiliarsanantonio/" target="_blank" rel="noopener" class="btn btn-instagram">📸 Instagram</a><a href="mailto:asociacionfamiliarsanantonio@yahoo.es" class="btn btn-email">📧 Email</a></div></div></div></div>
+<div class="tarjeta-comercio" data-search="ampa de la estacion de el espinar la estacion ampa asociacion de madres y padres del colegio de la estacion.">
+<div class="info-comercio"><div class="nombre-comercio">AMPA de La Estación de El Espinar</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">La Estación</span> <span class="burbuja-nucleo">AMPA</span></div>
+<div class="direccion-comercio">Asociación de madres y padres del colegio de La Estación.</div><div class="direccion-comercio">📍 Plaza del Caño, s/n, 40400 La Estación de El Espinar</div>
+<div class="bloque-botones"><div class="btn-group"><a href="tel:+34921188271" class="btn btn-llamar">📞 Llamar</a><a href="https://www.google.com/maps/search/?api=1&query=AMPA%20de%20La%20Estaci%C3%B3n%20de%20El%20Espinar%20Plaza%20del%20Ca%C3%B1o%2C%20s/n%2C%2040400%20La%20Estaci%C3%B3n%20de%20El%20Espinar" target="_blank" rel="noopener" class="btn btn-maps">📍 Ver en Maps</a><a href="mailto:40a10151@educa.jcyl.es" class="btn btn-email">📧 Email</a></div></div></div></div>
+<div class="tarjeta-comercio" data-search="pena la resistencia los angeles de san rafael pena pena festiva de los angeles de san rafael.">
+<div class="info-comercio"><div class="nombre-comercio">Peña La Resistencia</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">Los Ángeles de San Rafael</span> <span class="burbuja-nucleo">Peña</span></div>
+<div class="direccion-comercio">Peña festiva de Los Ángeles de San Rafael.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="pena el despipote los angeles de san rafael pena pena festiva de los angeles de san rafael.">
+<div class="info-comercio"><div class="nombre-comercio">Peña El Despipote</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">Los Ángeles de San Rafael</span> <span class="burbuja-nucleo">Peña</span></div>
+<div class="direccion-comercio">Peña festiva de Los Ángeles de San Rafael.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="pena en 3 cilindros los angeles de san rafael pena pena festiva de los angeles de san rafael.">
+<div class="info-comercio"><div class="nombre-comercio">Peña En 3 Cilindros</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">Los Ángeles de San Rafael</span> <span class="burbuja-nucleo">Peña</span></div>
+<div class="direccion-comercio">Peña festiva de Los Ángeles de San Rafael.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="pena la juerga los angeles de san rafael pena pena festiva de los angeles de san rafael.">
+<div class="info-comercio"><div class="nombre-comercio">Peña La Juerga</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">Los Ángeles de San Rafael</span> <span class="burbuja-nucleo">Peña</span></div>
+<div class="direccion-comercio">Peña festiva de Los Ángeles de San Rafael.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="pena los plas los angeles de san rafael pena pena festiva de los angeles de san rafael.">
+<div class="info-comercio"><div class="nombre-comercio">Peña Los Plas</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">Los Ángeles de San Rafael</span> <span class="burbuja-nucleo">Peña</span></div>
+<div class="direccion-comercio">Peña festiva de Los Ángeles de San Rafael.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+<div class="tarjeta-comercio" data-search="pena akelarre los angeles de san rafael pena pena festiva de los angeles de san rafael.">
+<div class="info-comercio"><div class="nombre-comercio">Peña Akelarre</div>
+<div class="contenedor-burbujas"><span class="burbuja-nucleo">Los Ángeles de San Rafael</span> <span class="burbuja-nucleo">Peña</span></div>
+<div class="direccion-comercio">Peña festiva de Los Ángeles de San Rafael.</div>
+<div class="bloque-botones"><div class="btn-group"></div></div></div></div>
+        </div>
+        <div class="disclaimer-box">
+            <strong>Nota:</strong> Esta información se facilita como servicio a los ciudadanos. Los datos han sido recopilados de fuentes públicas. Si observa algún error o desea actualizar su información, por favor póngase en contacto con nosotros.
+        </div>
+    <div class="titulo-bloque">Mapa</div><p style="text-align:center"><a class="btn btn-maps" href="mapa.html?sector=asociaciones">🗺️ Ver en el mapa de InfoEspinar</a></p></main>
+    <footer class="footer">
+        <p>© 2026 InfoEspinar. Todos los derechos reservados.</p>
+    <p>Contacto: <a href="mailto:infoespinaroficial@gmail.com">infoespinaroficial@gmail.com</a></p>
+</footer>
+<script src="infoespinar-tema.js?v=20261218c" defer></script>
+</body>
+</html>
