@@ -109,7 +109,7 @@
             margin-bottom: 8px;
         }
 
-        .grupo-campo input {
+        .grupo-campo input, .grupo-campo textarea {
             width: 100%;
             padding: 11px 14px;
             border: 1px solid #94a3b8;
@@ -119,13 +119,12 @@
             font-size: 15px;
             color: #334155;
         }
-        .grupo-campo input:focus {
+        .grupo-campo input:focus, .grupo-campo textarea:focus {
             border-color: #3b82f6;
             outline: none;
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
         }
 
-        #txtNombre { text-transform: uppercase; }
 
         .cuadrícula-sectores {
             display: grid;
@@ -229,6 +228,34 @@
 
         .fila-doble { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 
+        .ayuda-campo { font-size: 13px; color: var(--ie-card-muted, #64748b); margin-top: 6px; line-height: 1.45; }
+        .grupo-campo textarea { resize: vertical; min-height: 64px; }
+        .bloque-opcional {
+            border: 1px solid var(--ie-card-line, #e2e8f0);
+            border-radius: 10px;
+            padding: 4px 16px;
+            margin-bottom: 22px;
+            background: var(--ie-cards-bg, #f8fafc);
+        }
+        .bloque-opcional summary {
+            cursor: pointer; font-weight: 700; font-size: 15px;
+            padding: 12px 0; color: var(--ie-card-ink, #1e293b);
+        }
+        .bloque-opcional .grupo-campo:last-child { margin-bottom: 14px; }
+        .bloque-despues {
+            border: 1px solid var(--ie-card-line, #e2e8f0);
+            border-left: 4px solid #16a34a;
+            border-radius: 8px; padding: 14px 16px; margin-bottom: 22px;
+            font-size: 14px; line-height: 1.55; color: var(--ie-card-ink, #334155);
+            background: var(--ie-cards-bg, #f8fafc);
+        }
+        .pantalla-gracias { display: none; text-align: center; padding: 10px 0 4px; }
+        .pantalla-gracias h2 { font-size: 26px; margin-bottom: 10px; color: var(--ie-card-ink, #1e293b); }
+        .pantalla-gracias p { font-size: 15px; line-height: 1.55; margin-bottom: 14px; color: var(--ie-card-ink, #334155); }
+        .pantalla-gracias .bloque-oferta-web { display: block; text-align: center; }
+        .pantalla-gracias .btn-solicitar-web { text-decoration: none; }
+        .btn-otra { background: none; border: none; color: #3b82f6; font-weight: 700; cursor: pointer; font-size: 14px; margin-top: 16px; text-decoration: underline; }
+
         /* ── FOOTER ── */
         .footer {
             background-color: #1e293b;
@@ -266,14 +293,25 @@
     <main class="main-container">
         <div class="formulario-publicar" id="wrapper">
 
-            <h1 class="titulo-principal-form">INSCRIPCIÓN</h1>
-            <p class="subtitulo-form">LA INSCRIPCIÓN ES TOTALMENTE GRATUITA Y SE LLEVARÁ A CABO DESPUÉS DE UN PROCESO DE REVISIÓN</p>
+            <h1 class="titulo-principal-form">Aparece gratis en la guía de El Espinar</h1>
+            <p class="subtitulo-form">Dos minutos, sin compromiso. Solo te pedimos cinco cosas; el resto es opcional.</p>
 
             <form id="formAnuncio" onsubmit="enviar(event)">
 
                 <div class="grupo-campo">
-                    <label class="titulo-campo" for="txtNombre">Nombre de la Empresa o Comercio *</label>
-                    <input id="txtNombre" required placeholder="Ej: FONTANERÍA EL ESPINAR, PANADERÍA SAN RAFAEL..." oninput="this.value = this.value.toUpperCase()">
+                    <label class="titulo-campo">¿Qué quieres inscribir? *</label>
+                    <div class="linea-nucleos">
+                        <label class="opcion-seleccion"><input type="radio" name="tipo_insc" value="Negocio" checked> Negocio</label>
+                        <label class="opcion-seleccion"><input type="radio" name="tipo_insc" value="Asociación"> Asociación</label>
+                        <label class="opcion-seleccion"><input type="radio" name="tipo_insc" value="Peña"> Peña</label>
+                    </div>
+                    <label class="opcion-seleccion" style="margin-top:12px;"><input type="checkbox" id="chkCorreccion"> Ya aparezco en la guía y quiero corregir mis datos</label>
+                </div>
+
+                <div class="grupo-campo">
+                    <label class="titulo-campo" for="txtNombre">Nombre *</label>
+                    <input id="txtNombre" required placeholder="Ej: Fontanería El Espinar, Panadería San Rafael..." autocomplete="organization">
+                    <p class="ayuda-campo">Tal como quieres que aparezca en tu ficha.</p>
                 </div>
 
                 <div class="grupo-campo">
@@ -295,6 +333,11 @@
                         <label class="opcion-seleccion"><input type="checkbox" name="sector_opc" value="mascotas"> Mascotas 🐾</label>
                         <label class="opcion-seleccion"><input type="checkbox" name="sector_opc" value="artesanía-regalos"> Artesanía-Regalos 🎨</label>
                         <label class="opcion-seleccion" for="chkOtroSector"><input type="checkbox" name="sector_opc" value="eventos"> Eventos 🎉</label>
+                        <label class="opcion-seleccion"><input type="checkbox" name="sector_opc" value="alimentación"> Alimentación 🛒</label>
+                        <label class="opcion-seleccion"><input type="checkbox" name="sector_opc" value="comercio-tiendas"> Comercio y tiendas 🏪</label>
+                        <label class="opcion-seleccion"><input type="checkbox" name="sector_opc" value="servicios-profesionales"> Servicios profesionales 💼</label>
+                        <label class="opcion-seleccion"><input type="checkbox" name="sector_opc" value="asociaciones-peñas"> Asociaciones y peñas 🤝</label>
+                        <label class="opcion-seleccion"><input type="checkbox" name="sector_opc" value="taxis-transporte"> Taxis y transporte 🚕</label>
                         <div style="grid-column: span 2; margin-top: 4px;">
                             <label class="opcion-seleccion"><input type="checkbox" name="sector_opc" value="Otros" id="chkOtroSector" onchange="alternarSectorOtro(this)"> Otros (Especificar cuál abajo)</label>
                         </div>
@@ -308,7 +351,7 @@
                         <label class="opcion-seleccion"><input type="checkbox" name="lugar_opc" value="El Espinar"> El Espinar</label>
                         <label class="opcion-seleccion"><input type="checkbox" name="lugar_opc" value="San Rafael"> San Rafael</label>
                         <label class="opcion-seleccion"><input type="checkbox" name="lugar_opc" value="La Estación"> La Estación</label>
-                        <label class="opcion-seleccion" for="chkOtroLugar"><input type="checkbox" name="lugar_opc" value="LASR"> LASR</label>
+                        <label class="opcion-seleccion"><input type="checkbox" name="lugar_opc" value="Los Ángeles de San Rafael"> Los Ángeles de San Rafael</label>
                         <label class="opcion-seleccion"><input type="checkbox" name="lugar_opc" value="Otro" id="chkOtroLugar" onchange="alternarLugarOtro(this)"> Otro pueblo</label>
                     </div>
                     <input type="text" id="txtOtroLugar" class="campo-oculto" placeholder="Especifica qué pueblos (ej: Villacastín...)">
@@ -316,37 +359,62 @@
 
                 <div class="fila-doble">
                     <div class="grupo-campo">
-                        <label class="titulo-campo" for="txtTelefono">Teléfono Contacto *</label>
-                        <input id="txtTelefono" type="tel" required pattern="[0-9]{9}" maxlength="9" placeholder="Fijo o móvil de contacto">
+                        <label class="titulo-campo" for="txtTelefono">Teléfono de contacto *</label>
+                        <input id="txtTelefono" type="tel" required inputmode="tel" autocomplete="tel" placeholder="Ej: 612 34 56 78">
+                        <p class="ayuda-campo">Escríbelo como lo tengas en la agenda, con espacios o +34 si quieres.</p>
                     </div>
                     <div class="grupo-campo">
-                        <label class="titulo-campo" for="txtWhatsapp">WhatsApp (Opcional)</label>
-                        <input id="txtWhatsapp" type="tel" pattern="[0-9]{9}" maxlength="9" placeholder="Móvil para mensajes">
+                        <label class="titulo-campo" for="txtWhatsapp">WhatsApp (opcional)</label>
+                        <input id="txtWhatsapp" type="tel" inputmode="tel" placeholder="Móvil para mensajes">
+                        <label class="opcion-seleccion" style="margin-top:10px;"><input type="checkbox" id="chkWhatsappMismo" onchange="alternarWhatsappMismo(this)"> Es el mismo número</label>
                     </div>
                 </div>
 
-                <div class="fila-doble">
+                <details class="bloque-opcional">
+                    <summary>Mejora tu ficha (opcional)</summary>
                     <div class="grupo-campo">
-                        <label class="titulo-campo" for="txtDireccion">Dirección física (Opcional)</label>
-                        <input id="txtDireccion" placeholder="Ej: Calle Real Nº 14">
+                        <label class="titulo-campo" for="txtDescripcion">Descripción corta</label>
+                        <textarea id="txtDescripcion" maxlength="240" placeholder="Qué haces, en una frase. Ej: Panadería artesana con horno de leña desde 1980."></textarea>
+                    </div>
+                    <div class="fila-doble">
+                        <div class="grupo-campo">
+                            <label class="titulo-campo" for="txtDireccion">Dirección</label>
+                            <input id="txtDireccion" placeholder="Ej: Calle Real Nº 14" autocomplete="street-address">
+                        </div>
+                        <div class="grupo-campo">
+                            <label class="titulo-campo" for="txtEmail">Email</label>
+                            <input id="txtEmail" type="email" autocomplete="email" placeholder="Ej: info@tuweb.com">
+                            <p class="ayuda-campo">Solo para avisarte cuando tu ficha esté publicada.</p>
+                        </div>
+                    </div>
+                    <div class="fila-doble">
+                        <div class="grupo-campo">
+                            <label class="titulo-campo" for="txtInstagram">Instagram</label>
+                            <input id="txtInstagram" placeholder="Ej: @tunegocio">
+                        </div>
+                        <div class="grupo-campo">
+                            <label class="titulo-campo" for="txtFacebook">Facebook</label>
+                            <input id="txtFacebook" placeholder="Ej: facebook.com/tunegocio">
+                        </div>
+                    </div>
+                    <div class="fila-doble">
+                        <div class="grupo-campo">
+                            <label class="titulo-campo" for="txtHorario">Horario</label>
+                            <input id="txtHorario" placeholder="Ej: L-V 9-14 y 17-20, S 9-14">
+                        </div>
+                        <div class="grupo-campo">
+                            <label class="titulo-campo" for="txtWeb">Página web</label>
+                            <input id="txtWeb" type="text" inputmode="url" placeholder="Ej: miempresa.com (si no tienes, déjalo vacío)">
+                        </div>
                     </div>
                     <div class="grupo-campo">
-                        <label class="titulo-campo" for="txtEmail">Email de contacto</label>
-                        <input id="txtEmail" type="email" placeholder="Ej: info@tuweb.com">
+                        <label class="titulo-campo" for="txtFoto">Foto o logo (enlace)</label>
+                        <input id="txtFoto" type="text" inputmode="url" placeholder="Enlace a una foto o logo, si tienes uno a mano">
                     </div>
-                </div>
+                </details>
 
-                <div class="grupo-campo">
-                    <label class="titulo-campo">¿Dispone tu negocio de Página Web? *</label>
-                    <div class="linea-nucleos" style="padding: 10px 16px; gap: 40px;">
-                        <label class="opcion-seleccion"><input type="radio" name="tiene_web" value="si" onclick="evaluarWeb(this)" checked> Sí, tengo</label>
-                        <label class="opcion-seleccion" for="txtWeb"><input type="radio" name="tiene_web" value="no" onclick="evaluarWeb(this)"> No tengo</label>
-                    </div>
-                    <input type="url" id="txtWeb" style="display: block; margin-top: 10px;" required placeholder="Introduce la dirección de tu web (ej: https://miempresa.com)">
-                    <div id="ofertaWeb" class="bloque-oferta-web">
-                        <p>💡 <strong>¿Te gustaría tener tu propia presencia online?</strong> Desde <strong>infoespinar.com</strong> podemos diseñar una página web sencilla, rápida y muy económica con la información clave de tu negocio para que los vecinos te localicen inmediatamente de forma directa.</p>
-                        <button type="button" id="btnInteresWeb" class="btn-solicitar-web" onclick="solicitarInformacionWeb()">✨ Quiero una web, contáctame</button>
-                    </div>
+                <div class="bloque-despues">
+                    <strong>Qué pasa después:</strong> envías el formulario, revisamos los datos en pocos días y, si nos dejas tu email, te avisamos cuando tu ficha esté publicada. Sin compromiso y sin coste.
                 </div>
 
                 <div class="grupo-privacidad">
@@ -354,10 +422,20 @@
                     <label for="checkPrivacidad">He leído y acepto la <a href="https://www.infoespinar.com/privacidad" target="_blank">Política de Privacidad</a> y consiento que mis datos comerciales sean publicados en la web para que otros vecinos contacten conmigo.</label>
                 </div>
 
-                <button class="btn-enviar" id="btnPublicar">🚀 Enviar Inscripción</button>
+                <button class="btn-enviar" id="btnPublicar">Enviar para revisión</button>
             </form>
 
             <div id="status"></div>
+
+            <div class="pantalla-gracias" id="pantallaGracias">
+                <h2>¡Gracias! Ya lo tenemos 🎉</h2>
+                <p>Revisaremos tus datos en pocos días y, si nos has dejado tu email, te avisaremos cuando tu ficha esté publicada en InfoEspinar.</p>
+                <div class="bloque-oferta-web">
+                    <p>💡 <strong>¿Te gustaría tener tu propia página web?</strong> Desde <strong>infoespinar.com</strong> podemos diseñar una sencilla, rápida y muy económica con la información clave de tu negocio para que los vecinos te localicen directamente.</p>
+                    <a class="btn-solicitar-web" href="mailto:infoespinaroficial@gmail.com?subject=Quiero%20una%20web%20para%20mi%20negocio">✨ Quiero una web, contáctame</a>
+                </div>
+                <button type="button" class="btn-otra" onclick="otraInscripcion()">Enviar otra inscripción</button>
+            </div>
         </div>
     </main>
 
@@ -369,8 +447,6 @@
 
     <script>
     const urlScript = "https://script.google.com/macros/s/AKfycbzu9F8N6T1-EJGWrCnMmqL-AaAiHEjugavye5P5MmNEob1KNAePVG_nyFJYwlebhpIp/exec";
-
-    let solicitoDiseñoWeb = false;
 
     function alternarSectorOtro(checkbox) {
         const txtOtroSec = document.getElementById("txtOtroSector");
@@ -384,31 +460,25 @@
         txtOtroLug.required = checkbox.checked;
     }
 
-    function evaluarWeb(radio) {
-        const inputWeb = document.getElementById("txtWeb");
-        const bloqueOferta = document.getElementById("ofertaWeb");
-        const btnInteres = document.getElementById("btnInteresWeb");
-
-        if (radio.value === "si") {
-            inputWeb.style.display = "block";
-            inputWeb.required = true;
-            bloqueOferta.style.display = "none";
-        } else {
-            inputWeb.style.display = "none";
-            inputWeb.required = false;
-            inputWeb.value = "";
-            bloqueOferta.style.display = "block";
-            solicitoDiseñoWeb = false;
-            btnInteres.innerHTML = "✨ Quiero una web, contáctame";
-            btnInteres.className = "btn-solicitar-web";
-        }
+    function alternarWhatsappMismo(checkbox) {
+        const txtWhatsapp = document.getElementById("txtWhatsapp");
+        txtWhatsapp.disabled = checkbox.checked;
+        if (checkbox.checked) txtWhatsapp.value = "";
     }
 
-    function solicitarInformacionWeb() {
-        const btnInteres = document.getElementById("btnInteresWeb");
-        solicitoDiseñoWeb = true;
-        btnInteres.innerHTML = "✓ ¡Solicitado! Te informaremos";
-        btnInteres.className = "btn-solicitar-web solicitado";
+    // Acepta el teléfono tal como esté en la agenda: espacios, guiones, +34 o 0034.
+    function normalizarTelefono(valor) {
+        let digitos = (valor || "").replace(/\D/g, "");
+        if (digitos.startsWith("0034")) digitos = digitos.slice(4);
+        else if (digitos.startsWith("34") && digitos.length === 11) digitos = digitos.slice(2);
+        return digitos;
+    }
+
+    function otraInscripcion() {
+        document.getElementById("pantallaGracias").style.display = "none";
+        document.getElementById("formAnuncio").style.display = "block";
+        document.getElementById("status").innerHTML = "";
+        window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     async function enviar(e) {
@@ -431,7 +501,7 @@
 
         const chkLugares = document.querySelectorAll('input[name="lugar_opc"]:checked');
         if (chkLugares.length === 0) {
-            alert("Por favor, marca al menos un núcleo donde trabajes.");
+            alert("Por favor, marca al menos un núcleo.");
             return;
         }
         let ubicaciones = [];
@@ -444,27 +514,68 @@
             }
         });
 
-        const tieneWebRadio = document.querySelector('input[name="tiene_web"]:checked').value;
-        let valorWebFinal = "No tiene";
-        if (tieneWebRadio === "si") {
-            valorWebFinal = document.getElementById("txtWeb").value;
+        const telefono = normalizarTelefono(document.getElementById("txtTelefono").value);
+        if (!/^[6789]\d{8}$/.test(telefono)) {
+            alert("Revisa el teléfono: debe tener 9 dígitos.");
+            document.getElementById("txtTelefono").focus();
+            return;
         }
+        let whatsapp = "";
+        if (document.getElementById("chkWhatsappMismo").checked) {
+            whatsapp = telefono;
+        } else if (document.getElementById("txtWhatsapp").value.trim() !== "") {
+            whatsapp = normalizarTelefono(document.getElementById("txtWhatsapp").value);
+            if (!/^[6789]\d{8}$/.test(whatsapp)) {
+                alert("Revisa el WhatsApp: debe tener 9 dígitos, o marca «Es el mismo número».");
+                document.getElementById("txtWhatsapp").focus();
+                return;
+            }
+        }
+
+        const tipo = document.querySelector('input[name="tipo_insc"]:checked').value;
+        const esCorreccion = document.getElementById("chkCorreccion").checked;
+        const descripcion = document.getElementById("txtDescripcion").value.trim();
+        const instagram = document.getElementById("txtInstagram").value.trim();
+        const facebook = document.getElementById("txtFacebook").value.trim();
+        const horario = document.getElementById("txtHorario").value.trim();
+        const foto = document.getElementById("txtFoto").value.trim();
+        let web = document.getElementById("txtWeb").value.trim();
+        if (web !== "" && !/^https?:\/\//i.test(web)) web = "https://" + web;
+
+        // El destino actual solo lee estos campos; los datos nuevos viajan
+        // también empaquetados en "direccion" para que no se pierda ninguno.
+        const extras = [];
+        extras.push("Tipo: " + tipo + (esCorreccion ? " (CORRECCIÓN DE DATOS)" : ""));
+        if (descripcion) extras.push("Descripción: " + descripcion);
+        if (instagram) extras.push("Instagram: " + instagram);
+        if (facebook) extras.push("Facebook: " + facebook);
+        if (horario) extras.push("Horario: " + horario);
+        if (foto) extras.push("Foto/logo: " + foto);
+        const direccionBase = document.getElementById("txtDireccion").value.trim();
+        const direccion = [direccionBase].concat(extras).filter(Boolean).join(" | ");
 
         const btn = document.getElementById("btnPublicar");
         const status = document.getElementById("status");
         btn.disabled = true;
-        status.innerHTML = "<div class='cargando'>Guardando datos comerciales...</div>";
+        status.innerHTML = "<div class='cargando'>Enviando…</div>";
 
         const payload = {
-            nombre:    document.getElementById("txtNombre").value.toUpperCase().trim(),
+            nombre:    document.getElementById("txtNombre").value.trim(),
             sector:    sectoresSeleccionados.join(", "),
             nucleo:    ubicaciones.join(", "),
-            direccion: document.getElementById("txtDireccion").value,
-            telefono:  document.getElementById("txtTelefono").value,
-            whatsapp:  document.getElementById("txtWhatsapp").value.trim(),
-            email:     document.getElementById("txtEmail").value,
-            web:       valorWebFinal,
-            solicita:  solicitoDiseñoWeb ? "SÍ" : "NO"
+            direccion: direccion,
+            telefono:  telefono,
+            whatsapp:  whatsapp,
+            email:     document.getElementById("txtEmail").value.trim(),
+            web:       web === "" ? "No tiene" : web,
+            solicita:  "NO",
+            tipo:      tipo,
+            correccion: esCorreccion ? "SÍ" : "NO",
+            descripcion: descripcion,
+            instagram: instagram,
+            facebook:  facebook,
+            horario:   horario,
+            foto:      foto
         };
 
         try {
@@ -472,13 +583,14 @@
             const r = await res.json();
 
             if (r.resultado === "ok") {
-                status.innerHTML = "<div style='color:#16a34a; text-align:center; font-weight:bold; padding:15px; font-size:15px;'>¡Inscripción enviada correctamente! Revisaremos los datos para incluir el negocio en InfoEspinar.</div>";
                 document.getElementById("formAnuncio").reset();
                 document.getElementById("txtOtroLugar").style.display = "none";
                 document.getElementById("txtOtroSector").style.display = "none";
-                document.getElementById("txtWeb").style.display = "block";
-                document.getElementById("ofertaWeb").style.display = "none";
-                solicitoDiseñoWeb = false;
+                document.getElementById("txtWhatsapp").disabled = false;
+                document.getElementById("formAnuncio").style.display = "none";
+                status.innerHTML = "";
+                document.getElementById("pantallaGracias").style.display = "block";
+                window.scrollTo({ top: 0, behavior: "smooth" });
             } else {
                 status.innerHTML = "<div class='cargando' style='color:#dc2626;'>Hubo un error al guardar los datos. Inténtalo de nuevo.</div>";
             }
