@@ -1303,3 +1303,35 @@ body.ie-home .ie-theme-toggle-home{
   body.ie-home .header{padding-bottom:26px}
   body.ie-home .ie-theme-toggle-home{top:30px;right:16px}
 }
+
+/* ============================================================
+   19/12/2026 · Botón de email amarillo y bordes de tarjeta
+   más variados (petición de José).
+   Email: amarillo básico con texto oscuro, legible igual en
+   claro y en oscuro (sobre fondo oscuro el amarillo resalta
+   y el texto casi negro mantiene el contraste).
+   Bordes: paleta básica de 10 colores en orden mezclado para
+   que las tarjetas vecinas no repitan tono; se repite cada
+   10. Taxi conserva su color identificativo propio.
+   ============================================================ */
+:root{--ie-btn-email:#FACC15;--ie-btn-email-line:#EAB308}
+.ie-btn-email,
+body.ie-seccion .btn-email,body.ie-seccion .btn-mail,
+body.ie-fase3 .btn-email,body.ie-fase3 .btn-mail{
+  background:#FACC15;color:#1C1917;border-color:#EAB308;
+}
+.ie-btn-email:hover,
+body.ie-seccion .btn-email:hover,body.ie-seccion .btn-mail:hover,
+body.ie-fase3 .btn-email:hover,body.ie-fase3 .btn-mail:hover{
+  background:#FDE047;color:#1C1917;filter:none;
+}
+body.ie-seccion:not(.ie-taxi) .grid-comercios > .tarjeta-comercio:nth-child(10n+1){border-top-color:#16A34A}
+body.ie-seccion:not(.ie-taxi) .grid-comercios > .tarjeta-comercio:nth-child(10n+2){border-top-color:#7C3AED}
+body.ie-seccion:not(.ie-taxi) .grid-comercios > .tarjeta-comercio:nth-child(10n+3){border-top-color:#F59E0B}
+body.ie-seccion:not(.ie-taxi) .grid-comercios > .tarjeta-comercio:nth-child(10n+4){border-top-color:#2563EB}
+body.ie-seccion:not(.ie-taxi) .grid-comercios > .tarjeta-comercio:nth-child(10n+5){border-top-color:#DB2777}
+body.ie-seccion:not(.ie-taxi) .grid-comercios > .tarjeta-comercio:nth-child(10n+6){border-top-color:#0D9488}
+body.ie-seccion:not(.ie-taxi) .grid-comercios > .tarjeta-comercio:nth-child(10n+7){border-top-color:#DC2626}
+body.ie-seccion:not(.ie-taxi) .grid-comercios > .tarjeta-comercio:nth-child(10n+8){border-top-color:#0891B2}
+body.ie-seccion:not(.ie-taxi) .grid-comercios > .tarjeta-comercio:nth-child(10n+9){border-top-color:#EA580C}
+body.ie-seccion:not(.ie-taxi) .grid-comercios > .tarjeta-comercio:nth-child(10n+10){border-top-color:#65A30D}
