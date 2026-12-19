@@ -105,7 +105,7 @@
 <script src="infoespinar-tema.js?v=20261218c" defer></script>
 <script type="module">
 import { auth, appFirebase, observeSession, endSession, accountToken } from "./infoespinar-cuenta.js?v=20261218b";
-import { getFirestore, collection, query, where, limit, getDocs, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, query, where, limit, getDocs, doc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { signInWithPopup, GoogleAuthProvider, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 const estado=document.getElementById("cuentaEstado");
 const grid=document.getElementById("cuentaGrid");
@@ -303,7 +303,18 @@ observeSession(account=>{
     : "Sesión iniciada como <strong></strong>. Verifica tu correo en el foro para gestionar publicaciones con la cuenta.";
   estado.querySelector("strong").textContent=account.email||"vecino de InfoEspinar";
   actions.append(action("Mi perfil","foro.html?volver=cuenta.html#mi-perfil"));
-  if(!account.emailVerified)actions.append(action("Verificar mi correo","foro.html?volver=cuenta.html#mi-perfil",true));
+  if(!account.emailVerified)actions.append(action("Verificar mi correo y elegir nombre de usuario","foro.html?volver=cuenta.html#mi-perfil",true));
+  else {
+    const uid=account.uid;
+    getDoc(doc(getFirestore(appFirebase),"users",uid)).then(snap=>{
+      const nombre=String(snap.data()?.username||"").trim();
+      if(auth.currentUser?.uid!==uid)return;
+      if(!nombre||nombre.toLowerCase()==="usuario"){
+        note.textContent="Te falta elegir tu nombre de usuario del foro.";
+        actions.prepend(action("Elige tu nombre de usuario","foro.html?volver=cuenta.html#mi-perfil",true));
+      }
+    }).catch(()=>{});
+  }
   const out=document.createElement("button");out.type="button";out.textContent="Cerrar sesión";
   out.onclick=async()=>{out.disabled=true;try{await endSession()}catch{out.disabled=false;note.textContent="No se pudo cerrar sesión. Inténtalo de nuevo."}};
   actions.append(out);

@@ -590,8 +590,11 @@ function fmt(fecha) {
   });
 }
 
+function usernameGenerico(nombre) {
+  return String(nombre || "").trim().toLowerCase() === "usuario";
+}
 function obtenerNombreVisible() {
-  if (profile && profile.username) return profile.username;
+  if (profile && profile.username && !usernameGenerico(profile.username)) return profile.username;
   return "Usuario";
 }
 
@@ -927,6 +930,7 @@ onAuthStateChanged(auth, async currentUser => {
 
   if (user) {
     try {
+      try { await user.reload(); user = auth.currentUser; } catch (e) { /* sesión ya válida */ }
       const datos = await asegurarPerfil(user);
       if(currentUser!==auth.currentUser)return;
       profile = datos;
@@ -941,7 +945,7 @@ onAuthStateChanged(auth, async currentUser => {
 });
 
 function necesitaUsername() {
-  return Boolean(user && user.emailVerified && (!profile || !profile.username || !profile.username.trim()));
+  return Boolean(user && user.emailVerified && (!profile || !profile.username || !profile.username.trim() || usernameGenerico(profile.username)));
 }
 
 function renderSession() {
@@ -953,14 +957,14 @@ function renderSession() {
     return;
   }
 
-  const nombreCuenta = (profile?.username || profile?.name || user.displayName || user.email?.split("@")[0] || "Mi cuenta").trim() || "Mi cuenta";
+  const nombreCuenta = necesitaUsername() ? "Elige tu nombre de usuario" : ((profile?.username || profile?.name || user.displayName || user.email?.split("@")[0] || "Mi cuenta").trim() || "Mi cuenta");
   contenedor.innerHTML = `
     <button class="sec" type="button" id="myAccount" title="Mi cuenta: ${esc(nombreCuenta)}" aria-label="Mi cuenta: ${esc(nombreCuenta)}">${esc(nombreCuenta)}</button>
     ${isMod ? '<button class="sec" id="moderation">Moderación</button>' : ""}
 
   `;
 
-  $("#myAccount").onclick = () => { location.href = "cuenta.html"; };
+  $("#myAccount").onclick = () => { if (necesitaUsername()) { location.hash = "#mi-perfil"; } else { location.href = "cuenta.html"; } };
   if ($("#moderation")) $("#moderation").onclick = () => { vecino=false;renderSession();location.hash = "#moderacion"; };
   if(vecino)$("#moderation").textContent="Salir de vista vecinal";
   if(profile?.retired)contenedor.insertAdjacentHTML("beforeend",'<p class="err">Baja incompleta. Finalízala en Mi perfil.</p>');
@@ -1001,6 +1005,10 @@ function bindUsername() {
     const raw = $("#usernameInput").value.trim();
     const errorEl = $("#usernameError");
 
+    if (usernameGenerico(raw)) {
+      errorEl.innerHTML = '<p class="err">Elige un nombre propio, no vale «usuario».</p>';
+      return;
+    }
     if (!/^[a-zA-Z0-9._-]{3,24}$/.test(raw)) {
       errorEl.innerHTML = '<p class="err">Usa entre 3 y 24 caracteres válidos (letras, números, ., _, -).</p>';
       return;
@@ -1020,7 +1028,7 @@ function bindUsername() {
         const ps = await tx.get(pr);
         if (!ps.exists()) throw new Error("No se ha creado tu perfil. Vuelve a iniciar sesión.");
         if (ns.exists() && ns.data().uid !== uid) throw new Error("Ese nombre ya está en uso.");
-        if (ps.data().usernameLower && ps.data().usernameLower !== lower) throw new Error("El nombre ya está registrado.");
+        if (ps.data().usernameLower && ps.data().usernameLower !== lower && ps.data().usernameLower !== "usuario") throw new Error("El nombre ya está registrado.");
         tx.set(nr, {uid, username:raw});
         tx.update(pr, {username:raw, usernameLower:lower, name:"", updatedAt:serverTimestamp()});
       });
@@ -1123,7 +1131,7 @@ function bindAuth() {
       }
       try {
         await sendEmailVerification(credencial.user);
-        alert("Cuenta creada. Te hemos enviado un correo para verificarla. Mira también en spam o promociones.");
+        alert("Cuenta creada. Te hemos enviado un correo para verificarla. Mira también en spam o promociones. Al verificarlo, el foro te pedirá elegir tu nombre de usuario.");
       } catch (error) {
         alert("Tu cuenta ya está creada, pero no se pudo enviar el correo de verificación. Pulsa «Reenviar correo» en la pantalla siguiente.");
       }
@@ -1232,9 +1240,10 @@ function viewProfile() {
   const account = user;
   const password = account.providerData.some(p => p.providerId === "password");
   const providers = account.providerData.map(p => ({"google.com":"Google","password":"Correo electrónico"}[p.providerId])).filter(Boolean).join(", ");
-  $("#app").innerHTML = `<button class="sec" id="profileBack">← Volver a los temas</button><section class="card profile-card"><h2>Mi perfil</h2><p class="hint">Estos datos de acceso solo se muestran en tu área personal.</p><label for="newTitle">Nombre de usuario</label><p><strong>@${esc(obtenerNombreVisible())}</strong></p><p class="hint">El nombre registrado es permanente para evitar confusiones entre vecinos.</p><label>Correo electrónico</label><p class="profile-email">${esc(account.email || "No disponible")}</p><label>Métodos de acceso</label><p>${esc(providers || "No disponible")}</p><div class="row"><button id="profileTopics">Mis temas</button>${password && account.email ? '<button class="sec" id="profilePassword">Cambiar contraseña</button>' : ''}</div><p id="profileStatus" role="status" class="hint"></p></section>${necesitaUsername() ? usernameBox() : ""}`;
+  $("#app").innerHTML = `<button class="sec" id="profileBack">← Volver a los temas</button><section class="card profile-card"><h2>Mi perfil</h2><p class="hint">Estos datos de acceso solo se muestran en tu área personal.</p><label for="newTitle">Nombre de usuario</label><p><strong>${necesitaUsername() || !user.emailVerified && (!profile?.username || usernameGenerico(profile.username)) ? "Sin nombre elegido todavía" : "@" + esc(obtenerNombreVisible())}</strong></p><p class="hint">El nombre registrado es permanente para evitar confusiones entre vecinos.</p><label>Correo electrónico</label><p class="profile-email">${esc(account.email || "No disponible")}</p><label>Métodos de acceso</label><p>${esc(providers || "No disponible")}</p><div class="row"><button id="profileTopics">Mis temas</button>${password && account.email ? '<button class="sec" id="profilePassword">Cambiar contraseña</button>' : ''}</div><p id="profileStatus" role="status" class="hint"></p></section>${!user.emailVerified ? verifyBox() : ""}${necesitaUsername() ? usernameBox() : ""}`;
   $("#profileBack").onclick=()=>{location.hash=""};
   $("#profileTopics").onclick=()=>{location.hash="#autor-"+encodeURIComponent(account.uid)};
+  if(!user.emailVerified) bindVerify();
   if(necesitaUsername()) bindUsername();
   if(profile?.role==="user"){
     $("#profileStatus").insertAdjacentHTML("afterend",'<button class="link" id="removeAccount">Eliminar mi cuenta</button>');
