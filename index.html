@@ -189,8 +189,8 @@
         .agenda-color:hover { border-color: #d946ef; }
         .agenda-color .titulo-boton { color: #a21caf; font-size: clamp(14px, 2.8vw, 18px); line-height: 1.1; }
         .agenda-resumen { display: grid; gap: 2px; margin-top: 4px; color: #701a75; line-height: 1.25; }
-        .agenda-cuando { font-size: .73rem; font-weight: 900; }
-        .agenda-proximo { font-size: .82rem; font-weight: 750; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .agenda-cuando { font-size: .73rem; font-weight: 900; min-height: 1.25em; }
+        .agenda-proximo { font-size: .82rem; font-weight: 750; min-height: 2.5em; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
         /* Climas */
         .clima-soleado  { background-color: #fef9c3 !important; border-color: #fde047 !important; }
@@ -440,7 +440,7 @@
             <div style="min-width:0;flex:1;">
                 <span class="titulo-boton">CARTELERA</span>
                 <div class="agenda-resumen">
-                    <span class="agenda-cuando" id="agendaCuando" hidden></span>
+                    <span class="agenda-cuando" id="agendaCuando"></span>
                     <span class="agenda-proximo" id="agendaProximo">Planes y eventos</span>
                 </div>
             </div>
@@ -797,9 +797,8 @@ function csvToObjects(csv) {
     return result;
 }
 
-const fechaHoraAgenda = new Intl.DateTimeFormat('sv-SE', {
-    timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+const fechaMadridAgenda = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit'
 });
 
 function fechaAString(f) {
@@ -812,35 +811,71 @@ function horaAgenda(valor) {
     return `${partes[1].padStart(2,'0')}:${(partes[2] || '00').padStart(2,'0')}`;
 }
 
-function proximoEventoAgenda(rows, ahora = new Date()) {
-    const [hoy, horaActual] = fechaHoraAgenda.format(ahora).split(' ');
+function eventosParaAgenda(rows, ahora = new Date()) {
+    const hoy = fechaMadridAgenda.format(ahora);
     const candidatos = rows.filter(ev => (ev.aprobado || '').toLowerCase().trim() === 'ok')
         .map(ev => ({ ...ev, dia: parseFechaSheet(ev.fecha), horaVisible: horaAgenda(ev.hora) }))
         .filter(ev => ev.dia)
-        .map(ev => ({ ...ev, claveDia: fechaAString(ev.dia) }))
-        .filter(ev => ev.claveDia > hoy || (ev.claveDia === hoy && (!ev.horaVisible || ev.horaVisible >= horaActual)))
+        .map(ev => ({ ...ev, claveDia: fechaAString(ev.dia), hoy }))
+        .filter(ev => ev.claveDia >= hoy)
         .sort((a,b) => a.claveDia.localeCompare(b.claveDia)
             || (a.horaVisible || '99:99').localeCompare(b.horaVisible || '99:99'));
-    return candidatos.length ? { ...candidatos[0], hoy } : null;
+
+    const fechaMostrada = candidatos[0]?.claveDia;
+    const vistos = new Set();
+    return candidatos.filter(ev => {
+        if (ev.claveDia !== fechaMostrada) return false;
+        const clave = JSON.stringify([ev.titulo, ev.lugar, ev.horaVisible]);
+        if (vistos.has(clave)) return false;
+        vistos.add(clave);
+        return true;
+    });
+}
+
+function mostrarEventoAgenda(ev) {
+    const cuando = document.getElementById('agendaCuando');
+    const lugar = /^LASR$/i.test(ev.lugar || '') ? 'Los Ángeles de San Rafael'
+        : (ev.lugar || '').toLocaleLowerCase('es').replace(/(^|\s)\p{L}/gu, l => l.toLocaleUpperCase('es'));
+    const titulo = ev.titulo.split(' · ')[0];
+    const tituloVisible = titulo === titulo.toLocaleUpperCase('es')
+        ? titulo.charAt(0) + titulo.slice(1).toLocaleLowerCase('es') : titulo;
+    const coincide = lugar && tituloVisible.toLocaleLowerCase('es').includes(lugar.toLocaleLowerCase('es'));
+    const fecha = ev.claveDia === ev.hoy ? 'Hoy' : [ev.dia.getDate(), MESES_CORTO[ev.dia.getMonth()]].join(' ');
+    cuando.textContent = [fecha, ev.horaVisible].filter(Boolean).join(' · ');
+    document.getElementById('agendaProximo').textContent = [tituloVisible, !coincide && lugar].filter(Boolean).join(' · ');
+}
+
+function iniciarRotacionAgenda(eventos) {
+    if (!eventos.length) return;
+    let indice = 0;
+    mostrarEventoAgenda(eventos[indice]);
+    if (eventos.length < 2) return;
+
+    const enlace = document.getElementById('agendaProximo').closest('a');
+    const reducir = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let temporizador = null;
+    const actualizarRotacion = () => {
+        if (temporizador !== null) clearInterval(temporizador);
+        temporizador = null;
+        if (reducir.matches || document.hidden || enlace.matches(':hover, :focus-within')) return;
+        temporizador = setInterval(() => {
+            indice = (indice + 1) % eventos.length;
+            mostrarEventoAgenda(eventos[indice]);
+        }, 3000);
+    };
+    for (const evento of ['mouseenter', 'mouseleave', 'focusin', 'focusout']) {
+        enlace.addEventListener(evento, () => queueMicrotask(actualizarRotacion));
+    }
+    document.addEventListener('visibilitychange', actualizarRotacion);
+    reducir.addEventListener?.('change', actualizarRotacion);
+    actualizarRotacion();
 }
 
 async function cargarAgendaSheet() {
     try {
         const res = await fetch(SHEET_CSV_URL);
         if (!res.ok) return;
-        const ev = proximoEventoAgenda(csvToObjects(await res.text()));
-        if (!ev) return;
-        const cuando = document.getElementById('agendaCuando');
-        const fecha = ev.claveDia === ev.hoy ? 'Hoy' : `${ev.dia.getDate()} ${MESES_CORTO[ev.dia.getMonth()]}`;
-        cuando.textContent = [fecha, ev.horaVisible].filter(Boolean).join(' · ');
-        cuando.hidden = false;
-        const lugar = /^LASR$/i.test(ev.lugar || '') ? 'Los Ángeles de San Rafael'
-            : (ev.lugar || '').toLocaleLowerCase('es').replace(/(^|\s)\p{L}/gu, l => l.toLocaleUpperCase('es'));
-        const titulo = ev.titulo.split(' · ')[0];
-        const tituloVisible = titulo === titulo.toLocaleUpperCase('es')
-            ? titulo.charAt(0) + titulo.slice(1).toLocaleLowerCase('es') : titulo;
-        const coincide = lugar && tituloVisible.toLocaleLowerCase('es').includes(lugar.toLocaleLowerCase('es'));
-        document.getElementById('agendaProximo').textContent = [tituloVisible, !coincide && lugar].filter(Boolean).join(' · ');
+        iniciarRotacionAgenda(eventosParaAgenda(csvToObjects(await res.text())));
     } catch (e) {
         // La entrada a Cartelera sigue disponible sin el resumen.
     }
