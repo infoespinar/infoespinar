@@ -629,7 +629,11 @@ function errText(error, metodo) {
     "auth/weak-password": "La contraseña debe tener al menos 6 caracteres.",
     "auth/invalid-email": "El correo electrónico no es válido.",
     "auth/popup-closed-by-user": "Has cerrado la ventana de inicio de sesión.",
-    "auth/popup-blocked": "El navegador ha bloqueado la ventana emergente. Permite las ventanas emergentes e inténtalo de nuevo.",
+    "auth/popup-blocked": "El navegador ha bloqueado la ventana emergente. Permite las ventanas emergentes o abre InfoEspinar en Chrome o Safari e inténtalo de nuevo.",
+    "auth/cancelled-popup-request": "Ya hay una ventana de acceso abierta. Termina en esa ventana o ciérrala y vuelve a intentarlo.",
+    "auth/operation-not-supported-in-this-environment": "Este navegador no permite entrar con Google. Abre InfoEspinar en Chrome o Safari, no desde Instagram o Facebook, o regístrate con tu correo.",
+    "auth/internal-error": "Google no ha podido completar el acceso en este navegador. Abre InfoEspinar en Chrome o Safari o regístrate con tu correo.",
+    "auth/user-disabled": "Esta cuenta está desactivada. Escribe a infoespinaroficial@gmail.com para que lo revisemos.",
     "auth/account-exists-with-different-credential": "Ya existe una cuenta con ese correo. Prueba a entrar con el método que utilizaste anteriormente.",
     "auth/operation-not-allowed": "Este método de acceso todavía no está habilitado en Firebase.",
     "auth/unauthorized-domain": "Este dominio no está autorizado en Firebase Authentication.",
@@ -899,6 +903,22 @@ function topicHtml(t){
 }
 
 let pageEvents=new AbortController();
+async function asegurarPerfil(actual) {
+  const ref = doc(db, "users", actual.uid);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) {
+    await setDoc(ref, {
+      role: "user",
+      username: "",
+      usernameLower: "",
+      name: "",
+      createdAt: serverTimestamp()
+    });
+    const fresh = await getDoc(ref);
+    return fresh.exists() ? fresh.data() : { role: "user", username: "" };
+  }
+  return snap.data();
+}
 onAuthStateChanged(auth, async currentUser => {
   reacted.clear();reading.clear();
   vecino=false; user = currentUser;
@@ -907,24 +927,10 @@ onAuthStateChanged(auth, async currentUser => {
 
   if (user) {
     try {
-      const ref = doc(db, "users", user.uid);
-      const snap = await getDoc(ref);
+      const datos = await asegurarPerfil(user);
       if(currentUser!==auth.currentUser)return;
-
-      if (snap.exists()) {
-        profile = snap.data();
-        isMod = ["mod","admin"].includes(profile.role) && user.emailVerified;
-      } else {
-        await setDoc(ref, {
-          role: "user",
-          username: "",
-          usernameLower: "",
-          name: "",
-          createdAt: serverTimestamp()
-        });
-        const fresh = await getDoc(ref);
-        profile = fresh.exists() ? fresh.data() : { role: "user", username: "" };
-      }
+      profile = datos;
+      isMod = ["mod","admin"].includes(profile.role) && user.emailVerified;
     } catch (error) {
       console.error("Error comprobando el usuario:", error);
     }
@@ -1006,6 +1012,7 @@ function bindUsername() {
 
     try {
       const uid = user.uid;
+      profile = await asegurarPerfil(user);
       await runTransaction(db, async tx => {
         const nr = doc(db, "usernames", lower);
         const pr = doc(db, "users", uid);
@@ -1041,6 +1048,7 @@ function authBox() {
       <div class="auth-buttons">
         <button id="g">Continuar con Google</button>
       </div>
+      ${/Instagram|FBAN|FBAV|FB_IAB/i.test(navigator.userAgent) ? '<p class="hint">Estás dentro de Instagram o Facebook y Google suele bloquear el acceso ahí. Abre InfoEspinar en Chrome o Safari, o regístrate con tu correo aquí abajo.</p>' : ""}
 
       <div class="auth-separator">O CON TU CORREO</div>
 
@@ -1051,6 +1059,7 @@ function authBox() {
 
       <label for="password">Contraseña</label>
       <input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña">
+      <p class="hint">Si creas una cuenta nueva, la contraseña debe tener al menos 6 caracteres y te enviaremos un correo para verificarla.</p>
 
       <div class="row" style="margin-top:10px">
         <button id="login">Entrar</button>
@@ -1105,12 +1114,18 @@ function bindAuth() {
         return;
       }
 
+      let credencial;
       try {
-        const credencial = await createUserWithEmailAndPassword(auth, correo, password);
-        await sendEmailVerification(credencial.user);
-        alert("Cuenta creada. Te hemos enviado un correo para verificarla.");
+        credencial = await createUserWithEmailAndPassword(auth, correo, password);
       } catch (error) {
         mostrarError("#authError", error);
+        return;
+      }
+      try {
+        await sendEmailVerification(credencial.user);
+        alert("Cuenta creada. Te hemos enviado un correo para verificarla. Mira también en spam o promociones.");
+      } catch (error) {
+        alert("Tu cuenta ya está creada, pero no se pudo enviar el correo de verificación. Pulsa «Reenviar correo» en la pantalla siguiente.");
       }
     };
   }
@@ -1138,10 +1153,14 @@ function bindAuth() {
 }
 
 async function ejecutarAuth(metodo, accion) {
+  const botones = ["#g", "#login", "#signup"].map(s => $(s)).filter(Boolean);
+  botones.forEach(b => { b.disabled = true; });
   try {
     await accion();
   } catch (error) {
     mostrarError("#authError", error, metodo);
+  } finally {
+    botones.forEach(b => { if (b.isConnected) b.disabled = false; });
   }
 }
 
@@ -1156,7 +1175,8 @@ function verifyBox() {
 
       <p class="auth-intro">
         Para participar en el foro necesitamos que verifiques tu dirección
-        de correo electrónico.
+        de correo electrónico. Si no ves el correo, mira en spam o promociones;
+        puede tardar unos minutos.
       </p>
 
       <div id="verifyError"></div>
@@ -1191,6 +1211,9 @@ function bindVerify() {
         await user.reload();
         await user.getIdToken(true);
         user = auth.currentUser;
+        if (user && user.emailVerified) {
+          try { profile = await asegurarPerfil(user); } catch (e) { console.error("Error creando el perfil:", e); }
+        }
         renderSession();
         route();
       } catch (error) {
