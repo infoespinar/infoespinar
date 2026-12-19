@@ -138,6 +138,9 @@ dialog .row{justify-content:center}
 .author-row{gap:12px;padding-bottom:14px}
 .thread-actions{padding-top:12px;margin-top:18px}
 @media(max-width:600px){.topic{padding:18px 16px 11px}.thread-original,.post-card{padding:18px 16px}.topic-meta .author-avatar,.author-row .author-avatar{width:36px;height:36px;flex-basis:36px}}
+/* Avatares tipo WhatsApp: iniciales con color propio estable por usuario. */
+.author-avatar{background:var(--avatar-bg,var(--green));color:#fff;font-weight:800;letter-spacing:.02em;text-transform:uppercase;user-select:none}
+.topic-meta .author-avatar,.author-row .author-avatar{box-shadow:0 0 0 2px var(--card),0 0 0 4px color-mix(in srgb,var(--avatar-bg,var(--green)) 55%,var(--card))}
 </style>
 <script>
 (()=>{const root=document.documentElement;const media=matchMedia('(prefers-color-scheme: dark)');let choice;try{choice=localStorage.getItem('ie-tema')||localStorage.getItem('infoespinar-theme')}catch{};function apply(){const dark=(choice|| (media.matches?'dark':'light'))==='dark';root.dataset.theme=dark?'dark':'light';const btn=document.getElementById('themeToggle');if(btn){btn.innerHTML=dark?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg>';btn.setAttribute('aria-label',dark?'Activar modo claro':'Activar modo oscuro');btn.title=dark?'Activar modo claro':'Activar modo oscuro';btn.setAttribute('aria-pressed',String(dark));}document.querySelector('meta[name="theme-color"]').content=dark?'#102c20':'#164b36';}apply();document.addEventListener('DOMContentLoaded',()=>{apply();document.getElementById('themeToggle').addEventListener('click',()=>{choice=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('ie-tema',choice)}catch{}apply()});});media.addEventListener?.('change',()=>{if(!choice)apply()});})();
@@ -447,14 +450,28 @@ function obtenerNombreVisible() {
   return "Usuario";
 }
 
+const COLORES_AVATAR = ["#176344", "#1d6fb8", "#7a2e5a", "#b45309", "#0e7c7b", "#5b4a8a", "#9c3d54", "#33691e", "#8a6d00", "#155fb5", "#a12a6e", "#0d7a68"];
+
+function avatarDe(nombre, authorId) {
+  const limpio = String(nombre || "Usuario").trim() || "Usuario";
+  const palabras = limpio.replace(/^@+/, "").split(/[\s._-]+/).filter(Boolean);
+  const iniciales = (palabras.length > 1
+    ? palabras[0].charAt(0) + palabras[1].charAt(0)
+    : (palabras[0] || "U").slice(0, 2)).toUpperCase() || "U";
+  const semilla = String(authorId || limpio.toLocaleLowerCase("es-ES"));
+  let hash = 0;
+  for (let i = 0; i < semilla.length; i++) hash = (hash * 31 + semilla.charCodeAt(i)) >>> 0;
+  return { iniciales, color: COLORES_AVATAR[hash % COLORES_AVATAR.length] };
+}
+
 function autorBoton(nombre, authorId) {
   const limpio = String(nombre || "Usuario").trim();
-  const inicial = limpio.charAt(0).toUpperCase() || "U";
+  const avatar = avatarDe(limpio, authorId);
   const param = authorId ? `autor-${encodeURIComponent(authorId)}` : `autor-nombre-${encodeURIComponent(limpio)}`;
 
   return `
     <button type="button" class="author-link" data-author-hash="${esc(param)}" title="Ver temas de ${esc(limpio)}">
-      <span class="author-avatar">${esc(inicial)}</span>
+      <span class="author-avatar" style="--avatar-bg:${avatar.color}" aria-hidden="true">${esc(avatar.iniciales)}</span>
       <span class="author-name">${esc(limpio)}</span>
     </button>
   `;
