@@ -117,13 +117,27 @@ dialog .row{justify-content:center}
 #zoneOptions label:has(:checked){background:var(--green-soft)}
 #zoneOptions input{width:19px;height:19px;flex:none;margin:0;accent-color:#24634e}
 @media(max-width:600px){#place{font-size:14px;padding:7px}}
-.mod-panel .row,.mod-panel article{margin:12px 0}.mod-panel button,.thread-actions button{white-space:normal}.mod-panel article{overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:16px}.mod-panel [aria-pressed=true]{outline:2px solid var(--green)}.mod-panel .reason{border-left:3px solid #d3a24e;background:var(--paper);padding:10px;margin:10px 0}.actions,.thread-actions{flex-wrap:wrap}.mod-panel h3{margin:8px 0}
+.mod-panel .row,.mod-panel article{margin:12px 0}.mod-panel button,.thread-actions button{white-space:normal}.mod-panel article{overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:16px}.mod-panel [aria-pressed=true]{outline:2px solid var(--green)}.mod-panel .reason{border-left:3px solid #d3a24e;background:var(--paper);padding:10px;margin:10px 0}.actions,.thread-actions{flex-wrap:wrap}.thread-actions .mod-actions{margin-left:auto;text-align:right;max-width:100%}.thread-actions .mod-actions .row{justify-content:flex-end}.mod-panel h3{margin:8px 0}
 .nucleo-chips{display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center}
 .nucleo-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--nc) 20%,var(--card));border:1px solid color-mix(in srgb,var(--nc) 55%,var(--card));border-radius:999px;padding:2px 9px;line-height:1.5;white-space:nowrap}
 .nucleo-chip::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--nc);flex:none}
 .topic .body.clamped{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .read-more{background:none;color:var(--green);font-weight:700;padding:6px 2px;min-height:36px;font-size:14px}
 .read-more:hover{text-decoration:underline;background:none}
+/* Posts con más aire: cabecera marcada y núcleo con presencia, sin recargar. */
+.topic{padding:22px 22px 14px;border-radius:20px;box-shadow:0 3px 14px color-mix(in srgb,var(--ink) 7%,transparent)}
+.topic-meta{gap:6px 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.topic-meta .author-link{gap:10px;padding:2px 6px 2px 2px;border-radius:999px}
+.topic-meta .author-avatar,.author-row .author-avatar{width:40px;height:40px;flex-basis:40px;font-size:1.05rem;box-shadow:0 0 0 2px var(--card),0 0 0 4px color-mix(in srgb,var(--green) 45%,var(--card))}
+.topic-meta .author-name,.author-row .author-name{font-weight:750;color:var(--ink)}
+.topic h2{margin:16px 0 8px}
+.topic .body{line-height:1.68}
+.nucleo-chip{font-size:12.5px;padding:4px 11px;background:color-mix(in srgb,var(--nc) 28%,var(--card));border-color:color-mix(in srgb,var(--nc) 70%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nc) 18%,transparent)}
+.nucleo-chip::before{width:9px;height:9px;box-shadow:0 0 0 3px color-mix(in srgb,var(--nc) 25%,transparent)}
+.thread-original,.post-card{padding:24px;box-shadow:0 3px 14px color-mix(in srgb,var(--ink) 7%,transparent)}
+.author-row{gap:12px;padding-bottom:14px}
+.thread-actions{padding-top:12px;margin-top:18px}
+@media(max-width:600px){.topic{padding:18px 16px 11px}.thread-original,.post-card{padding:18px 16px}.topic-meta .author-avatar,.author-row .author-avatar{width:36px;height:36px;flex-basis:36px}}
 </style>
 <script>
 (()=>{const root=document.documentElement;const media=matchMedia('(prefers-color-scheme: dark)');let choice;try{choice=localStorage.getItem('ie-tema')||localStorage.getItem('infoespinar-theme')}catch{};function apply(){const dark=(choice|| (media.matches?'dark':'light'))==='dark';root.dataset.theme=dark?'dark':'light';const btn=document.getElementById('themeToggle');if(btn){btn.innerHTML=dark?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg>';btn.setAttribute('aria-label',dark?'Activar modo claro':'Activar modo oscuro');btn.title=dark?'Activar modo claro':'Activar modo oscuro';btn.setAttribute('aria-pressed',String(dark));}document.querySelector('meta[name="theme-color"]').content=dark?'#102c20':'#164b36';}apply();document.addEventListener('DOMContentLoaded',()=>{apply();document.getElementById('themeToggle').addEventListener('click',()=>{choice=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('ie-tema',choice)}catch{}apply()});});media.addEventListener?.('change',()=>{if(!choice)apply()});})();
@@ -1586,10 +1600,11 @@ async function viewThread(id, focusId="", after=null) {
 
         <div class="thread-actions">
           ${user?.uid === tema.authorId && user.emailVerified ? '<button class="link" id="editThread">Editar tema</button>' : ""}
-          ${modActions(id,"",tema)}<button class="link" id="reportThread">Denunciar tema</button>
+          <button class="link" id="reportThread">Denunciar tema</button>
           ${user && (!isMod || vecino) && user.uid === tema.authorId
             ? '<button class="link" id="deleteThread">Eliminar tema</button>'
             : ""}
+          ${modActions(id,"",tema)}
         </div>
       </article>
 
@@ -1612,13 +1627,13 @@ async function viewThread(id, focusId="", after=null) {
 
               <div class="thread-actions">
                 <button class="link" data-copy="${esc(id+'/'+post.id)}">Copiar enlace</button>
-                ${modActions(id,post.id,post)}
                 ${puedeResponder?`<button class="link mention" data-name="${esc(autorPost)}">Responder</button>`:""}
                 ${user?.uid === post.authorId && user.emailVerified ? `<button class="link editPost" data-id="${esc(post.id)}">Editar</button>` : ""}
                 <button class="link reportPost" data-id="${esc(post.id)}">Denunciar</button>
                 ${user && (!isMod || vecino) && user.uid === post.authorId
                   ? `<button class="link deletePost" data-id="${esc(post.id)}">Eliminar</button>`
                   : ""}
+                ${modActions(id,post.id,post)}
               </div>
             </article>
           `;
@@ -1885,7 +1900,7 @@ function untilLabel(t){return t.toDate().getFullYear()>=9999?"Indefinida":fmt(t)
 function modActions(tid,pid,data){
  if(!isMod||vecino)return "";
  const names=pid?[]:[data.pin?"Desfijar":"Fijar",data.closed?"Reabrir":"Cerrar tema"];
- return '<details><summary>Moderar</summary><div class="row">'+[...names,"Ocultar","Papelera"].map(a=>`<button class="sec" data-moderate="${esc(a)}" data-tid="${esc(tid)}" data-pid="${esc(pid)}">${a}</button>`).join("")+'</div></details>';
+ return '<details class="mod-actions"><summary>Moderar</summary><div class="row">'+[...names,"Ocultar","Papelera"].map(a=>`<button class="sec" data-moderate="${esc(a)}" data-tid="${esc(tid)}" data-pid="${esc(pid)}">${a}</button>`).join("")+'</div></details>';
 }
 function contentRef(tid,pid){
  return pid?doc(db,"threads",tid,"posts",pid):doc(db,"threads",tid);
