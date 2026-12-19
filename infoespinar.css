@@ -41,9 +41,9 @@
   --acento:#123327;
 
   /* Botones de acción: fijos en todo el sitio */
-  --ie-btn-call:#B94A12;
-  --ie-btn-whatsapp:#159947;
-  --ie-btn-maps:#155FB5;
+  --ie-btn-call:#111111;
+  --ie-btn-whatsapp:#16A34A;
+  --ie-btn-maps:#1D4ED8;
   --ie-btn-maps-line:#BCD4F2;
   --ie-btn-instagram:#A12A6E;
   --ie-btn-instagram-line:#EFC3DA;
@@ -241,12 +241,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ie-focus);outline-o
 .ie-btn:hover{filter:brightness(1.07)}
 .ie-btn:active{transform:scale(.98)}
 .ie-btn-small{min-height:42px;padding:9px 13px;border-radius:11px;font-size:.88rem}
-.ie-btn-call{background:var(--ie-btn-call);color:#fff}
+.ie-btn-call{background:#111111;color:#fff;border-color:#374151}
 .ie-btn-whatsapp{background:var(--ie-btn-whatsapp);color:#fff}
-.ie-btn-maps{background:var(--ie-btn-outline-bg);color:var(--ie-btn-maps);border-color:var(--ie-btn-maps-line)}
-.ie-btn-instagram{background:var(--ie-btn-outline-bg);color:var(--ie-btn-instagram);border-color:var(--ie-btn-instagram-line)}
+.ie-btn-maps{background:#1D4ED8;color:#fff}
+.ie-btn-instagram{background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF);color:#fff}
 .ie-btn-web{background:var(--ie-btn-outline-bg);color:var(--ie-btn-web);border-color:var(--ie-btn-web-line)}
-.ie-btn-email{background:var(--ie-btn-outline-bg);color:var(--ie-btn-email);border-color:var(--ie-btn-email-line)}
+.ie-btn-email{background:#475569;color:#fff}
 
 /* ============================================================
    Portada (index.html) migrada en la fase 1.
@@ -502,24 +502,15 @@ body.ie-seccion .btn{
   font-family:var(--ie-font-body);font-weight:800;font-size:.92rem;
   text-decoration:none;cursor:pointer;
 }
-body.ie-seccion .btn-llamar{background:var(--ie-btn-call);color:#fff}
+body.ie-seccion .btn-llamar{background:#111111;color:#fff;border-color:#374151}
 body.ie-seccion .btn-whatsapp{background:var(--ie-btn-whatsapp);color:#fff}
-body.ie-seccion .btn-maps{
-  background:var(--ie-btn-outline-bg);color:var(--ie-btn-maps);
-  border-color:var(--ie-btn-maps-line);
-}
-body.ie-seccion .btn-instagram{
-  background:var(--ie-btn-outline-bg);color:var(--ie-btn-instagram);
-  border-color:var(--ie-btn-instagram-line);
-}
-body.ie-seccion .btn-email{
-  background:var(--ie-btn-outline-bg);color:var(--ie-btn-email);
-  border-color:var(--ie-btn-email-line);
-}
+body.ie-seccion .btn-maps{background:#1D4ED8;color:#fff}
+body.ie-seccion .btn-instagram{background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF);color:#fff}
+body.ie-seccion .btn-email,body.ie-seccion .btn-mail{background:#475569;color:#fff}
 body.ie-seccion .btn:hover{filter:brightness(1.07)}
 
 /* Taxi: cada tarjeta conserva su color identificativo en la
-   franja; el botón de llamar se unifica en terracota. */
+   franja; el botón de llamar se unifica en negro. */
 body.ie-taxi .tarjeta-comercio.borde-taxi-verde{border-top:7px solid #10b981}
 body.ie-taxi .tarjeta-comercio.borde-taxi-azul{border-top:7px solid #3b82f6}
 body.ie-taxi .tarjeta-comercio.borde-taxi-naranja{border-top:7px solid #f97316}
