@@ -187,17 +187,10 @@
         .texto-secundario { display: block; font-size: 12px; color: #64748b; }
         .agenda-color { background-color: #fae8ff; border-color: #f5d0fe; }
         .agenda-color:hover { border-color: #d946ef; }
-        .agenda-color .titulo-boton { color: #a21caf; }
-
-        /* Agenda ticker */
-        .agenda-ticker-wrap { position: relative; height: 1.3em; overflow: hidden; }
-        .agenda-ticker-item {
-            position: absolute; inset: 0;
-            font-size: 12px; font-weight: 700; color: #701a75;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-            line-height: 1.3em; opacity: 0; transition: opacity 0.5s ease;
-        }
-        .agenda-ticker-item.visible { opacity: 1; }
+        .agenda-color .titulo-boton { color: #a21caf; font-size: clamp(14px, 2.8vw, 18px); line-height: 1.1; }
+        .agenda-resumen { display: grid; gap: 2px; margin-top: 4px; color: #701a75; line-height: 1.25; }
+        .agenda-cuando { font-size: .73rem; font-weight: 900; }
+        .agenda-proximo { font-size: .82rem; font-weight: 750; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
         /* Climas */
         .clima-soleado  { background-color: #fef9c3 !important; border-color: #fde047 !important; }
@@ -445,9 +438,10 @@
         <a href="cartelera.html" class="enlace-util agenda-color">
             <div class="icono-wrap bg-morado">📅</div>
             <div style="min-width:0;flex:1;">
-                <span class="titulo-boton">CARTELERA DE EVENTOS</span>
-                <div class="agenda-ticker-wrap" id="agendaTickerWrap">
-                    <span class="agenda-ticker-item visible">Cargando...</span>
+                <span class="titulo-boton">CARTELERA</span>
+                <div class="agenda-resumen">
+                    <span class="agenda-cuando" id="agendaCuando" hidden></span>
+                    <span class="agenda-proximo" id="agendaProximo">Planes y eventos</span>
                 </div>
             </div>
         </a>
@@ -803,56 +797,52 @@ function csvToObjects(csv) {
     return result;
 }
 
-function iniciarTicker(textos) {
-    const wrap = document.getElementById('agendaTickerWrap');
-    if (textos.length === 0) {
-        wrap.innerHTML = '<span class="agenda-ticker-item visible">Ver Agenda</span>';
-        return;
-    }
-    wrap.innerHTML = '';
-    textos.forEach((t, i) => {
-        const span = document.createElement('span');
-        span.className = 'agenda-ticker-item' + (i === 0 ? ' visible' : '');
-        span.textContent = t;
-        wrap.appendChild(span);
-    });
-    if (textos.length === 1) return;
-    let idx = 0;
-    const items = wrap.querySelectorAll('.agenda-ticker-item');
-    setInterval(() => {
-        items[idx].classList.remove('visible');
-        idx = (idx + 1) % items.length;
-        items[idx].classList.add('visible');
-    }, 3000);
-}
+const fechaHoraAgenda = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+});
 
 function fechaAString(f) {
     return `${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,'0')}-${String(f.getDate()).padStart(2,'0')}`;
 }
 
+function horaAgenda(valor) {
+    const partes = (valor || '').trim().match(/^(\d{1,2})(?:[:.](\d{1,2}))?\s*h?$/i);
+    if (!partes || +partes[1] > 23 || +(partes[2] || 0) > 59) return '';
+    return `${partes[1].padStart(2,'0')}:${(partes[2] || '00').padStart(2,'0')}`;
+}
+
+function proximoEventoAgenda(rows, ahora = new Date()) {
+    const [hoy, horaActual] = fechaHoraAgenda.format(ahora).split(' ');
+    const candidatos = rows.filter(ev => (ev.aprobado || '').toLowerCase().trim() === 'ok')
+        .map(ev => ({ ...ev, dia: parseFechaSheet(ev.fecha), horaVisible: horaAgenda(ev.hora) }))
+        .filter(ev => ev.dia)
+        .map(ev => ({ ...ev, claveDia: fechaAString(ev.dia) }))
+        .filter(ev => ev.claveDia > hoy || (ev.claveDia === hoy && (!ev.horaVisible || ev.horaVisible >= horaActual)))
+        .sort((a,b) => a.claveDia.localeCompare(b.claveDia)
+            || (a.horaVisible || '99:99').localeCompare(b.horaVisible || '99:99'));
+    return candidatos.length ? { ...candidatos[0], hoy } : null;
+}
+
 async function cargarAgendaSheet() {
     try {
-        const res  = await fetch(SHEET_CSV_URL);
-        const csv  = await res.text();
-        const rows = csvToObjects(csv);
-        const hoy  = obtenerFechaLocal();
-        const todos = rows
-            .filter(ev => {
-                const f = parseFechaSheet(ev.fecha);
-                return f && fechaAString(f) >= hoy && (ev.aprobado || '').toLowerCase().trim() === 'ok';
-            })
-            .sort((a, b) => parseFechaSheet(a.fecha) - parseFechaSheet(b.fecha));
-        const fechaMasProxima = todos.length ? fechaAString(parseFechaSheet(todos[0].fecha)) : null;
-        const proximos = fechaMasProxima ? todos.filter(ev => fechaAString(parseFechaSheet(ev.fecha)) === fechaMasProxima) : [];
-        const textos = proximos.map(ev => {
-            const f = parseFechaSheet(ev.fecha);
-            const dia = String(f.getDate()).padStart(2, '0');
-            const mes = MESES_CORTO[f.getMonth()];
-            return `${dia} ${mes} · ${ev.titulo}`;
-        });
-        iniciarTicker(textos);
+        const res = await fetch(SHEET_CSV_URL);
+        if (!res.ok) return;
+        const ev = proximoEventoAgenda(csvToObjects(await res.text()));
+        if (!ev) return;
+        const cuando = document.getElementById('agendaCuando');
+        const fecha = ev.claveDia === ev.hoy ? 'Hoy' : `${ev.dia.getDate()} ${MESES_CORTO[ev.dia.getMonth()]}`;
+        cuando.textContent = [fecha, ev.horaVisible].filter(Boolean).join(' · ');
+        cuando.hidden = false;
+        const lugar = /^LASR$/i.test(ev.lugar || '') ? 'Los Ángeles de San Rafael'
+            : (ev.lugar || '').toLocaleLowerCase('es').replace(/(^|\s)\p{L}/gu, l => l.toLocaleUpperCase('es'));
+        const titulo = ev.titulo.split(' · ')[0];
+        const tituloVisible = titulo === titulo.toLocaleUpperCase('es')
+            ? titulo.charAt(0) + titulo.slice(1).toLocaleLowerCase('es') : titulo;
+        const coincide = lugar && tituloVisible.toLocaleLowerCase('es').includes(lugar.toLocaleLowerCase('es'));
+        document.getElementById('agendaProximo').textContent = [tituloVisible, !coincide && lugar].filter(Boolean).join(' · ');
     } catch (e) {
-        document.getElementById('agendaTickerWrap').innerHTML = '<span class="agenda-ticker-item visible">Ver Agenda</span>';
+        // La entrada a Cartelera sigue disponible sin el resumen.
     }
 }
 

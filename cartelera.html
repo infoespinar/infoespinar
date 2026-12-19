@@ -121,7 +121,24 @@
 
         /* ── BOTÓN COMPARTIR ── */
         .cartel-share { position: absolute; bottom: 10px; right: 10px; width: 30px; height: 30px; background: rgba(255,255,255,0.92); border: 1px solid rgba(0,0,0,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; opacity: 0; transition: opacity 0.25s, background 0.18s; backdrop-filter: blur(4px); z-index: 2; color: #334155; line-height: 1; }
-        .cartel:hover .cartel-share { opacity: 1; }
+        .cartel:hover .cartel-share, .cartel-share:focus-visible { opacity: 1; }
+        .ficha-evento { width: min(94vw, 46rem); max-height: 88vh; margin: auto; padding: 0; border: 1px solid var(--ie-line, #e2e8f0); border-radius: 18px; background: var(--ie-card, #fff); color: var(--ie-text, #1e293b); box-shadow: 0 16px 70px #0005; overflow: auto; }
+        .ficha-evento::backdrop { background: #0f172aae; }
+        .ficha-evento .modal-header { padding-right: 60px; }
+        .ficha-evento .modal-header button { position: absolute; top: 12px; right: 12px; padding: .5rem .75rem; border: 1px solid #fff9; border-radius: 10px; background: transparent; color: #fff; cursor: pointer; }
+        .ficha-contenido { padding: clamp(14px, 4vw, 24px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; align-items: start; }
+        .ficha-contenido img { width: 100%; max-height: 44vh; object-fit: contain; border-radius: 8px; }
+        .ficha-contenido h4 { margin: 0 0 .4rem; }
+        .ficha-horas { padding: 0; list-style: none; margin: 0; }
+        .ficha-horas li { padding: .4rem 0; border-bottom: 1px solid var(--ie-line, #e2e8f0); font-size: .9rem; }
+        .ficha-horas time { font-weight: 750; }
+        .ficha-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: 0 clamp(14px, 4vw, 24px) 18px; }
+        .ficha-acciones button { border: 0; border-radius: 8px; padding: .65rem .85rem; background: #9f1239; color: #fff; font: inherit; font-weight: 750; cursor: pointer; }
+        .ficha-acciones a { color: inherit; text-decoration: underline; }
+        .ficha-aviso { font-size: .85rem; min-height: 1.1em; }
+        @media (max-width: 470px) { .ficha-contenido { grid-template-columns: minmax(0, 1fr); } .ficha-contenido img { max-height: 30vh; } }
+        @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .ficha-evento { background: #24252d; color: #f5f5f5; } }
+        html[data-theme="dark"] .ficha-evento { background: #24252d; color: #f5f5f5; }
         .cartel-share:hover { background: #9f1239; color: #fff; border-color: #9f1239; }
         @media (max-width: 768px) { .cartel-share { opacity: 1; } }
 
@@ -265,6 +282,7 @@
         </div>
     </div>
 
+    <p id="ficha-no-disponible" role="status" hidden>Este evento ya no está disponible. Estos son los próximos planes.</p>
     <div class="cartelera" id="cartelera"></div>
 
     <div class="disclaimer-box">
@@ -362,6 +380,26 @@
 </div>
 
 <!-- Lightbox -->
+<dialog class="ficha-evento" id="ficha-evento" aria-labelledby="ficha-titulo">
+    <div class="modal-header">
+        <h3 id="ficha-titulo"></h3>
+        <p id="ficha-lugar"></p>
+        <form method="dialog"><button type="submit" aria-label="Cerrar ficha" autofocus>✕</button></form>
+    </div>
+    <div class="ficha-contenido">
+        <img id="ficha-cartel" alt="">
+        <div>
+            <h4>Fechas y horarios</h4>
+            <ul id="ficha-horas" class="ficha-horas"></ul>
+        </div>
+    </div>
+    <div class="ficha-acciones">
+        <button id="ficha-compartir" type="button">Compartir enlace</button>
+        <a id="ficha-fuente" target="_blank" rel="noopener noreferrer" hidden>Ver anuncio original ↗</a>
+        <span class="ficha-aviso" id="ficha-aviso" role="status"></span>
+    </div>
+</dialog>
+
 <div class="lb-overlay" id="lb-overlay">
     <button class="lb-cerrar" id="lb-cerrar" aria-label="Cerrar imagen">✕</button>
     <img class="lb-img" id="lb-img" src="" alt="" loading="lazy" decoding="async">
@@ -377,18 +415,205 @@ const MESES_LARGO = ["enero","febrero","marzo","abril","mayo","junio","julio","a
 const filtros = { categoria: null, lugar: null };
 
 function parseFecha(s) {
-    if (!s || typeof s !== 'string') return new Date();
+    if (typeof s !== 'string') return null;
     const limpia = s.trim();
-    if (limpia.includes('/')) {
-        const [d, m, y] = limpia.split('/').map(Number);
-        if (!isNaN(d) && !isNaN(m) && !isNaN(y)) return new Date(y, m - 1, d);
-    }
-    if (limpia.includes('-')) {
-        const [y, m, d] = limpia.split('-').map(Number);
-        if (!isNaN(y) && !isNaN(m) && !isNaN(d)) return new Date(y, m - 1, d);
-    }
-    return new Date();
+    const es = limpia.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    const iso = limpia.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (!es && !iso) return null;
+    const [y, m, d] = es ? [Number(es[3]), Number(es[2]), Number(es[1])] : iso.slice(1).map(Number);
+    const fecha = new Date(y, m - 1, d);
+    return fecha.getFullYear() === y && fecha.getMonth() === m - 1 && fecha.getDate() === d ? fecha : null;
 }
+
+function claveFecha(fecha) {
+    return [fecha.getFullYear(), String(fecha.getMonth()+1).padStart(2,'0'), String(fecha.getDate()).padStart(2,'0')].join('-');
+}
+
+const fechaMadrid = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+const fechaLarga = new Intl.DateTimeFormat('es-ES', {
+    dateStyle: 'full', timeZone: 'UTC'
+});
+
+function normalizarFicha(valor) {
+    return (valor || '').trim().normalize('NFC').replace(/\s+/g,' ').toLocaleLowerCase('es');
+}
+
+function enlaceExterno(url) {
+    try {
+        const candidato = new URL(url, document.baseURI);
+        return (url && /^https?:$/.test(candidato.protocol)) ? candidato.href : '';
+    } catch { return ''; }
+}
+
+function normalizarFuente(url) {
+    const segura = enlaceExterno(url);
+    if (!segura) return '';
+    const u = new URL(segura);
+    u.hash = '';
+    for (const p of [...u.searchParams.keys()]) {
+        if (/^(utm_.+|fbclid|igsh|igshid)$/i.test(p)) u.searchParams.delete(p);
+    }
+    u.searchParams.sort();
+    return u.href.replace(/\/$/,'');
+}
+
+function identificadorFicha(clave) {
+    let n = 2166136261;
+    for (const char of clave) n = Math.imul(n ^ char.codePointAt(0), 16777619);
+    return (n >>> 0).toString(36);
+}
+
+function prepararFichas(eventos) {
+    const aprobados = eventos.flatMap(ev => {
+        const fecha = parseFecha(ev.fecha);
+        if (!fecha || (ev.aprobado || '').toLowerCase().trim() !== 'ok') return [];
+        const lugar = ev.lugar || 'El Espinar';
+        const clave = JSON.stringify([normalizarFicha(ev.titulo),normalizarFicha(lugar),
+            normalizarFicha(ev.categoria || 'cultura'),normalizarFuente(ev.url)]);
+        return [{ ...ev, lugar, fecha, dia: claveFecha(fecha), hora: formatHora(ev.hora), clave }];
+    }).sort((a,b) => a.dia.localeCompare(b.dia) || (a.hora || '99:99').localeCompare(b.hora || '99:99'));
+
+    const porClave = new Map();
+    const fichas = new Map();
+    const hoy = fechaMadrid.format(new Date());
+    for (const ev of aprobados) {
+        const grupos = porClave.get(ev.clave) || [];
+        let ficha = grupos.at(-1);
+        // No asocia eventos homónimos aislados de temporadas distintas.
+        if (!ficha || diasEntre(ficha.ultima, ev.dia) > 31) {
+            ficha = { id: identificadorFicha(ev.clave), inicio: ev.dia, ultima: ev.dia, eventos: [], titulo: ev.titulo, lugar: ev.lugar };
+            grupos.push(ficha);
+            porClave.set(ev.clave, grupos);
+            if (!fichas.has(ficha.id)) fichas.set(ficha.id, []);
+            fichas.get(ficha.id).push(ficha);
+        }
+        ficha.ultima = ev.dia;
+        if (!ficha.eventos.some(item => item.dia === ev.dia && item.hora === ev.hora)) ficha.eventos.push(ev);
+        ev.ficha = ficha;
+    }
+    return { ordenados: aprobados.filter(ev => ev.dia >= hoy), fichas };
+}
+
+function diasEntre(a,b) {
+    return Math.abs(Date.parse(b) - Date.parse(a)) / 86400000;
+}
+
+function urlFicha(ficha) {
+    const url = new URL('cartelera.html', document.baseURI);
+    url.searchParams.set('evento', ficha.id);
+    url.searchParams.set('desde', ficha.inicio);
+    return url;
+}
+
+function escaparHTML(valor) {
+    return String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+const portadaEventos = new URL('agenda-local.webp', document.baseURI).href;
+const dialogoFicha = document.getElementById('ficha-evento');
+let fichasDisponibles = new Map();
+let fichaActiva = null;
+
+function etiquetaLugar(lugar) {
+    return /^lasr$/i.test(lugar) ? 'Los Ángeles de San Rafael' : lugar;
+}
+
+function horarioCompleto(ev) {
+    // Conserva los turnos completos cuando se publicaron de forma explícita en el título.
+    const extra = ev.titulo.match(/\b\d{1,2}:\d{2}\s*[–—-]\s*\d{1,2}:\d{2}(?:\s*(?:y|\/|,)\s*\d{1,2}:\d{2}\s*[–—-]\s*\d{1,2}:\d{2})*/i);
+    if (extra && (!ev.hora || extra[0].startsWith(ev.hora))) return extra[0];
+    return ev.hora || 'Hora no indicada';
+}
+
+function mostrarFicha(ficha) {
+    fichaActiva = ficha;
+    document.getElementById('ficha-titulo').textContent = ficha.titulo;
+    document.getElementById('ficha-lugar').textContent = etiquetaLugar(ficha.lugar);
+    document.getElementById('ficha-aviso').textContent = '';
+    const horarios = document.getElementById('ficha-horas');
+    horarios.replaceChildren();
+    for (const ev of ficha.eventos) {
+        const li = document.createElement('li');
+        const time = document.createElement('time');
+        time.dateTime = ev.dia;
+        time.textContent = fechaLarga.format(new Date(ev.dia + 'T12:00:00Z'));
+        li.append(time, ' · ' + horarioCompleto(ev));
+        horarios.append(li);
+    }
+    const foto = document.getElementById('ficha-cartel');
+    foto.alt = 'Cartel de ' + ficha.titulo;
+    foto.onerror = () => { if (foto.src !== portadaEventos) foto.src = portadaEventos; };
+    const hoy = fechaMadrid.format(new Date());
+    const preferidos = [...ficha.eventos.filter(ev => ev.dia >= hoy), ...ficha.eventos];
+    foto.src = preferidos.map(ev => enlaceExterno(ev.imagen)).find(Boolean) || portadaEventos;
+    const fuente = document.getElementById('ficha-fuente');
+    const href = preferidos.map(ev => enlaceExterno(ev.url)).find(Boolean);
+    fuente.hidden = !href;
+    if (href) fuente.href = href;
+    else fuente.removeAttribute('href');
+    if (!dialogoFicha.open) dialogoFicha.showModal();
+}
+
+function sincronizarFicha() {
+    const q = new URLSearchParams(location.search);
+    const id = q.get('evento');
+    const inicio = q.get('desde');
+    const candidatas = fichasDisponibles.get(id) || [];
+    const ficha = candidatas.find(f => f.inicio === inicio)
+        || (inicio && parseFecha(inicio) ? candidatas.find(f =>
+            (inicio >= f.inicio && inicio <= f.ultima) || (inicio < f.inicio && diasEntre(inicio, f.inicio) <= 31)) : null);
+    document.getElementById('ficha-no-disponible').hidden = !id || Boolean(ficha);
+    if (ficha) mostrarFicha(ficha);
+    else if (dialogoFicha.open) dialogoFicha.close();
+}
+
+function abrirFicha(ficha) {
+    history.pushState({ fichaDesdeLista: true }, '', urlFicha(ficha));
+    mostrarFicha(ficha);
+}
+
+window.addEventListener('popstate', sincronizarFicha);
+dialogoFicha.addEventListener('close', () => {
+    fichaActiva = null;
+    const url = new URL(location.href);
+    if (!url.searchParams.has('evento')) return;
+    if (history.state?.fichaDesdeLista) history.back();
+    else {
+        url.searchParams.delete('evento');
+        url.searchParams.delete('desde');
+        history.replaceState(null, '', url);
+    }
+});
+
+async function compartirFicha(ficha, btn) {
+    const datos = {
+        title: ficha.titulo,
+        text: '📅 ' + ficha.titulo + '\n📍 ' + etiquetaLugar(ficha.lugar) + '\nConsulta las fechas y horas:',
+        url: urlFicha(ficha).href
+    };
+    if (navigator.share) {
+        try { await navigator.share(datos); return; }
+        catch (error) { if (error.name === 'AbortError') return; }
+    }
+    try {
+        await navigator.clipboard.writeText(datos.url);
+        if (dialogoFicha.open) document.getElementById('ficha-aviso').textContent = 'Enlace copiado';
+        else {
+            const normal = btn.getAttribute('aria-label');
+            btn.setAttribute('aria-label', 'Enlace copiado');
+            btn.title = 'Enlace copiado';
+            setTimeout(() => { btn.setAttribute('aria-label', normal); btn.title = 'Compartir evento'; }, 2000);
+        }
+    } catch {
+        window.prompt('Copia el enlace del evento:', datos.url);
+    }
+}
+
+document.getElementById('ficha-compartir').addEventListener('click', e => {
+    if (fichaActiva) compartirFicha(fichaActiva, e.currentTarget);
+});
 
 // Normaliza "9:5", "09:05", "9.5", "9h" etc a "HH:MM" para mostrar en la tarjeta
 function formatHora(s) {
@@ -485,38 +710,25 @@ btnFiltrar.addEventListener('click', () => {
 async function cargarEventos() {
     try {
         const respuesta = await fetch(SHEET_CSV_URL);
+        if (!respuesta.ok) throw new Error('No se pudo leer la cartelera');
         const textoCSV = await respuesta.text();
         const eventos = csvToObjects(textoCSV);
 
         const grid = document.getElementById('cartelera');
         const marquee = document.getElementById('marquee-contenido');
-        const hoy = new Date();
-        hoy.setHours(0, 0, 0, 0);
-
-        const ordenados = [...eventos]
-            .filter(ev => parseFecha(ev.fecha) >= hoy && (ev.aprobado || '').toLowerCase().trim() === 'ok')
-            .sort((a, b) => {
-                const difFecha = parseFecha(a.fecha) - parseFecha(b.fecha);
-                if (difFecha !== 0) return difFecha;
-                // mismo día: ordena por hora (los eventos sin hora van al final del día)
-                const horaA = formatHora(a.hora) || '99:99';
-                const horaB = formatHora(b.hora) || '99:99';
-                return horaA.localeCompare(horaB);
-            });
+        const { ordenados, fichas } = prepararFichas(eventos);
+        fichasDisponibles = fichas;
         let mesActual = null;
-        let marqueeHTML = '';
 
         const categorias = [...new Set(ordenados.map(ev => ev.categoria ? ev.categoria.toLowerCase().trim() : 'cultura').filter(Boolean))];
         const lugares    = [...new Set(ordenados.map(ev => ev.lugar || 'El Espinar').filter(Boolean))];
 
         ordenados.forEach(ev => {
-            const fecha = parseFecha(ev.fecha);
+            const fecha = ev.fecha;
             const mesKey = `${fecha.getMonth()}-${fecha.getFullYear()}`;
             const catClase = ev.categoria ? ev.categoria.toLowerCase().trim() : 'cultura';
             const lugar = ev.lugar || 'El Espinar';
-            const hora = formatHora(ev.hora);
-
-            marqueeHTML += `<span>${ev.titulo}</span>`;
+            const hora = ev.hora;
 
             if (mesActual !== mesKey) {
                 mesActual = mesKey;
@@ -531,59 +743,44 @@ async function cargarEventos() {
             cartel.dataset.cat   = catClase;
             cartel.dataset.lugar = lugar;
 
-            const bodyTag  = ev.url ? 'a' : 'div';
-            const bodyAttr = ev.url ? `href="${ev.url}" target="_blank" rel="noopener"` : '';
+            const fichaUrl = escaparHTML(urlFicha(ev.ficha).href);
 
             cartel.innerHTML = `
                 <div class="cartel-img-wrap">
                     <img loading="lazy" alt="" decoding="async">
                 </div>
-                <${bodyTag} class="cartel-body${ev.url ? ' cartel-body--link' : ''}" ${bodyAttr}>
+                <a class="cartel-body cartel-body--link" href="${fichaUrl}">
                     <div class="cartel-meta">
                         <div class="cartel-fecha">
                             <div class="fecha-diames">
                                 <span class="fecha-dia">${String(fecha.getDate()).padStart(2, '0')}</span>
                                 <span class="fecha-mes">${MESES_CORTO[fecha.getMonth()]}</span>
                             </div>
-                            ${hora ? `<span class="fecha-divisor"></span><span class="fecha-hora">${hora}</span>` : ''}
+                            ${hora ? `<span class="fecha-divisor"></span><span class="fecha-hora">${escaparHTML(hora)}</span>` : ''}
                         </div>
-                        <span class="cartel-cat cat-${catClase}">${catClase}</span>
+                        <span class="cartel-cat cat-${escaparHTML(catClase)}">${escaparHTML(catClase)}</span>
                     </div>
-                    <div class="cartel-titulo">${ev.titulo}</div>
-                    <div class="cartel-lugar">${lugar}${ev.url ? ' <span class="cartel-web" title="Ver más info">🌐</span>' : ''}</div>
-                </${bodyTag}>
-                <button class="cartel-share" title="Compartir evento" aria-label="Compartir ${ev.titulo}"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>`;
+                    <div class="cartel-titulo">${escaparHTML(ev.titulo)}</div>
+                    <div class="cartel-lugar">${escaparHTML(lugar)} <span class="cartel-web" aria-hidden="true">↗</span></div>
+                </a>
+                <button class="cartel-share" title="Compartir evento" aria-label="Compartir ${escaparHTML(ev.titulo)}"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>`;
 
             // Listener botón compartir
-            const portada = new URL('agenda-local.webp', document.baseURI).href;
+            const portada = portadaEventos;
             const foto = cartel.querySelector('.cartel-img-wrap img');
             foto.alt = ev.titulo;
             foto.addEventListener('error', () => {
                 if (foto.src !== portada) foto.src = portada;
             }, { once: true });
-            foto.src = ev.imagen?.trim() || portada;
+            foto.src = enlaceExterno(ev.imagen) || portada;
 
-            cartel.querySelector('.cartel-share').addEventListener('click', async (e) => {
+            cartel.querySelector('.cartel-body').addEventListener('click', e => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
-                e.stopPropagation();
-                const imagenUrl = foto.src !== portada && !foto.src.includes('unsplash') ? foto.src : ev.url || location.href;
-const shareData = {
-    title: ev.titulo,
-    text: `📅 ${ev.titulo}\n📍 ${lugar} · ${String(fecha.getDate()).padStart(2,'0')} de ${MESES_LARGO[fecha.getMonth()]}${hora ? ' · ' + hora + 'h' : ''}`,
-    url: imagenUrl
-};
-                if (navigator.share) {
-                    try { await navigator.share(shareData); } catch (_) {}
-                } else {
-                    try {
-                        await navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`);
-                        const btn = e.currentTarget;
-                        btn.textContent = '✓';
-                        setTimeout(() => { btn.textContent = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>'; }, 2000);
-                    } catch (_) {
-                        alert(`${shareData.text}\n${shareData.url}`);
-                    }
-                }
+                abrirFicha(ev.ficha);
+            });
+            cartel.querySelector('.cartel-share').addEventListener('click', e => {
+                compartirFicha(ev.ficha, e.currentTarget);
             });
 
             grid.appendChild(cartel);
@@ -608,7 +805,7 @@ const shareData = {
         // desplaza justo una vuelta (-50%), sin saltos.
         const titulosCinta = [...new Set(ordenados.map(ev => ev.titulo))];
         if (titulosCinta.length) {
-            const unaVuelta = titulosCinta.map(t => `<span>${t}</span>`).join('');
+            const unaVuelta = titulosCinta.map(t => `<span>${escaparHTML(t)}</span>`).join('');
             marquee.innerHTML = unaVuelta.repeat(2);
             const arrancarCinta = () => {
                 // Si una vuelta es más estrecha que la pantalla, se
@@ -630,6 +827,8 @@ const shareData = {
         } else {
             marquee.innerHTML = "<span>No hay eventos próximos programados</span>";
         }
+
+        sincronizarFicha();
 
         document.querySelectorAll('.cartel-img-wrap img').forEach(img => {
             img.addEventListener('click', (e) => {
