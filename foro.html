@@ -771,8 +771,9 @@ function renderSession() {
     return;
   }
 
+  const nombreCuenta = (profile?.username || profile?.name || user.displayName || user.email?.split("@")[0] || "Mi cuenta").trim() || "Mi cuenta";
   contenedor.innerHTML = `
-    <button class="sec" type="button" id="myAccount">Mi cuenta</button>
+    <button class="sec" type="button" id="myAccount" title="Mi cuenta: ${esc(nombreCuenta)}" aria-label="Mi cuenta: ${esc(nombreCuenta)}">${esc(nombreCuenta)}</button>
     ${isMod ? '<button class="sec" id="moderation">Moderación</button>' : ""}
 
   `;
