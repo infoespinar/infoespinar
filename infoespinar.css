@@ -346,6 +346,13 @@ body.ie-home .boton-util-guardia{background:#e6fbd0;border-color:#a7f3d0}
 body.ie-home .boton-util-guardia:hover{border-color:#10b981}
 body.ie-home .boton-util-guardia .titulo-boton{color:#475569}
 body.ie-home .nombre-farmacia-viva{color:#065f46}
+/* Fondos de icono armonizados con su botón (revisión de José,
+   19/12/2026): un velo claro del propio tono en vez de un
+   cuadrado más oscuro o de otro color (cartelera, taxis y
+   farmacia de guardia). */
+body.ie-home .enlace-util.agenda-color .icono-wrap,
+body.ie-home .boton-util-guardia .icono-wrap,
+body.ie-home .contenedor-split-taxi .icono-wrap{background:rgba(255,255,255,.55)}
 body.ie-home .card-comunidad.comunidad-actividades{background:#faf5ff;border-color:#e9d5ff;color:#6b21a8}
 body.ie-home .card-comunidad.comunidad-actividades:hover{border-color:#a855f7}
 body.ie-home .card-comunidad.comunidad-coche{background:#fffbeb;border-color:#fef08a;color:#854d0e}
@@ -369,6 +376,8 @@ body.ie-home .telf-112 .numero-telf{color:#fff;background:rgba(255,255,255,.22);
   :root:not([data-theme="light"]) body.ie-home .boton-util-guardia{background:color-mix(in srgb,#10b981 16%,var(--ie-card));border-color:color-mix(in srgb,#10b981 45%,var(--ie-card))}
   :root:not([data-theme="light"]) body.ie-home .boton-util-guardia .titulo-boton{color:#a7f3d0}
   :root:not([data-theme="light"]) body.ie-home .nombre-farmacia-viva{color:#6ee7b7}
+  :root:not([data-theme="light"]) body.ie-home .enlace-util.agenda-color .icono-wrap{background:color-mix(in srgb,#d946ef 26%,var(--ie-card))}
+  :root:not([data-theme="light"]) body.ie-home .boton-util-guardia .icono-wrap{background:color-mix(in srgb,#10b981 26%,var(--ie-card))}
   :root:not([data-theme="light"]) body.ie-home .card-comunidad.comunidad-actividades{background:color-mix(in srgb,#a855f7 16%,var(--ie-card));border-color:color-mix(in srgb,#a855f7 45%,var(--ie-card));color:#d8b4fe}
   :root:not([data-theme="light"]) body.ie-home .card-comunidad.comunidad-coche{background:color-mix(in srgb,#eab308 14%,var(--ie-card));border-color:color-mix(in srgb,#eab308 45%,var(--ie-card));color:#fde68a}
   :root:not([data-theme="light"]) body.ie-home .card-comunidad.comunidad-empleo{background:color-mix(in srgb,#3b82f6 16%,var(--ie-card));border-color:color-mix(in srgb,#3b82f6 45%,var(--ie-card));color:#93c5fd}
@@ -380,6 +389,8 @@ body.ie-home .telf-112 .numero-telf{color:#fff;background:rgba(255,255,255,.22);
 :root[data-theme="dark"] body.ie-home .boton-util-guardia{background:color-mix(in srgb,#10b981 16%,var(--ie-card));border-color:color-mix(in srgb,#10b981 45%,var(--ie-card))}
 :root[data-theme="dark"] body.ie-home .boton-util-guardia .titulo-boton{color:#a7f3d0}
 :root[data-theme="dark"] body.ie-home .nombre-farmacia-viva{color:#6ee7b7}
+:root[data-theme="dark"] body.ie-home .enlace-util.agenda-color .icono-wrap{background:color-mix(in srgb,#d946ef 26%,var(--ie-card))}
+:root[data-theme="dark"] body.ie-home .boton-util-guardia .icono-wrap{background:color-mix(in srgb,#10b981 26%,var(--ie-card))}
 :root[data-theme="dark"] body.ie-home .card-comunidad.comunidad-actividades{background:color-mix(in srgb,#a855f7 16%,var(--ie-card));border-color:color-mix(in srgb,#a855f7 45%,var(--ie-card));color:#d8b4fe}
 :root[data-theme="dark"] body.ie-home .card-comunidad.comunidad-coche{background:color-mix(in srgb,#eab308 14%,var(--ie-card));border-color:color-mix(in srgb,#eab308 45%,var(--ie-card));color:#fde68a}
 :root[data-theme="dark"] body.ie-home .card-comunidad.comunidad-empleo{background:color-mix(in srgb,#3b82f6 16%,var(--ie-card));border-color:color-mix(in srgb,#3b82f6 45%,var(--ie-card));color:#93c5fd}
