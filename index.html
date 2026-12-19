@@ -94,6 +94,7 @@
         /* ============================================================
            CARRUSEL con fade lateral
         ============================================================ */
+        .ofertas-ocultas { display: none !important; }
         .contenedor-ofertas { width: 100%; position: relative; }
         .contenedor-ofertas::before,
         .contenedor-ofertas::after {
@@ -383,9 +384,11 @@
 <main class="main-container">
 
     <!-- CARRUSEL DE OFERTAS DESTACADAS: oculto temporalmente (19/12/2026) hasta que haya ofertas de verdad.
-         Para reactivarlo, quita style="display:none" de los dos div siguientes. -->
-    <div class="titulo-seccion reveal" style="display:none" aria-hidden="true">Ofertas destacadas</div>
-    <div class="contenedor-ofertas reveal" style="display:none" aria-hidden="true">
+         Para reactivarlo, quita class="ofertas-ocultas" hidden aria-hidden="true" de la section siguiente
+         y style="display:none" de los dos div interiores. -->
+    <section class="ofertas-ocultas" hidden aria-hidden="true">
+    <div class="titulo-seccion" style="display:none">Ofertas destacadas</div>
+    <div class="contenedor-ofertas" style="display:none">
         <div class="carrusel-track">
             <div class="carrusel-inner" id="carruselInner">
                 <a href="https://www.instagram.com/eltallerdeboli/" class="oferta-item">
@@ -423,6 +426,7 @@
             </div>
         </div>
     </div>
+    </section>
 
     <!-- INFORMACIÓN DE INTERÉS -->
     <div class="titulo-seccion reveal">📜 Información de interés</div>
@@ -603,7 +607,7 @@
 ============================================================ */
 (function () {
     const inner = document.getElementById('carruselInner');
-    if (!inner) return;
+    if (!inner || inner.closest('[hidden]')) return;
     const itemsOriginales = Array.from(inner.children);
     itemsOriginales.forEach(item => inner.appendChild(item.cloneNode(true)));
     const ITEM_ANCHO = 150;
