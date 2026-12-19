@@ -7,7 +7,7 @@ const html = loadSource('particulares.html');
 function loadSource(path) { return fs.readFileSync(new URL('../'+path,import.meta.url),'utf8'); }
 
 const valid = {titulo:'Mesa',descripcion:'De madera',contacto:'612345678',precio:'25',estado:'USADO',recogida:'EL ESPINAR',privacy:'yes'};
-const image1='https://i.ibb.co/example/one.jpg',image2='https://i.ibb.co/example/two.jpg';
+const image1='https://i.ibb.co/example/one.jpg',image2='https://i.ibb.co/example/two.jpg',image3='https://i.ibb.co/example/three.jpg';
 let nextId=0;
 function server() {
   let records=[]; const removed=[], uploads=[];
@@ -30,7 +30,7 @@ function server() {
   vm.runInContext(backend,ctx);
   Object.assign(ctx,{
     db_:()=>sheet, sign_:str=>'signed:'+str,
-    subirFoto_:photo=>{ uploads.push(photo); return photo==='/9j/bad'?{status:'error'}:{status:'ok',url:photo==='/9j/one'?image1:image2}; },
+    subirFoto_:photo=>{ uploads.push(photo); return photo==='/9j/bad'?{status:'error'}:{status:'ok',url:photo==='/9j/one'?image1:photo==='/9j/three'?image3:image2}; },
     cloudUpload_:()=>({status:'error'}),
     removeCloud_:url=>removed.push(url),
   });
@@ -71,8 +71,13 @@ function server() {
   assert.equal(removed.includes(image2),true);
   assert.equal(save({...edit,photo2:'/9j/two'}).status,'ok');
   assert.deepEqual([ads()[0].imagen,ads()[0].imagen2],[image1,image2]);
+  assert.equal(save({...edit,photo2:'/9j/three'}).status,'ok');
+  assert.deepEqual([ads()[0].imagen,ads()[0].imagen2],[image1,image3]);
+  assert.equal(removed.at(-1),image2);
   assert.equal(save({...edit,removePhoto2:'yes'}).status,'ok');
   assert.equal(ads()[0].imagen2,undefined);
+  assert.equal(removed.at(-1),image3);
+  assert.equal(ads()[0].imagen,image1);
 }
 {
   const {ctx,ads,save,removed}=server();
@@ -128,4 +133,50 @@ assert.equal(frontCtx.card({...ad,imagen:'',imagen2:''}).children[0].children.le
 frontCtx.showGallery(ad,[image1]);
 assert.equal(elements.photoNav.hidden,true);
 assert.equal(frontCtx.photoURLs({...ad,imagen2:'https://example.org/a.jpg'}).length,1);
-console.log('PASS: frontend gallery and optional field; backend compatibility, validation, rollback, removal, expiry.');
+// Run the actual form submit handler with mocked images and network.
+const testForm = elements.form;
+testForm.reportValidity=()=>true;
+Object.entries(valid).forEach(([id,value])=>{if(elements[id])elements[id].value=String(value);});
+elements.sale.value='available';
+elements.email.value='';
+elements.associateAccount.checked=false;
+elements.feedback.textContent='';
+const requests=[];
+const submitContext=vm.createContext({
+  $:id=>elements[id], form:testForm, URLSearchParams, SOLD:'[VENDIDO]',
+  keys:['titulo','estado','descripcion','precio','recogida','contacto'],
+  busy:false, editing:null, twoPhotos:true, optionalPhoto:true,
+  editAccountUid:'', formAccountUid:'', editPin:'',
+  compress:async file=>file.buffer,
+  request:async params=>{requests.push(params);return {status:'ok',pin:'123456'};},
+  closeForm(){}, loadAds:async()=>{},
+  node:(tag,value)=>({tag,value}), action:(label,run)=>({label,run}),
+});
+elements.clear.click=()=>{};
+elements.result.scrollIntoView=()=>{};
+const slotsJS=frontend.slice(frontend.indexOf('const photoSlots ='),frontend.indexOf('let gallery ='));
+const submitJS=frontend.slice(frontend.indexOf('form.onsubmit ='),frontend.indexOf('for (const [dest,src,title]'));
+vm.runInContext(slotsJS+submitJS,submitContext);
+elements.imagen.files=[{buffer:'/9j/one'}];
+elements.imagen2.files=[{buffer:'/9j/two'}];
+const event={preventDefault(){}};
+await testForm.onsubmit(event);
+assert.equal(requests[0].photo,'/9j/one');
+assert.equal(requests[0].photo2,'/9j/two');
+submitContext.editing=ad;
+submitContext.editPin='123456';
+elements.imagen.files=[];
+elements.imagen2.files=[];
+elements.removePhoto2.checked=true;
+await testForm.onsubmit(event);
+assert.equal(requests[1].action,'edit');
+assert.equal(requests[1].pin,'123456');
+assert.equal(requests[1].removePhoto2,'yes');
+assert.equal(requests[1].photo,undefined);
+assert.equal(requests[1].photo2,undefined);
+submitContext.twoPhotos=false;
+elements.imagen2.files=[{buffer:'/9j/two'}];
+await testForm.onsubmit(event);
+assert.equal(requests[2].photo2,undefined);
+assert.equal(requests[2].removePhoto2,undefined);
+console.log('PASS: form create/edit payload, feature gate, gallery, backend compatibility, validation, rollback, removal and expiry.');
