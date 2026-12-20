@@ -355,6 +355,17 @@
             font-size: 13.5px; color: var(--ink-mid); margin-bottom: 12px;
             line-height: 1.55; white-space: pre-line;
         }
+        .descripcion .enlace-oferta {
+            color: #2d4fd6; font-weight: 600; text-decoration: none;
+        }
+        .descripcion .enlace-oferta:hover { text-decoration: underline; }
+        .tarjeta-pie {
+            margin-top: 12px; padding-top: 10px;
+            border-top: 1px solid var(--border);
+            font-size: 11.5px; color: var(--ink-light);
+            display: flex; justify-content: space-between;
+            gap: 6px 12px; flex-wrap: wrap;
+        }
         .burbujas { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 14px; }
         .tag {
             background: var(--surface-3); padding: 3px 9px;
@@ -522,6 +533,10 @@
             <label class="campo-label" for="fechaLimite">Fecha límite para apuntarse</label>
             <input type="date" id="fechaLimite">
 
+            <label class="campo-label" for="fechaPublicacion">Fecha de publicación de la oferta</label>
+            <input type="date" id="fechaPublicacion">
+            <p class="campo-hint">Si la oferta viene de otro portal, su fecha original; saldrá abajo en la tarjeta.</p>
+
             <label class="campo-label" for="fuente">Fuente</label>
             <input type="text" id="fuente" placeholder="Ej.: InfoJobs, Ayuntamiento, Adecco…">
 
@@ -624,6 +639,60 @@ function checkLugar() {
     document.getElementById('lugarOtro').classList.toggle('oculto', !otro);
 }
 
+function escaparHtmlEmpleo(t) {
+    return String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* Tarjetas importadas (20/12/2026, petición de José): sin «comprobada
+   en tal fecha» en el texto; la fecha de publicación va abajo, el
+   enlace se muestra como «Enlace a la oferta» sin URL larga visible
+   y se meten saltos de línea antes de la fuente y del enlace. */
+function formatearDescripcionEmpleo(textoOriginal) {
+    let texto = String(textoOriginal || '').trim();
+    const enlaces = [];
+    const guardarEnlace = url => {
+        const limpia = url.replace(/[.,;:)\]]+$/, '');
+        enlaces.push(limpia);
+        return `\u0001${enlaces.length - 1}\u0002`;
+    };
+    // Fecha de publicación original, si consta en el texto.
+    let fechaPublicacion = '';
+    const mPub = texto.match(/(?:oferta\s+)?publicad[ao](?:\s+en\s+[^.,;]+?)?\s+el\s+(\d{2}\/\d{2}\/\d{4})/i);
+    if (mPub && !/bases/i.test(texto.slice(Math.max(0, mPub.index - 12), mPub.index))) fechaPublicacion = mPub[1];
+    // Fecha de comprobación: solo como respaldo (día en que se publicó aquí).
+    const mComp = texto.match(/comprobad[ao][^.,;:]*?\bel\s+(\d{2}\/\d{2}\/\d{4})/i);
+    const fechaInfoEspinar = mComp ? mComp[1] : '';
+    // Fuera las frases de publicación/comprobación del cuerpo.
+    texto = texto
+        .replace(/\s*Oferta publicada el \d{2}\/\d{2}\/\d{4}(?:\s+y comprobada(?:\s+\w+)? el \d{2}\/\d{2}\/\d{4})?\.?/gi, '')
+        .replace(/,\s*publicad[ao](?:\s+en\s+[^.,;]+?)?\s+el\s+\d{2}\/\d{2}\/\d{4}(?:\s+y comprobada(?:\s+\w+)? el \d{2}\/\d{2}\/\d{4})?/gi, '')
+        .replace(/^\s*Publicad[ao] el \d{2}\/\d{2}\/\d{4}\.?\s*/gim, '')
+        .replace(/,\s*oferta comprobada(?:\s+\w+)? el \d{2}\/\d{2}\/\d{4}/gi, '')
+        .replace(/,\s*comprobada(?:\s+\w+)? el \d{2}\/\d{2}\/\d{4}/gi, '')
+        .replace(/\s+comprobada(?:\s+\w+)? el \d{2}\/\d{2}\/\d{4}/gi, '');
+    // Enlaces: fuera la URL larga, queda «Enlace a la oferta».
+    texto = texto.replace(/(?:Inscr[ií]bete en la oferta original|Inscripciones en el portal de empleo|Fuente e inscripci[oó]n|Fuente comprobada el [^:\n]+|Oferta original|Enlace a la oferta(?: original)?)\s*:\s*(https?:\/\/[^\s<]+)/gi,
+        (m, url) => guardarEnlace(url));
+    texto = texto.replace(/https?:\/\/[^\s<]+/gi, url => guardarEnlace(url));
+    texto = texto.replace(/Fuente:\s*(\u0001\d+\u0002)/g, '$1');
+    // Saltos de línea para leer mejor.
+    texto = texto
+        .replace(/[ \t]+/g, ' ')
+        .replace(/\s+\./g, '.')
+        .replace(/\.{2,}/g, '.')
+        .replace(/([^\n])\s+(Fuente:|Fecha l[ií]mite:)/g, '$1\n\n$2')
+        .replace(/([^\n])\s*(\u0001\d+\u0002)/g, '$1\n\n$2')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    let html = escaparHtmlEmpleo(texto);
+    html = html.replace(/\u0001(\d+)\u0002/g, (m, i) =>
+        `<a class="enlace-oferta" href="${escaparHtmlEmpleo(enlaces[Number(i)])}" target="_blank" rel="noopener">🔗 Enlace a la oferta</a>`);
+    const fechaPie = fechaPublicacion
+        ? `📅 Publicada el ${fechaPublicacion}`
+        : (fechaInfoEspinar ? `📅 Publicada en InfoEspinar el ${fechaInfoEspinar}` : '');
+    return { html, fechaPie };
+}
+
 async function cargar() {
     try {
         const res  = await fetch(urlScript);
@@ -648,17 +717,22 @@ async function cargar() {
                 if (fijo)  btns += `<a href="tel:+34${fijo}" class="btn-llamar">📞 Llamar</a>`;
                 if (email) btns += `<a href="mailto:${email}" class="btn-email">✉️ Email</a>`;
 
+                const desc = formatearDescripcionEmpleo(a.descripcion);
                 return `
                 <div class="tarjeta ${claseTipo}" id="tarjeta-${a.id}">
                     <button class="btn-borrar" onclick="borrar('${a.id}')" title="Borrar anuncio" aria-label="Borrar anuncio">🗑</button>
                     <div class="card-badge ${claseBadge}">${textoBadge}</div>
-                    <div class="titulo-tarjeta">${puesto}</div>
-                    ${a.descripcion ? `<div class="descripcion">${a.descripcion}</div>` : ''}
+                    <div class="titulo-tarjeta">${escaparHtmlEmpleo(puesto)}</div>
+                    ${desc.html ? `<div class="descripcion">${desc.html}</div>` : ''}
                     <div class="burbujas">
-                        <span class="tag">⏱ ${a.jornada || 'A convenir'}</span>
-                        ${a.lugar ? a.lugar.split(', ').map(l => `<span class="tag">📍 ${l === 'LASR' ? 'Los Ángeles de San Rafael' : l}</span>`).join('') : ''}
+                        <span class="tag">⏱ ${escaparHtmlEmpleo(a.jornada || 'A convenir')}</span>
+                        ${a.lugar ? a.lugar.split(', ').map(l => `<span class="tag">📍 ${escaparHtmlEmpleo(l === 'LASR' ? 'Los Ángeles de San Rafael' : l)}</span>`).join('') : ''}
                     </div>
                     <div class="contacto-btns">${btns}</div>
+                    <div class="tarjeta-pie">
+                        <span>${desc.fechaPie}</span>
+                        <span>Se elimina a los 20 días</span>
+                    </div>
                 </div>`;
             }).join('')
             : '<div class="empty-state"><div class="empty-icon">💼</div>No hay anuncios publicados.</div>';
@@ -721,6 +795,8 @@ async function enviar() {
     const val = id => document.getElementById(id).value.trim();
     const fechaLimiteRaw = val('fechaLimite');
     const fechaLimite = fechaLimiteRaw ? fechaLimiteRaw.split('-').reverse().join('/') : '';
+    const fechaPublicacionRaw = val('fechaPublicacion');
+    const fechaPublicacion = fechaPublicacionRaw ? fechaPublicacionRaw.split('-').reverse().join('/') : '';
     const enlaceOriginal = val('enlaceOriginal');
     if (enlaceOriginal && !/^https?:\/\//i.test(enlaceOriginal)) { alert('El enlace a la oferta original debe empezar por https://'); document.getElementById('enlaceOriginal').focus(); return; }
     const lineas = [tipo === 'OFREZCO' ? `Empresa: ${empresa}` : `Nombre: ${empresa}`];
@@ -729,8 +805,9 @@ async function enviar() {
     if (val('requisitos')) lineas.push(`Requisitos: ${val('requisitos')}`);
     if (val('salario')) lineas.push(`Salario: ${val('salario')}`);
     if (fechaLimite) lineas.push(`Fecha límite: ${fechaLimite}`);
-    if (val('fuente')) lineas.push(`Fuente: ${val('fuente')}`);
-    if (enlaceOriginal) lineas.push(`Oferta original: ${enlaceOriginal}`);
+    if (val('fuente')) lineas.push('', `Fuente: ${val('fuente')}`);
+    if (enlaceOriginal) lineas.push('', `Enlace a la oferta: ${enlaceOriginal}`);
+    if (fechaPublicacion) lineas.push('', `Publicada el ${fechaPublicacion}`);
     const descripcionCompleta = lineas.join('\n');
 
     const btn = document.getElementById('btn');
@@ -751,6 +828,7 @@ async function enviar() {
     params.append('salario', val('salario'));
     params.append('fechaLimite', fechaLimite);
     params.append('fuente', val('fuente'));
+    params.append('fechaPublicacion', fechaPublicacion);
     params.append('enlaceOriginal', enlaceOriginal);
     params.append('pin', pinDeCincoCifras);
     const tokenCuenta = await window.InfoEspinarPublicaciones?.verifiedToken().catch(()=> '');
@@ -770,7 +848,7 @@ async function enviar() {
                     }
                 </p>
             </div>`;
-        ['empresa','titulo','contacto','descripcion','contrato','requisitos','salario','fechaLimite','fuente','enlaceOriginal','lugarOtro'].forEach(id => {
+        ['empresa','titulo','contacto','descripcion','contrato','requisitos','salario','fechaLimite','fechaPublicacion','fuente','enlaceOriginal','lugarOtro'].forEach(id => {
             const el = document.getElementById(id); if (el) el.value = '';
         });
         document.getElementById('jornada').value = '';
