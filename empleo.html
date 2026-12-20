@@ -671,10 +671,16 @@ function escaparHtmlEmpleo(t) {
    y se meten saltos de línea antes de la fuente y del enlace. */
 /* Enlaces al puesto concreto (20/12/2026, petición de Kov): nada de
    portadas ni búsquedas genéricas disfrazadas de «Enlace a la oferta».
-   La plaza de Oficial enlazaba a un agregador; manda el BOCyL oficial. */
+   La plaza de Oficial enlazaba a un agregador; manda el BOCyL oficial.
+   El repartidor de Los Ángeles enlazaba al portal de SegoviActiva;
+   su oferta concreta es la fo=838 (código 2026/00109, 02/12/2026). */
 const ENLACES_CONCRETOS_EMPLEO = {
     'https://radaropo.com/es/oposiciones/oficial-de-obras-y-servicios-ayuntamiento-de-el-espinar-castilla-y-leon-2026/7c4c95ff-75eb-4a43-a9b0-1c47bfbe417d':
-        'https://bocyl.jcyl.es/html/2026/12/14/html/BOCYL-D-14122026-239-40.do'
+        'https://bocyl.jcyl.es/html/2026/12/14/html/BOCYL-D-14122026-239-40.do',
+    'https://empleo.segovia.es/':
+        'https://empleo.segovia.es/ofertas.html?fo=838',
+    'https://empleo.segovia.es':
+        'https://empleo.segovia.es/ofertas.html?fo=838'
 };
 function esEnlaceGenericoEmpleo(url) {
     try {
