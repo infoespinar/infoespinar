@@ -431,6 +431,14 @@
             overflow-wrap: anywhere;
             word-break: break-word;
         }
+        /* Filtro por núcleo (20/12/2026, petición de Kov) */
+        .filtro-nucleos { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:18px 0 6px; }
+        .filtro-nucleos .filtro-titulo { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-light); margin-right:2px; }
+        .chip-nucleo { font-family:inherit; font-size:13px; font-weight:600; padding:8px 14px; border-radius:40px; border:1.5px solid var(--border-strong); background:var(--surface); color:var(--ink-mid); cursor:pointer; transition:background .15s,color .15s,border-color .15s; }
+        .chip-nucleo:hover { border-color:var(--accent); color:var(--accent); }
+        .chip-nucleo.activo { background:var(--accent); border-color:var(--accent); color:#fff; }
+        .chip-nucleo .chip-contador { font-size:11px; font-weight:700; opacity:.75; margin-left:4px; }
+        .filtro-resumen { font-size:12.5px; color:var(--ink-light); margin:0 0 14px; }
         /* Loading skeleton */
         #loading {
             text-align: center; padding: 48px;
@@ -560,6 +568,15 @@
     </div>
 
     <p class="section-label">Ofertas disponibles</p>
+    <div class="filtro-nucleos" role="group" aria-label="Filtrar por núcleo">
+        <span class="filtro-titulo">Núcleo</span>
+        <button type="button" class="chip-nucleo activo" data-nucleo="" onclick="filtrarNucleo(this)">Todos<span class="chip-contador" data-contador=""></span></button>
+        <button type="button" class="chip-nucleo" data-nucleo="El Espinar" onclick="filtrarNucleo(this)" aria-pressed="false">El Espinar<span class="chip-contador" data-contador="El Espinar"></span></button>
+        <button type="button" class="chip-nucleo" data-nucleo="San Rafael" onclick="filtrarNucleo(this)" aria-pressed="false">San Rafael<span class="chip-contador" data-contador="San Rafael"></span></button>
+        <button type="button" class="chip-nucleo" data-nucleo="La Estación" onclick="filtrarNucleo(this)" aria-pressed="false">La Estación<span class="chip-contador" data-contador="La Estación"></span></button>
+        <button type="button" class="chip-nucleo" data-nucleo="Los Ángeles de San Rafael" onclick="filtrarNucleo(this)" aria-pressed="false">Los Ángeles de San Rafael<span class="chip-contador" data-contador="Los Ángeles de San Rafael"></span></button>
+    </div>
+    <p class="filtro-resumen" id="filtroResumen" aria-live="polite"></p>
     <div id="loading">Cargando anuncios…</div>
     <div id="tablon" class="grid-masonry"></div>
 
@@ -716,30 +733,73 @@ function formatearDescripcionEmpleo(textoOriginal) {
     return { html, fechaPie, pieDerecha, emailOferta };
 }
 
-async function cargar() {
-    try {
-        const res  = await fetch(urlScript);
-        let data = await res.json(); if(!Array.isArray(data)){empleoAccountVersion=data.accountVersion===1; data=data.items||data.anuncios||[];} actualizarCuentaEmpleo();
-        document.getElementById('loading').style.display = 'none';
-
-        document.getElementById('tablon').innerHTML = data.length
-            ? data.sort(() => Math.random() - 0.5).map(a => {
+let empleoDatos = [];
+const filtroNucleos = new Set();
+const NUCLEOS_EMPLEO = ['El Espinar', 'San Rafael', 'La Estación', 'Los Ángeles de San Rafael'];
+function normalizarTextoEmpleo(t) {
+    return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+function nucleosDeAnuncio(a) {
+    const lugar = normalizarTextoEmpleo(a.lugar);
+    if (!lugar) return [];
+    const encontrados = [];
+    // Los Ángeles primero: contiene «san rafael» y no debe contar también como San Rafael.
+    let resto = lugar;
+    if (resto.includes('los angeles') || resto === 'lasr' || resto.includes('lasr')) {
+        encontrados.push('Los Ángeles de San Rafael');
+        resto = resto.replace(/los angeles de san rafael/g, '').replace(/lasr/g, '');
+    }
+    if (resto.includes('la estacion')) encontrados.push('La Estación');
+    if (resto.includes('san rafael')) encontrados.push('San Rafael');
+    if (resto.includes('el espinar')) encontrados.push('El Espinar');
+    return encontrados;
+}
+function filtrarNucleo(btn) {
+    const nucleo = btn.dataset.nucleo;
+    if (!nucleo) filtroNucleos.clear();
+    else if (filtroNucleos.has(nucleo)) filtroNucleos.delete(nucleo);
+    else filtroNucleos.add(nucleo);
+    document.querySelectorAll('.chip-nucleo').forEach(chip => {
+        const activo = chip.dataset.nucleo ? filtroNucleos.has(chip.dataset.nucleo) : filtroNucleos.size === 0;
+        chip.classList.toggle('activo', activo);
+        chip.setAttribute('aria-pressed', activo ? 'true' : 'false');
+    });
+    renderEmpleo();
+}
+function empleoQuitar(id) {
+    empleoDatos = empleoDatos.filter(a => String(a.id) !== String(id));
+    renderEmpleo();
+}
+function renderEmpleo() {
+    // Contadores por núcleo y total
+    document.querySelectorAll('[data-contador]').forEach(el => {
+        const n = el.dataset.contador
+            ? empleoDatos.filter(a => nucleosDeAnuncio(a).includes(el.dataset.contador)).length
+            : empleoDatos.length;
+        el.textContent = n ? ` (${n})` : '';
+    });
+    const visibles = filtroNucleos.size
+        ? empleoDatos.filter(a => nucleosDeAnuncio(a).some(n => filtroNucleos.has(n)))
+        : empleoDatos;
+    const resumen = document.getElementById('filtroResumen');
+    if (resumen) resumen.textContent = empleoDatos.length
+        ? (filtroNucleos.size
+            ? `${visibles.length} de ${empleoDatos.length} anuncios en ${[...filtroNucleos].join(' y ')}`
+            : `${empleoDatos.length} anuncios en el municipio`)
+        : '';
+    document.getElementById('tablon').innerHTML = visibles.length
+        ? visibles.map(a => {
                 const tipoRaw = String(a.buscasUOfreces || '').toUpperCase().trim();
                 const esOferta = tipoRaw === 'OFREZCO' || tipoRaw === 'BUSCO PERSONAL';
                 const claseTipo = esOferta ? 'tipo-ofrezco' : 'tipo-busco';
                 const textoBadge = esOferta ? '🏢 OFERTA EMPLEO' : '🙋 BUSCO EMPLEO';
                 const claseBadge = esOferta ? 'badge-ofrezco' : 'badge-busco';
                 const puesto = a.actividad || a.titulo || 'Puesto no especificado';
-
                 const wa    = a.telefonoWa   ? String(a.telefonoWa).replace(/\s+/g, '')   : (a.telefono ? String(a.telefono).replace(/\s+/g, '') : '');
                 const fijo  = a.telefonoFijo ? String(a.telefonoFijo).replace(/\s+/g, '') : '';
                 const desc = formatearDescripcionEmpleo(a.descripcion);
-                // Email público: el de la oferta si consta; si no, el del
-                // anuncio solo cuando no es el de InfoEspinar (interno/PIN
-                // en las importadas). Sin email de oferta, manda el enlace.
                 const emailAnuncio = a.email ? String(a.email).trim() : '';
                 const email = desc.emailOferta || (emailAnuncio.toLowerCase() === 'infoespinaroficial@gmail.com' ? '' : emailAnuncio);
-
                 let btns = '';
                 if (wa)    btns += `<a href="https://wa.me/34${wa}" class="btn-wa" target="_blank">💬 WhatsApp</a>`;
                 if (fijo)  btns += `<a href="tel:+34${fijo}" class="btn-llamar">📞 Llamar</a>`;
@@ -761,7 +821,15 @@ async function cargar() {
                     </div>
                 </div>`;
             }).join('')
-            : '<div class="empty-state"><div class="empty-icon">💼</div>No hay anuncios publicados.</div>';
+        : `<div class="empty-state"><div class="empty-icon">💼</div>${empleoDatos.length ? 'No hay anuncios en el núcleo elegido.' : 'No hay anuncios publicados.'}</div>`;
+}
+async function cargar() {
+    try {
+        const res  = await fetch(urlScript);
+        let data = await res.json(); if(!Array.isArray(data)){empleoAccountVersion=data.accountVersion===1; data=data.items||data.anuncios||[];} actualizarCuentaEmpleo();
+        document.getElementById('loading').style.display = 'none';
+        empleoDatos = data.sort(() => Math.random() - 0.5);
+        renderEmpleo();
     } catch(e) {
         document.getElementById('loading').style.display = 'none';
         document.getElementById('tablon').innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div>Error al cargar los anuncios.</div>';
@@ -769,14 +837,14 @@ async function cargar() {
 }
 
 async function borrar(id) {
-    if(empleoOwned.has(String(id)) && confirm('¿Borrar esta oferta de tu cuenta?')){try{const r=await window.InfoEspinarPublicaciones.deleteOwnPublication(urlScript,id);if(r.status==='ok'){document.getElementById('tarjeta-'+id)?.remove();empleoOwned.delete(String(id));alert('✅ Anuncio eliminado correctamente.');return;}alert('No se pudo borrar con la cuenta. Puedes usar el PIN.');}catch{alert('No se pudo borrar con la cuenta. Puedes usar el PIN.');}}
+    if(empleoOwned.has(String(id)) && confirm('¿Borrar esta oferta de tu cuenta?')){try{const r=await window.InfoEspinarPublicaciones.deleteOwnPublication(urlScript,id);if(r.status==='ok'){empleoOwned.delete(String(id));empleoQuitar(id);alert('✅ Anuncio eliminado correctamente.');return;}alert('No se pudo borrar con la cuenta. Puedes usar el PIN.');}catch{alert('No se pudo borrar con la cuenta. Puedes usar el PIN.');}}
     const pin = prompt('🗑 Introduce tu PIN de 5 dígitos para borrar este anuncio:');
     if (!pin) return;
     try {
         const res  = await fetch(`${urlScript}?action=delete&id=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin.trim())}`);
         const data = await res.json();
         if (data.status === 'ok') {
-            document.getElementById('tarjeta-' + id)?.remove();
+            empleoQuitar(id);
             alert('✅ Anuncio eliminado correctamente.');
         } else {
             alert('❌ PIN incorrecto. El anuncio no se ha borrado.');
