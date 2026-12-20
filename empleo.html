@@ -386,6 +386,21 @@
             font-size: 12px; border-top: 1px solid var(--border); margin-top: 40px;
         }
 
+        /* Sin desbordamiento horizontal (20/12/2026): las ofertas
+           importadas traen URL larguísimas sin espacios en la
+           descripción; sin partirlas, la tarjeta ensanchaba la
+           columna y la página se descuadraba hacia la derecha. */
+        html, body { max-width: 100%; overflow-x: clip; }
+        .main, .grid-masonry, .tarjeta { min-width: 0; max-width: 100%; }
+        .titulo-tarjeta, .descripcion, .tag, .footer a {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .btn-vincular-cuenta {
+            max-width: calc(100% - 38px);
+            white-space: normal;
+        }
+
         /* Loading skeleton */
         #loading {
             text-align: center; padding: 48px;
