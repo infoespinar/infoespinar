@@ -2212,6 +2212,23 @@ async function viewModeration(){
      const days=Number(select.value),a=suspended?"Reactivar":"Suspender · "+select.selectedOptions[0].textContent;
      if(await intervene(a,d.ref,tx=>tx.update(d.ref,{until:Timestamp.fromMillis(suspended?0:days?Date.now()+days*86400000:253402300799000)})))load();
     }));
+    row.append(button("Cambiar nombre",async()=>{
+     const raw=(prompt("Nuevo nombre de usuario para "+(r.username?"@"+r.username:"esta cuenta sin alias"))||"").trim();
+     if(!raw)return;
+     if(usernameGenerico(raw)||!/^[a-zA-Z0-9._-]{3,24}$/.test(raw)){alert("Usa entre 3 y 24 caracteres válidos (letras, números, ., _, -) y no vale «usuario».");return;}
+     const lower=raw.toLowerCase();
+     if(lower===(r.usernameLower||"")){alert("Ese ya es su nombre de usuario.");return;}
+     if(await intervene("Cambiar nombre a @"+raw,d.ref,async(tx,data)=>{
+      const nr=doc(db,"usernames",lower),ns=await tx.get(nr);
+      if(ns.exists()&&ns.data().uid!==d.id)throw Error("Ese nombre ya está en uso.");
+      if(data.usernameLower&&data.usernameLower!==lower){
+       const or=doc(db,"usernames",data.usernameLower),os=await tx.get(or);
+       if(os.exists()&&os.data().uid===d.id)tx.delete(or);
+      }
+      tx.set(nr,{uid:d.id,username:raw});
+      tx.update(d.ref,{username:raw,usernameLower:lower,name:"",updatedAt:serverTimestamp()});
+     }))load();
+    }));
     act("Añadir nota interna",()=>{},"Nota interna");
     row.append(button("Ver notas",async()=>{
      const entries=await getDocs(query(collection(db,"history"),where("target","==",d.ref.path),orderBy("createdAt","desc"),limit(20)));
