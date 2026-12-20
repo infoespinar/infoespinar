@@ -496,7 +496,7 @@
 
         <label class="campo-label" for="contacto">Contacto *</label>
         <input type="text" id="contacto" placeholder="WhatsApp, teléfono o email" autocomplete="email">
-        <p class="campo-hint">Un solo dato basta: móvil (con WhatsApp), fijo o email. Acepta espacios y +34. Si es un email, te enviamos ahí el PIN de borrado.</p>
+        <p class="campo-hint">Un solo dato basta: móvil (con WhatsApp), fijo o email. Acepta espacios y +34. Si es un email, te enviamos ahí el PIN de borrado. Este contacto sale en la tarjeta; el correo de InfoEspinar nunca se muestra como contacto de una oferta.</p>
 
         <details class="mejora" id="mejoraOferta">
             <summary>Mejora tu oferta <span class="opcional" style="font-weight:400;color:var(--ink-light)">(opcional)</span></summary>
@@ -542,6 +542,10 @@
 
             <label class="campo-label" for="enlaceOriginal">Enlace a la oferta original</label>
             <input type="url" id="enlaceOriginal" placeholder="https://… (si la oferta viene de otro portal)">
+
+            <label class="campo-label" for="emailOferta">Email de la oferta</label>
+            <input type="email" id="emailOferta" placeholder="Solo si la oferta se inscribe por email">
+            <p class="campo-hint">Opcional. Si la oferta viene de otro portal y trae su propio email, ponlo aquí y saldrá como botón Email. Si no trae, déjalo vacío: la inscripción irá por el enlace a la oferta.</p>
         </details>
 
         <div class="privacy-box" style="margin-top:16px">
@@ -649,6 +653,14 @@ function escaparHtmlEmpleo(t) {
    y se meten saltos de línea antes de la fuente y del enlace. */
 function formatearDescripcionEmpleo(textoOriginal) {
     let texto = String(textoOriginal || '').trim();
+    // Email público de la oferta (20/12/2026, petición de Kov): solo el
+    // de la oferta, si consta. El correo de InfoEspinar es interno para
+    // el PIN de las importadas y nunca sale como contacto en la tarjeta.
+    let emailOferta = '';
+    const mEmailOferta = texto.match(/Email de la oferta\s*:\s*([^\s@]+@[^\s@]+\.[^\s@.,;:]+)/i);
+    if (mEmailOferta && mEmailOferta[1].toLowerCase() !== 'infoespinaroficial@gmail.com') emailOferta = mEmailOferta[1];
+    texto = texto.replace(/\s*Email de la oferta\s*:\s*[^\s@]+@[^\s@]+\.[^\s@.,;:]+\.?/gi, '');
+    texto = texto.replace(/infoespinaroficial@gmail\.com/gi, '');
     const enlaces = [];
     const guardarEnlace = url => {
         const limpia = url.replace(/[.,;:)\]]+$/, '');
@@ -701,7 +713,7 @@ function formatearDescripcionEmpleo(textoOriginal) {
         if (finInfoEspinar && limite < finInfoEspinar) pieDerecha = `Apúntate hasta el ${mLimite[1]}`;
         else if (!finInfoEspinar) pieDerecha = `Apúntate hasta el ${mLimite[1]} · Se elimina a los 20 días desde su publicación en InfoEspinar`;
     }
-    return { html, fechaPie, pieDerecha };
+    return { html, fechaPie, pieDerecha, emailOferta };
 }
 
 async function cargar() {
@@ -721,14 +733,17 @@ async function cargar() {
 
                 const wa    = a.telefonoWa   ? String(a.telefonoWa).replace(/\s+/g, '')   : (a.telefono ? String(a.telefono).replace(/\s+/g, '') : '');
                 const fijo  = a.telefonoFijo ? String(a.telefonoFijo).replace(/\s+/g, '') : '';
-                const email = a.email        ? a.email.trim() : '';
+                const desc = formatearDescripcionEmpleo(a.descripcion);
+                // Email público: el de la oferta si consta; si no, el del
+                // anuncio solo cuando no es el de InfoEspinar (interno/PIN
+                // en las importadas). Sin email de oferta, manda el enlace.
+                const emailAnuncio = a.email ? String(a.email).trim() : '';
+                const email = desc.emailOferta || (emailAnuncio.toLowerCase() === 'infoespinaroficial@gmail.com' ? '' : emailAnuncio);
 
                 let btns = '';
                 if (wa)    btns += `<a href="https://wa.me/34${wa}" class="btn-wa" target="_blank">💬 WhatsApp</a>`;
                 if (fijo)  btns += `<a href="tel:+34${fijo}" class="btn-llamar">📞 Llamar</a>`;
-                if (email) btns += `<a href="mailto:${email}" class="btn-email">✉️ Email</a>`;
-
-                const desc = formatearDescripcionEmpleo(a.descripcion);
+                if (email) btns += `<a href="mailto:${escaparHtmlEmpleo(email)}" class="btn-email">✉️ Email</a>`;
                 return `
                 <div class="tarjeta ${claseTipo}" id="tarjeta-${a.id}">
                     <button class="btn-borrar" onclick="borrar('${a.id}')" title="Borrar anuncio" aria-label="Borrar anuncio">🗑</button>
@@ -809,6 +824,9 @@ async function enviar() {
     const fechaPublicacionRaw = val('fechaPublicacion');
     const fechaPublicacion = fechaPublicacionRaw ? fechaPublicacionRaw.split('-').reverse().join('/') : '';
     const enlaceOriginal = val('enlaceOriginal');
+    const emailOferta = val('emailOferta');
+    if (emailOferta && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailOferta)) { alert('Ese email de la oferta no parece válido. Revísalo, por favor.'); document.getElementById('emailOferta').focus(); return; }
+    if (emailOferta.toLowerCase() === 'infoespinaroficial@gmail.com') { alert('El email de la oferta no puede ser el de InfoEspinar: pon el de la empresa o déjalo vacío y deja el enlace a la oferta.'); document.getElementById('emailOferta').focus(); return; }
     if (enlaceOriginal && !/^https?:\/\//i.test(enlaceOriginal)) { alert('El enlace a la oferta original debe empezar por https://'); document.getElementById('enlaceOriginal').focus(); return; }
     const lineas = [tipo === 'OFREZCO' ? `Empresa: ${empresa}` : `Nombre: ${empresa}`];
     if (val('descripcion')) lineas.push('', val('descripcion'));
@@ -818,6 +836,7 @@ async function enviar() {
     if (fechaLimite) lineas.push(`Fecha límite: ${fechaLimite}`);
     if (val('fuente')) lineas.push('', `Fuente: ${val('fuente')}`);
     if (enlaceOriginal) lineas.push('', `Enlace a la oferta: ${enlaceOriginal}`);
+    if (emailOferta) lineas.push('', `Email de la oferta: ${emailOferta}`);
     if (fechaPublicacion) lineas.push('', `Publicada el ${fechaPublicacion}`);
     const descripcionCompleta = lineas.join('\n');
 
@@ -841,6 +860,7 @@ async function enviar() {
     params.append('fuente', val('fuente'));
     params.append('fechaPublicacion', fechaPublicacion);
     params.append('enlaceOriginal', enlaceOriginal);
+    params.append('emailOferta', emailOferta);
     params.append('pin', pinDeCincoCifras);
     const tokenCuenta = await window.InfoEspinarPublicaciones?.verifiedToken().catch(()=> '');
     if(tokenCuenta) params.append('idToken', tokenCuenta);
@@ -859,7 +879,7 @@ async function enviar() {
                     }
                 </p>
             </div>`;
-        ['empresa','titulo','contacto','descripcion','contrato','requisitos','salario','fechaLimite','fechaPublicacion','fuente','enlaceOriginal','lugarOtro'].forEach(id => {
+        ['empresa','titulo','contacto','descripcion','contrato','requisitos','salario','fechaLimite','fechaPublicacion','fuente','enlaceOriginal','emailOferta','lugarOtro'].forEach(id => {
             const el = document.getElementById(id); if (el) el.value = '';
         });
         document.getElementById('jornada').value = '';
