@@ -2118,7 +2118,7 @@ function modActions(tid,pid,data){
 function contentRef(tid,pid){
  return pid?doc(db,"threads",tid,"posts",pid):doc(db,"threads",tid);
 }
-async function intervene(action,ref,callback){
+async function intervene(action,ref,callback,permissionHelp=""){
  const actor=user.uid,version=viewVersion;
  const reason=await ask(action);
  if(reason===null||version!==viewVersion||actor!==user?.uid)return false;
@@ -2130,7 +2130,7 @@ async function intervene(action,ref,callback){
    tx.set(doc(collection(db,"history")),{actor,action,target:ref.path,createdAt:serverTimestamp(),reason});
   });
   return version===viewVersion;
- }catch(e){alert(errText(e));return false}
+ }catch(e){alert(e?.code==="permission-denied"&&permissionHelp?permissionHelp:errText(e));return false}
 }
 function bindActions(){
  document.querySelectorAll("[data-moderate]").forEach(b=>b.onclick=async()=>{
@@ -2227,7 +2227,7 @@ async function viewModeration(){
       }
       tx.set(nr,{uid:d.id,username:raw});
       tx.update(d.ref,{username:raw,usernameLower:lower,name:"",updatedAt:serverTimestamp()});
-     }))load();
+     },"Firestore no permite todavía que moderación cambie el nombre de otra cuenta. Dile a esa persona que entre en el foro y escriba «"+raw+"» cuando le pida elegir nombre de usuario; así queda aplicado sin tocar reglas."))load();
     }));
     act("Añadir nota interna",()=>{},"Nota interna");
     row.append(button("Ver notas",async()=>{
