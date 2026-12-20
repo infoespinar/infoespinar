@@ -463,14 +463,14 @@
 
 <main class="main">
 
-    <p class="aviso">* Los anuncios se eliminan automáticamente tras 20 días.</p>
+    <p class="aviso">* Los anuncios se eliminan automáticamente a los 20 días desde su publicación en InfoEspinar.</p>
     <button class="btn-publicar" onclick="document.getElementById('form').style.display='block'">
         ＋ Publicar oferta / Buscar empleo
     </button>
 
     <div id="form">
         <p class="form-titulo">Publica gratis empleo en el municipio</p>
-        <p class="form-sub">Dos minutos, sin compromiso. El anuncio se retira solo a los 20 días.</p>
+        <p class="form-sub">Dos minutos, sin compromiso. El anuncio se retira solo a los 20 días desde su publicación en InfoEspinar.</p>
 
         <p class="form-section">¿Qué quieres publicar? *</p>
         <div class="tipo-opciones" role="radiogroup" aria-label="Tipo de anuncio">
@@ -690,7 +690,18 @@ function formatearDescripcionEmpleo(textoOriginal) {
     const fechaPie = fechaPublicacion
         ? `📅 Publicada el ${fechaPublicacion}`
         : (fechaInfoEspinar ? `📅 Publicada en InfoEspinar el ${fechaInfoEspinar}` : '');
-    return { html, fechaPie };
+    // Fecha límite (p. ej. enfermera/o hasta el 31/12/2026): si acaba
+    // antes de los 20 días en InfoEspinar, manda ella en el pie.
+    const mLimite = textoOriginal.match(/(?:fecha\s+l[ií]mite(?:\s+para\s+apuntarse)?|vigente\s+hasta|plazo\s+hasta|ap[uú]ntate\s+hasta|inscripciones?\s+hasta)\s*:?\s*(?:el\s+)?(\d{2}\/\d{2}\/\d{4})/i);
+    const aFecha = f => { const [d,m,a] = f.split('/').map(Number); return new Date(a, m - 1, d); };
+    let pieDerecha = 'Se elimina a los 20 días desde su publicación en InfoEspinar';
+    if (mLimite) {
+        const limite = aFecha(mLimite[1]);
+        const finInfoEspinar = fechaInfoEspinar ? new Date(aFecha(fechaInfoEspinar).getTime() + 20 * 86400000) : null;
+        if (finInfoEspinar && limite < finInfoEspinar) pieDerecha = `Apúntate hasta el ${mLimite[1]}`;
+        else if (!finInfoEspinar) pieDerecha = `Apúntate hasta el ${mLimite[1]} · Se elimina a los 20 días desde su publicación en InfoEspinar`;
+    }
+    return { html, fechaPie, pieDerecha };
 }
 
 async function cargar() {
@@ -731,7 +742,7 @@ async function cargar() {
                     <div class="contacto-btns">${btns}</div>
                     <div class="tarjeta-pie">
                         <span>${desc.fechaPie}</span>
-                        <span>Se elimina a los 20 días</span>
+                        <span>${desc.pieDerecha}</span>
                     </div>
                 </div>`;
             }).join('')
