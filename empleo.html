@@ -549,7 +549,8 @@
             <input type="text" id="fuente" placeholder="Ej.: InfoJobs, Ayuntamiento, Adecco…">
 
             <label class="campo-label" for="enlaceOriginal">Enlace a la oferta original</label>
-            <input type="url" id="enlaceOriginal" placeholder="https://… (si la oferta viene de otro portal)">
+            <input type="url" id="enlaceOriginal" placeholder="https://… (enlace directo al puesto concreto)">
+            <p class="campo-hint">Pega el enlace directo al puesto concreto, no la portada ni una búsqueda genérica del portal. Si no hay enlace directo, déjalo vacío y explica en la descripción dónde inscribirse.</p>
 
             <label class="campo-label" for="emailOferta">Email de la oferta</label>
             <input type="email" id="emailOferta" placeholder="Solo si la oferta se inscribe por email">
@@ -668,6 +669,23 @@ function escaparHtmlEmpleo(t) {
    en tal fecha» en el texto; la fecha de publicación va abajo, el
    enlace se muestra como «Enlace a la oferta» sin URL larga visible
    y se meten saltos de línea antes de la fuente y del enlace. */
+/* Enlaces al puesto concreto (20/12/2026, petición de Kov): nada de
+   portadas ni búsquedas genéricas disfrazadas de «Enlace a la oferta».
+   La plaza de Oficial enlazaba a un agregador; manda el BOCyL oficial. */
+const ENLACES_CONCRETOS_EMPLEO = {
+    'https://radaropo.com/es/oposiciones/oficial-de-obras-y-servicios-ayuntamiento-de-el-espinar-castilla-y-leon-2026/7c4c95ff-75eb-4a43-a9b0-1c47bfbe417d':
+        'https://bocyl.jcyl.es/html/2026/12/14/html/BOCYL-D-14122026-239-40.do'
+};
+function esEnlaceGenericoEmpleo(url) {
+    try {
+        const u = new URL(url);
+        const ruta = u.pathname.replace(/\/+$/, '').toLowerCase();
+        if (!ruta) return true;
+        if (/\/(search|buscar|busqueda|resultados|jobs|empleos|ofertas|ofertas-trabajo)$/.test(ruta)) return true;
+        if (/[?&](q|query|keywords|search|buscar)=/i.test(u.search) && !/[?&](jk|id|oferta|jobid)=/i.test(u.search)) return true;
+        return false;
+    } catch (e) { return false; }
+}
 function formatearDescripcionEmpleo(textoOriginal) {
     let texto = String(textoOriginal || '').trim();
     // Email público de la oferta (20/12/2026, petición de Kov): solo el
@@ -680,7 +698,8 @@ function formatearDescripcionEmpleo(textoOriginal) {
     texto = texto.replace(/infoespinaroficial@gmail\.com/gi, '');
     const enlaces = [];
     const guardarEnlace = url => {
-        const limpia = url.replace(/[.,;:)\]]+$/, '');
+        const sinPuntuacion = url.replace(/[.,;:)\]]+$/, '');
+        const limpia = ENLACES_CONCRETOS_EMPLEO[sinPuntuacion] || sinPuntuacion;
         enlaces.push(limpia);
         return `\u0001${enlaces.length - 1}\u0002`;
     };
@@ -714,8 +733,13 @@ function formatearDescripcionEmpleo(textoOriginal) {
         .replace(/\n{3,}/g, '\n\n')
         .trim();
     let html = escaparHtmlEmpleo(texto);
-    html = html.replace(/\u0001(\d+)\u0002/g, (m, i) =>
-        `<a class="enlace-oferta" href="${escaparHtmlEmpleo(enlaces[Number(i)])}" target="_blank" rel="noopener">🔗 Enlace a la oferta</a>`);
+    html = html.replace(/\u0001(\d+)\u0002/g, (m, i) => {
+        const url = enlaces[Number(i)];
+        const etiqueta = esEnlaceGenericoEmpleo(url)
+            ? '🔗 Portal de empleo (busca esta oferta)'
+            : '🔗 Enlace a la oferta';
+        return `<a class="enlace-oferta" href="${escaparHtmlEmpleo(url)}" target="_blank" rel="noopener">${etiqueta}</a>`;
+    });
     const fechaPie = fechaPublicacion
         ? `📅 Publicada el ${fechaPublicacion}`
         : (fechaInfoEspinar ? `📅 Publicada en InfoEspinar el ${fechaInfoEspinar}` : '');
@@ -896,6 +920,7 @@ async function enviar() {
     if (emailOferta && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailOferta)) { alert('Ese email de la oferta no parece válido. Revísalo, por favor.'); document.getElementById('emailOferta').focus(); return; }
     if (emailOferta.toLowerCase() === 'infoespinaroficial@gmail.com') { alert('El email de la oferta no puede ser el de InfoEspinar: pon el de la empresa o déjalo vacío y deja el enlace a la oferta.'); document.getElementById('emailOferta').focus(); return; }
     if (enlaceOriginal && !/^https?:\/\//i.test(enlaceOriginal)) { alert('El enlace a la oferta original debe empezar por https://'); document.getElementById('enlaceOriginal').focus(); return; }
+    if (enlaceOriginal && esEnlaceGenericoEmpleo(enlaceOriginal)) { alert('Ese enlace va a la portada o a una búsqueda genérica del portal, no al puesto concreto. Pega el enlace directo a la oferta o déjalo vacío y explica en la descripción dónde inscribirse.'); document.getElementById('enlaceOriginal').focus(); return; }
     const lineas = [tipo === 'OFREZCO' ? `Empresa: ${empresa}` : `Nombre: ${empresa}`];
     if (val('descripcion')) lineas.push('', val('descripcion'));
     if (val('contrato')) lineas.push('', `Contrato: ${val('contrato')}`);
