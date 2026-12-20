@@ -110,6 +110,12 @@ dialog .row{justify-content:center}
 #loginPanel summary{font-size:13px}
 }
 #loginPanel summary{cursor:pointer}
+/* Respuesta reducida: solo una barra hasta pulsar Enviar respuesta. */
+.reply-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px}
+.reply-bar .hint{margin:0;flex:1 1 180px}
+#openReply{border-radius:999px;padding:10px 18px}
+.reply-form{margin-top:12px}
+@media(max-width:560px){.reply-bar{padding:10px 12px}.reply-bar .hint{flex-basis:100%}#openReply{width:100%}}
 #composePanel input[type=file],#replyImage{max-width:100%}
 #place{background:var(--field);color:var(--ink);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:4px;font-weight:400}
 #place span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1854,7 +1860,11 @@ async function viewThread(id, focusId="", after=null, destino="") {
       ` : necesitaUsername() ? `
         ${usernameBox()}
       ` : `
-        <div class="card reply-form">
+        <div class="card reply-bar" id="replyBar">
+          <button id="openReply" type="button" aria-expanded="false" aria-controls="replyFormWrap">✍️ Enviar respuesta</button>
+          <p class="hint">Pulsa para escribir tu respuesta.</p>
+        </div>
+        <div class="card reply-form" id="replyFormWrap" hidden>
           <h2>Escribe una respuesta</h2>
           <div id="replyError"></div>
 
@@ -1871,6 +1881,7 @@ async function viewThread(id, focusId="", after=null, destino="") {
 
           <div class="row" style="margin-top:10px">
             <button id="sendReply">Publicar respuesta</button>
+            <button id="closeReply" type="button" class="sec">Cerrar</button>
           </div>
         </div>
       `}
@@ -1882,7 +1893,26 @@ async function viewThread(id, focusId="", after=null, destino="") {
     if($("#firstPage"))$("#firstPage").onclick=()=>{history.replaceState(null,"","#hilo-"+id);viewThread(id)};
     if($("#nextPage"))$("#nextPage").onclick=()=>viewThread(id,"",postsSnap.docs[19]);
     if(focusId||after)$("#posts").scrollIntoView();
+    const abrirRespuesta=(enfocar=true)=>{
+      const wrap=$("#replyFormWrap"),bar=$("#replyBar"),btn=$("#openReply");
+      if(!wrap)return false;
+      wrap.hidden=false;
+      if(bar)bar.hidden=true;
+      if(btn)btn.setAttribute("aria-expanded","true");
+      if(enfocar)$("#replyBody")?.focus({preventScroll:true});
+      return true;
+    };
+    const cerrarRespuesta=()=>{
+      const wrap=$("#replyFormWrap"),bar=$("#replyBar"),btn=$("#openReply");
+      if(!wrap)return;
+      wrap.hidden=true;
+      if(bar)bar.hidden=false;
+      if(btn){btn.setAttribute("aria-expanded","false");btn.focus({preventScroll:true});}
+    };
+    if($("#openReply"))$("#openReply").onclick=()=>abrirRespuesta(true);
+    if($("#closeReply"))$("#closeReply").onclick=()=>cerrarRespuesta();
     if(destino==="respuestas"){
+      if(!posts.length)abrirRespuesta(false);
       const objetivo=posts.length?document.querySelector("#posts .post-card"):$("#responder");
       requestAnimationFrame(()=>objetivo?.scrollIntoView({behavior:"smooth",block:"start"}));
     }
@@ -1890,7 +1920,11 @@ async function viewThread(id, focusId="", after=null, destino="") {
 
     markLikes();
     document.querySelectorAll(".mention").forEach(b=>b.onclick=()=>{
-     const field=$("#replyBody");field.value="@"+b.dataset.name+" "+field.value;field.focus();
+     abrirRespuesta(false);
+     const field=$("#replyBody");if(!field)return;
+     field.value="@"+b.dataset.name+" "+field.value;
+     $("#responder")?.scrollIntoView({behavior:"smooth",block:"start"});
+     field.focus({preventScroll:true});
     });
 
     if (!user && !tema.closed) bindAuth();
