@@ -1,0 +1,35 @@
+Añadir a las reglas actuales de Firestore del proyecto infoespinar.
+No sustituir todas las reglas: fusionar estos bloques con los match existentes.
+
+1) Dentro de match /databases/{database}/documents, añadir esta función
+   si no existe ya una equivalente con otro nombre:
+
+    function isInfoEspinarMod() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['mod', 'admin'];
+    }
+
+2) Dentro del match existente de usuarios, match /users/{userId},
+   añadir:
+
+    allow update: if isInfoEspinarMod()
+      && resource.data.role == 'user'
+      && request.resource.data.role == resource.data.role
+      && request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['username', 'usernameLower', 'name', 'updatedAt', 'until']);
+
+3) Dentro del match existente de alias, match /usernames/{username},
+   añadir:
+
+    allow get, list: if isInfoEspinarMod();
+    allow create, update: if isInfoEspinarMod()
+      && request.resource.data.keys().hasOnly(['uid', 'username'])
+      && request.resource.data.uid is string
+      && request.resource.data.username is string
+      && request.resource.data.username.lower() == username;
+    allow delete: if isInfoEspinarMod();
+
+Con esto la cuenta moderadora verificada, con role mod o admin en su perfil,
+puede cambiar el nombre de cuentas normales y mantener sincronizado el
+registro usernames, sin poder cambiar roles ni tocar cuentas protegidas.

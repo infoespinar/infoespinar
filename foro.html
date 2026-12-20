@@ -2227,7 +2227,7 @@ async function viewModeration(){
       }
       tx.set(nr,{uid:d.id,username:raw});
       tx.update(d.ref,{username:raw,usernameLower:lower,name:"",updatedAt:serverTimestamp()});
-     },"Firestore no permite todavía que moderación cambie el nombre de otra cuenta. Dile a esa persona que entre en el foro y escriba «"+raw+"» cuando le pida elegir nombre de usuario; así queda aplicado sin tocar reglas."))load();
+     },"La cuenta moderadora aún no tiene desplegado en Firestore el permiso para cambiar nombres. Hay que publicar las reglas de moderación; mientras tanto, esa persona puede entrar y escribir «"+raw+"» cuando le pida elegir nombre de usuario."))load();
     }));
     act("Añadir nota interna",()=>{},"Nota interna");
     row.append(button("Ver notas",async()=>{
