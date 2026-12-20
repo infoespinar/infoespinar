@@ -396,11 +396,6 @@
             overflow-wrap: anywhere;
             word-break: break-word;
         }
-        .btn-vincular-cuenta {
-            max-width: calc(100% - 38px);
-            white-space: normal;
-        }
-
         /* Loading skeleton */
         #loading {
             text-align: center; padding: 48px;
@@ -592,7 +587,7 @@ async function cargar() {
 
                 return `
                 <div class="tarjeta ${claseTipo}" id="tarjeta-${a.id}">
-                    <button class="btn-borrar" onclick="borrar('${a.id}')" title="Borrar anuncio" aria-label="Borrar anuncio">🗑</button><button type="button" class="btn-vincular-cuenta" onclick="vincularEmpleo('${a.id}')">Vincular a mi cuenta</button>
+                    <button class="btn-borrar" onclick="borrar('${a.id}')" title="Borrar anuncio" aria-label="Borrar anuncio">🗑</button>
                     <div class="card-badge ${claseBadge}">${textoBadge}</div>
                     <div class="titulo-tarjeta">${puesto}</div>
                     ${a.descripcion ? `<div class="descripcion">${a.descripcion}</div>` : ''}
@@ -696,7 +691,6 @@ function copiarPin(pin, btn) {
 }
 
 async function actualizarCuentaEmpleo(){const user=await window.InfoEspinarPublicaciones?.currentAccount().catch(()=>null);if(!user||!user.emailVerified||!empleoAccountVersion){empleoOwned=new Set();return;}try{empleoOwned=await window.InfoEspinarPublicaciones.mineIds(urlScript);}catch{empleoOwned=new Set();}}
-async function vincularEmpleo(id){const pin=prompt('Introduce el PIN de 5 dígitos para vincular esta oferta a tu cuenta:');if(!pin)return;try{const r=await window.InfoEspinarPublicaciones.claimPublication(urlScript,id,pin.trim());if(r.status!=='ok')throw Error(r.status);alert('✅ Oferta vinculada a tu cuenta.');await actualizarCuentaEmpleo();}catch{alert('No se pudo vincular. Entra con tu cuenta verificada y comprueba el PIN.');}}
 window.addEventListener('ie-cuenta',actualizarCuentaEmpleo);
 cargar();
 </script>
