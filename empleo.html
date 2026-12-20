@@ -776,7 +776,7 @@ function renderEmpleo() {
         const n = el.dataset.contador
             ? empleoDatos.filter(a => nucleosDeAnuncio(a).includes(el.dataset.contador)).length
             : empleoDatos.length;
-        el.textContent = n ? ` (${n})` : '';
+        el.textContent = ` (${n})`;
     });
     const visibles = filtroNucleos.size
         ? empleoDatos.filter(a => nucleosDeAnuncio(a).some(n => filtroNucleos.has(n)))
