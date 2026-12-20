@@ -123,6 +123,23 @@
         .empty-state { grid-column: 1/-1; text-align: center; padding: 48px 20px; color: #94a3b8; font-size: 15px; }
         .empty-icon { font-size: 32px; margin-bottom: 10px; }
 
+        .form-intro { font-size:15px; font-weight:700; color:inherit; line-height:1.5; margin-bottom:4px; }
+        .form-sub { font-size:13px; color:#64748b; line-height:1.5; margin-bottom:8px; }
+        details.mejora-propuesta { border:1.5px solid #e2e8f0; border-radius:10px; padding:12px 14px; margin:16px 0 4px; background:#f8fafc; }
+        details.mejora-propuesta summary { cursor:pointer; font-weight:700; color:var(--brand-primary); font-size:14px; }
+        .filtro-nucleos { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 6px; }
+        .filtro-nucleos .filtro-titulo { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#94a3b8; margin-right:2px; }
+        .chip-nucleo { font-family:inherit; font-size:13px; font-weight:700; padding:7px 13px; border-radius:20px; border:1.5px solid #e2e8f0; background:white; color:#64748b; cursor:pointer; }
+        .chip-nucleo:hover { border-color:var(--brand-primary); color:var(--brand-primary); }
+        .chip-nucleo.activo { background:var(--brand-primary); border-color:var(--brand-primary); color:white; }
+        .chip-contador { font-size:11px; opacity:.8; margin-left:4px; }
+        .filtro-resumen { font-size:12px; color:#94a3b8; margin-bottom:14px; }
+        .card-pie { font-size:11px; color:#94a3b8; text-align:center; margin-top:10px; }
+        .card-descripcion { white-space:pre-line; overflow-wrap:anywhere; }
+        .card-titulo, .card-meta-row { overflow-wrap:anywhere; }
+        html[data-theme="dark"] .chip-nucleo { background:#1e293b; border-color:#334155; color:#cbd5e1; }
+        html[data-theme="dark"] .chip-nucleo.activo { background:var(--brand-primary); border-color:var(--brand-primary); color:white; }
+        html[data-theme="dark"] details.mejora-propuesta { background:transparent; border-color:#334155; }
         .footer { text-align: center; padding: 25px; color: #64748b; font-size: 12px; border-top: 1px solid #e2e8f0; margin-top: 40px; }
     </style>
     <!-- Sistema de diseño común (fase 3): al cambiar infoespinar.css o infoespinar-tema.js, sube la versión ?v= en todas las páginas que los enlazan. -->
@@ -150,10 +167,23 @@
 
     <div class="filtros-actividad" id="filtrosActividad"></div>
 
+    <div class="filtro-nucleos" role="group" aria-label="Filtrar por núcleo">
+        <span class="filtro-titulo">Núcleo</span>
+        <button type="button" class="chip-nucleo activo" data-nucleo="" onclick="filtrarNucleo(this)" aria-pressed="true">Todos<span class="chip-contador" data-contador=""></span></button>
+        <button type="button" class="chip-nucleo" data-nucleo="El Espinar" onclick="filtrarNucleo(this)" aria-pressed="false">El Espinar<span class="chip-contador" data-contador="El Espinar"></span></button>
+        <button type="button" class="chip-nucleo" data-nucleo="San Rafael" onclick="filtrarNucleo(this)" aria-pressed="false">San Rafael<span class="chip-contador" data-contador="San Rafael"></span></button>
+        <button type="button" class="chip-nucleo" data-nucleo="La Estación" onclick="filtrarNucleo(this)" aria-pressed="false">La Estación<span class="chip-contador" data-contador="La Estación"></span></button>
+        <button type="button" class="chip-nucleo" data-nucleo="Los Ángeles de San Rafael" onclick="filtrarNucleo(this)" aria-pressed="false">Los Ángeles de San Rafael<span class="chip-contador" data-contador="Los Ángeles de San Rafael"></span></button>
+    </div>
+    <p class="filtro-resumen" id="filtroResumen"></p>
+
     <button class="btn-toggle" onclick="toggleFormulario()">PUBLICAR ACTIVIDAD</button>
 
     <div id="formActividad">
-        <p class="form-section">Actividad</p>
+        <p class="form-intro">Propón una actividad y encuentra compañeros en el municipio.</p>
+        <p class="form-sub">Gratis, dos minutos. La propuesta se retira sola a los 30 días desde su publicación en InfoEspinar, o al pasar la fecha si pones una concreta. Tu WhatsApp se mostrará para que puedan apuntarse.</p>
+
+        <p class="form-section">Actividad *</p>
         <select id="actividad" onchange="toggleOtraActividad()">
             <option value="">Elige una actividad...</option>
             <option>⚽ Fútbol</option>
@@ -172,68 +202,68 @@
         </select>
         <input type="text" id="otraActividad" placeholder="¿Cuál? Escribe la actividad..." style="display:none; margin-top:-4px;">
 
-        <div class="field-row">
-            <div>
-                <p class="form-section">Nivel</p>
-                <select id="nivel">
-                    <option value="">Selecciona el nivel...</option>
-                    <option>🟢 Iniciación</option>
-                    <option>🟡 Intermedio</option>
-                    <option>🟠 Avanzado</option>
-                    <option>🔴 Pro</option>
-                </select>
-            </div>
-            <div>
-                <p class="form-section">Rango de Edad</p>
-                <select id="edad">
-                    <option value="">Selecciona edad...</option>
-                    <option>18-25 años</option>
-                    <option>26-35 años</option>
-                    <option>36-45 años</option>
-                    <option>46-55 años</option>
-                    <option>+56 años</option>
-                    <option>Cualquier edad</option>
-                </select>
-            </div>
-        </div>
-
-        <p class="form-section">¿Cuántas personas buscas?</p>
-        <input type="number" id="personas" placeholder="Número de personas (ej: 2)" min="1" max="50">
-
-        <p class="form-section">Lugar</p>
+        <p class="form-section">Núcleo *</p>
         <div id="lugarPills" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <button type="button" class="lugar-pill" data-lugar="El Espinar">El Espinar</button>
             <button type="button" class="lugar-pill" data-lugar="San Rafael">San Rafael</button>
-            <button type="button" class="lugar-pill" data-lugar="LASR">LASR</button>
             <button type="button" class="lugar-pill" data-lugar="La Estación">La Estación</button>
+            <button type="button" class="lugar-pill" data-lugar="Los Ángeles de San Rafael">Los Ángeles de San Rafael</button>
         </div>
 
-        <p class="form-section">Fecha y hora</p>
-        <div class="fecha-opcional-wrap" id="fechaToggleWrap" onclick="toggleFecha()">
-            <input type="checkbox" id="conFecha" onclick="event.stopPropagation(); toggleFecha()">
-            <label for="conFecha" onclick="event.stopPropagation(); toggleFecha()">📅 Tengo una fecha concreta</label>
-        </div>
-        <div id="fechaHoraWrap">
-            <div class="field-row">
-                <input type="date" id="fecha">
-                <input type="time" id="hora">
-            </div>
-        </div>
-
-        <p class="form-section">Descripción <span style="font-size:11px; font-weight:400; text-transform:none; letter-spacing:0; color:#b0bec5;">(opcional)</span></p>
-        <textarea id="descripcion" class="textarea-descripcion" maxlength="140" placeholder="Añade un detalle extra: lugar concreto, nivel de juego, qué llevar... (máx. 140 caracteres)" oninput="actualizarContador()"></textarea>
-        <p class="char-counter" id="charCounter">0 / 140</p>
-
-        <p class="form-section">Tus datos</p>
+        <p class="form-section">Tus datos *</p>
         <div class="field-row">
-            <input type="text" id="nombre" placeholder="Nombre">
-            <input type="tel" id="telefono" placeholder="Teléfono" maxlength="9">
+            <input type="text" id="nombre" placeholder="Tu nombre">
+            <input type="tel" id="telefono" placeholder="WhatsApp (ej. 612 345 678)" inputmode="tel" autocomplete="tel">
         </div>
-        <input type="email" id="email" placeholder="Email (opcional)">
+        <input type="email" id="email" placeholder="Email (opcional, para enviarte el PIN)">
         <p class="email-hint">📧 Si introduces tu email, te enviaremos el PIN de borrado por escrito.</p>
 
+        <details class="mejora-propuesta">
+            <summary>Mejora tu propuesta <span style="font-weight:400;">(opcional)</span></summary>
+
+            <div class="field-row">
+                <div>
+                    <p class="form-section">Nivel</p>
+                    <select id="nivel">
+                        <option>Cualquier nivel</option>
+                        <option>🟢 Iniciación</option>
+                        <option>🟡 Intermedio</option>
+                        <option>🟠 Avanzado</option>
+                        <option>🔴 Pro</option>
+                    </select>
+                </div>
+                <div>
+                    <p class="form-section">Rango de edad</p>
+                    <select id="edad">
+                        <option>Cualquier edad</option>
+                        <option>18-25 años</option>
+                        <option>26-35 años</option>
+                        <option>36-45 años</option>
+                        <option>46-55 años</option>
+                        <option>+56 años</option>
+                    </select>
+                </div>
+            </div>
+
+            <p class="form-section">¿Cuántas personas buscas?</p>
+            <input type="number" id="personas" placeholder="Número de personas (ej: 2)" min="1" max="50">
+
+            <p class="form-section">Fecha concreta o recurrencia</p>
+            <div class="field-row">
+                <input type="date" id="fecha" aria-label="Fecha concreta">
+                <input type="time" id="hora" aria-label="Hora">
+            </div>
+            <input type="text" id="recurrencia" placeholder="O recurrencia: cada martes, fines de semana, una vez al mes...">
+
+            <p class="form-section">Lugar concreto</p>
+            <input type="text" id="lugarConcreto" placeholder="Ej. pistas de pádel de San Rafael, parking de La Panera...">
+
+            <p class="form-section">Descripción</p>
+            <textarea id="descripcion" class="textarea-descripcion" maxlength="500" placeholder="Punto de encuentro, ritmo, qué llevar, si es grupo recurrente... (máx. 500 caracteres)" oninput="actualizarContador()"></textarea>
+            <p class="char-counter" id="charCounter">0 / 500</p>
+        </details>
+
         <div class="privacy-box">
-            ⚠️ Revisa que todos los datos sean correctos antes de publicar.
             <label>
                 <input type="checkbox" id="aceptaPrivacidad">
                 <span>He leído y acepto la <a href="/privacidad" target="_blank">política de privacidad</a> y autorizo el uso de mis datos.</span>
@@ -259,6 +289,79 @@ let actividadesAccountVersion=false, actividadesOwned=new Set(), actividadesMine
 const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbxCXCvJWyr25hr9pUf3i5dKbKXqJDDEuZVAs6-mWeFhba6uXVUmRgT1GAiZ_P8_T_7zYw/exec";
 let todasLasPropuestas = [];
 let filtroActivo = null;
+const filtroNucleos = new Set();
+const NUCLEOS_ACTIVIDADES = ['El Espinar', 'San Rafael', 'La Estación', 'Los Ángeles de San Rafael'];
+
+function escaparHtml(t) {
+    return String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function nucleoBonito(lugar) {
+    return String(lugar || '').split(',').map(x => x.trim() === 'LASR' ? 'Los Ángeles de San Rafael' : x.trim()).filter(Boolean).join(', ');
+}
+function nucleosDePropuesta(p) {
+    const texto = ' ' + String(p.lugar || '') + ' ';
+    const out = [];
+    if (/LASR|Los Ángeles de San Rafael/i.test(texto)) out.push('Los Ángeles de San Rafael');
+    if (/La Estación/i.test(texto)) out.push('La Estación');
+    // San Rafael a secas, sin contar el de Los Ángeles de San Rafael
+    if (/San Rafael/i.test(texto.replace(/Los Ángeles de San Rafael/gi, ''))) out.push('San Rafael');
+    if (/El Espinar/i.test(texto)) out.push('El Espinar');
+    return out;
+}
+function fechaPublicacionDe(p) {
+    const bruto = p.fechaPublicacion || p.timestamp || p.createdAt || p.fechaAlta || p.creado || '';
+    if (bruto) {
+        const d = new Date(bruto);
+        if (!isNaN(d)) return d;
+        const m = String(bruto).match(/(\d{2})\/(\d{2})\/(\d{4})/);
+        if (m) return new Date(+m[3], +m[2]-1, +m[1]);
+    }
+    const m = String(p.descripcion || '').match(/InfoEspinar:(\d{4}-\d{2}-\d{2})/);
+    if (m) return new Date(m[1] + 'T12:00:00');
+    return null;
+}
+function propuestaCaducada(p) {
+    const hoy = new Date(); hoy.setHours(0,0,0,0);
+    if (p.fecha) {
+        const f = new Date(p.fecha + 'T00:00:00');
+        if (!isNaN(f) && f < hoy) return true;
+    }
+    const pub = fechaPublicacionDe(p);
+    if (pub && (hoy - pub) > 30 * 24 * 60 * 60 * 1000) return true;
+    return false;
+}
+function descripcionLimpia(p) {
+    return String(p.descripcion || '')
+        .replace(/\n?· InfoEspinar:\d{4}-\d{2}-\d{2}/g, '')
+        .replace(/^Recurrencia:.*$/gm, '')
+        .replace(/^Lugar concreto:.*$/gm, '')
+        .trim();
+}
+function datoEmpaquetado(p, etiqueta) {
+    if (p[etiqueta === 'Recurrencia' ? 'recurrencia' : 'lugarConcreto']) return p[etiqueta === 'Recurrencia' ? 'recurrencia' : 'lugarConcreto'];
+    const m = String(p.descripcion || '').match(new RegExp('^' + etiqueta + ':\\s*(.+)$', 'm'));
+    return m ? m[1].trim() : '';
+}
+function filtrarNucleo(btn) {
+    const nucleo = btn.dataset.nucleo;
+    if (!nucleo) filtroNucleos.clear();
+    else if (filtroNucleos.has(nucleo)) filtroNucleos.delete(nucleo);
+    else filtroNucleos.add(nucleo);
+    document.querySelectorAll('.chip-nucleo').forEach(chip => {
+        const activo = chip.dataset.nucleo ? filtroNucleos.has(chip.dataset.nucleo) : filtroNucleos.size === 0;
+        chip.classList.toggle('activo', activo);
+        chip.setAttribute('aria-pressed', activo ? 'true' : 'false');
+    });
+    filtrar();
+}
+function actualizarContadoresNucleo() {
+    document.querySelectorAll('[data-contador]').forEach(el => {
+        const n = el.dataset.contador
+            ? todasLasPropuestas.filter(p => nucleosDePropuesta(p).includes(el.dataset.contador)).length
+            : todasLasPropuestas.length;
+        el.textContent = ' (' + n + ')';
+    });
+}
 
 const ACTIVIDADES_EMOJI = {
     'fútbol': '⚽', 'tenis': '🎾', 'pádel': '🏓', 'baloncesto': '🏀',
@@ -279,20 +382,14 @@ function toggleFormulario() {
     f.style.display = f.style.display === 'block' ? 'none' : 'block';
 }
 
-function toggleFecha() {
-    const cb   = document.getElementById('conFecha');
-    const wrap = document.getElementById('fechaHoraWrap');
-    const tog  = document.getElementById('fechaToggleWrap');
-    wrap.style.display = cb.checked ? 'block' : 'none';
-    tog.classList.toggle('activo', cb.checked);
-}
+function toggleFecha() {}
 
 function actualizarContador() {
     const textarea = document.getElementById('descripcion');
     const counter  = document.getElementById('charCounter');
     const len = textarea.value.length;
-    counter.textContent = len + ' / 140';
-    counter.className = 'char-counter' + (len >= 140 ? ' lleno' : len >= 120 ? ' casi-lleno' : '');
+    counter.textContent = len + ' / 500';
+    counter.className = 'char-counter' + (len >= 500 ? ' lleno' : len >= 450 ? ' casi-lleno' : '');
 }
 
 function construirFiltros(data) {
@@ -323,11 +420,16 @@ function actualizarPills(activo) {
 function filtrar() {
     const texto = document.getElementById('buscador').value.toLowerCase();
     const filtrados = todasLasPropuestas.filter(p => {
-        const coincideTexto = [p.actividad, p.nivel, p.edad, p.lugar, p.nombre, p.fecha, p.descripcion]
+        const coincideTexto = [p.actividad, p.nivel, p.edad, nucleoBonito(p.lugar), p.nombre, p.fecha, descripcionLimpia(p), datoEmpaquetado(p,'Recurrencia'), datoEmpaquetado(p,'Lugar concreto')]
             .some(c => String(c || '').toLowerCase().includes(texto));
         const coincideActividad = !filtroActivo || p.actividad === filtroActivo;
-        return coincideTexto && coincideActividad;
+        const coincideNucleo = filtroNucleos.size === 0 || nucleosDePropuesta(p).some(n => filtroNucleos.has(n));
+        return coincideTexto && coincideActividad && coincideNucleo;
     });
+    const resumen = document.getElementById('filtroResumen');
+    if (resumen) resumen.textContent = filtroNucleos.size
+        ? filtrados.length + ' de ' + todasLasPropuestas.length + ' propuestas en ' + [...filtroNucleos].join(' + ')
+        : '';
     renderizar(filtrados);
 }
 
@@ -337,6 +439,8 @@ async function cargar() {
         const text = await res.text();
         const parsed=JSON.parse(text); if(Array.isArray(parsed)) todasLasPropuestas=parsed; else {actividadesAccountVersion=parsed.accountVersion===1; todasLasPropuestas=parsed.items||parsed.propuestas||[];} actualizarCuentaActividades();
 
+        todasLasPropuestas = todasLasPropuestas.filter(p => !propuestaCaducada(p));
+        todasLasPropuestas.forEach((p, i) => p._orden = i);
         todasLasPropuestas.sort((a, b) => {
             if (a.fecha && b.fecha) {
                 const horaA = a.hora || '00:00';
@@ -345,11 +449,16 @@ async function cargar() {
             }
             if (a.fecha) return -1;
             if (b.fecha) return 1;
-            return Math.random() - 0.5;
+            const pa = fechaPublicacionDe(a), pb = fechaPublicacionDe(b);
+            if (pa && pb) return pb - pa;
+            if (pa) return -1;
+            if (pb) return 1;
+            return b._orden - a._orden;
         });
 
         construirFiltros(todasLasPropuestas);
-        renderizar(todasLasPropuestas);
+        actualizarContadoresNucleo();
+        filtrar();
     } catch(e) {
         document.getElementById('grid').innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div>Error al cargar las propuestas.</div>';
     }
@@ -362,45 +471,51 @@ function renderizar(data) {
     }
 
     document.getElementById('grid').innerHTML = data.map(p => {
-        const tel = String(p.telefono).replace(/\s+/g, '');
-        const numWA = tel.startsWith('34') ? tel : '34' + tel;
+        const tel = String(p.telefono || '').replace(/\D/g, '').replace(/^0034/, '').replace(/^34(?=\d{9}$)/, '');
+        const numWA = /^\d{9}$/.test(tel) ? '34' + tel : tel;
         const emoji = emojiActividad(p.actividad || '');
+        const nombre = escaparHtml(p.nombre || '');
+        const recurrencia = datoEmpaquetado(p, 'Recurrencia');
+        const lugarConcreto = datoEmpaquetado(p, 'Lugar concreto');
+        const descripcion = descripcionLimpia(p);
 
-        const numPersonas = parseInt(p.personas) || 1;
+        const numPersonas = parseInt(p.personas) || 0;
         const repeticiones = Math.max(0, Math.min(numPersonas - 1, 4));
         let bloqueEmojis = emoji.repeat(repeticiones);
         if (numPersonas > 5) bloqueEmojis = emoji.repeat(4) + '...';
 
         let fechaHtml = '';
         if (p.fecha) {
-            const fechaFmt = p.fecha.split('-').reverse().join('/');
+            const fechaFmt = String(p.fecha).split('-').reverse().join('/');
             const dias = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
             const d = new Date(p.fecha + 'T12:00:00');
-            fechaHtml = `<div class="card-meta-row">📅 <b>${fechaFmt}</b> (${dias[d.getDay()]})${p.hora ? ' · ⏰ ' + p.hora : ''}</div>`;
+            fechaHtml = `<div class="card-meta-row">📅 <b>${escaparHtml(fechaFmt)}</b> (${dias[d.getDay()]})${p.hora ? ' · ⏰ ' + escaparHtml(p.hora) : ''}</div>`;
+        } else if (recurrencia) {
+            fechaHtml = `<div class="card-meta-row">🔁 <b>${escaparHtml(recurrencia)}</b></div>`;
         } else {
             fechaHtml = `<div class="card-meta-row" style="color:#94a3b8;">📅 Sin fecha fija</div>`;
         }
 
-        const descripcionHtml = p.descripcion
-            ? `<div class="card-descripcion">${p.descripcion}</div>`
+        const descripcionHtml = descripcion
+            ? `<div class="card-descripcion">${escaparHtml(descripcion)}</div>`
             : '';
 
         return `
-        <div class="card" id="card-${p.id}">
-            <button class="btn-borrar" onclick="borrar('${p.id}')" title="Borrar propuesta" aria-label="Borrar propuesta">🗑️</button><button type="button" class="btn-vincular-cuenta" onclick="vincularActividad('${p.id}')">Vincular a mi cuenta</button>
-            <div class="card-actividad-badge">${bloqueEmojis} ${p.actividad}</div>
-            <div class="card-titulo">Propuesta de ${p.nombre}</div>
+        <div class="card" id="card-${escaparHtml(p.id)}">
+            <div class="card-actividad-badge">${bloqueEmojis} ${escaparHtml(p.actividad || '')}</div>
+            <div class="card-titulo">Propuesta de ${nombre}</div>
             <div class="card-meta">
                 ${fechaHtml}
-                ${p.nivel ? `<div class="card-meta-row">🎯 Nivel: <b>${p.nivel}</b></div>` : ''}
-                ${p.edad ? `<div class="card-meta-row">🎂 Edad: <b>${p.edad}</b></div>` : ''}
-                <div class="card-meta-row">📍 <b>${p.lugar}</b></div>
-                ${p.personas ? `<div class="card-meta-row">👥 Busca <b>${p.personas} ${p.personas == 1 ? 'persona' : 'personas'}</b></div>` : ''}
+                ${p.nivel ? `<div class="card-meta-row">🎯 Nivel: <b>${escaparHtml(p.nivel)}</b></div>` : ''}
+                ${p.edad ? `<div class="card-meta-row">🎂 Edad: <b>${escaparHtml(p.edad)}</b></div>` : ''}
+                <div class="card-meta-row">📍 <b>${escaparHtml(nucleoBonito(p.lugar))}</b>${lugarConcreto ? ' · ' + escaparHtml(lugarConcreto) : ''}</div>
+                ${numPersonas ? `<div class="card-meta-row">👥 Busca <b>${numPersonas} ${numPersonas == 1 ? 'persona' : 'personas'}</b></div>` : ''}
             </div>
             ${descripcionHtml}
-            <a class="btn-wa-card" href="https://wa.me/${numWA}" target="_blank">
-                💬 Apuntarme con ${p.nombre}
+            <a class="btn-wa-card" href="https://wa.me/${escaparHtml(numWA)}" target="_blank" rel="noopener">
+                💬 Apuntarme con ${nombre}
             </a>
+            <p class="card-pie">Se retira sola a los 30 días desde su publicación en InfoEspinar${p.fecha ? ' o al pasar la fecha' : ''}</p>
         </div>`;
     }).join('');
 }
@@ -414,7 +529,8 @@ async function borrar(id) {
         const data = await res.json();
         if (data.status === 'ok') {
             document.getElementById('card-' + id)?.remove();
-            todasLasPropuestas = todasLasPropuestas.filter(p => p.id !== id);
+            todasLasPropuestas = todasLasPropuestas.filter(p => String(p.id) !== String(id));
+            actualizarContadoresNucleo(); filtrar();
             alert('✅ Propuesta eliminada correctamente.');
         } else {
             alert('❌ PIN incorrecto. La propuesta no se ha borrado.');
@@ -436,22 +552,24 @@ async function publicar() {
     const personas   = document.getElementById('personas').value;
     const lugar      = getLugares();
     const nombre     = document.getElementById('nombre').value.trim();
-    const telefono   = document.getElementById('telefono').value.trim();
+    const telefonoBruto = document.getElementById('telefono').value.trim();
+    const telefono = telefonoBruto.replace(/\D/g, '').replace(/^0034/, '').replace(/^34(?=\d{9}$)/, '');
     const email      = document.getElementById('email').value.trim();
-    const descripcion = document.getElementById('descripcion').value.trim();
-    const conFecha   = document.getElementById('conFecha').checked;
-    const fecha      = conFecha ? document.getElementById('fecha').value : '';
-    const hora       = conFecha ? document.getElementById('hora').value : '';
+    const descripcionBase = document.getElementById('descripcion').value.trim();
+    const recurrencia = document.getElementById('recurrencia').value.trim();
+    const lugarConcreto = document.getElementById('lugarConcreto').value.trim();
+    const fecha      = document.getElementById('fecha').value;
+    const hora       = fecha ? document.getElementById('hora').value : '';
+    const hoyIso = new Date().toISOString().slice(0,10);
+    const descripcion = [descripcionBase, recurrencia ? 'Recurrencia: ' + recurrencia : '', lugarConcreto ? 'Lugar concreto: ' + lugarConcreto : '', '· InfoEspinar:' + hoyIso].filter(Boolean).join('\n');
 
     if (!actividadSel) { alert('Selecciona una actividad.'); return; }
     if (esOtra && !otraActividad) { alert('Escribe el nombre de la actividad.'); return; }
-    if (!nivel)      { alert('Selecciona el nivel.'); return; }
-    if (!edad)       { alert('Selecciona un rango de edad.'); return; }
-    if (!lugar)      { alert('Selecciona una zona.'); return; }
+    if (!lugar)      { alert('Selecciona un núcleo.'); return; }
     if (!nombre)     { alert('Introduce tu nombre.'); return; }
-    if (!telefono)   { alert('Introduce tu teléfono.'); return; }
-    if (conFecha && !fecha) { alert('Selecciona una fecha.'); return; }
-    if (conFecha) {
+    if (!/^[67]\d{8}$/.test(telefono)) { alert('Introduce un WhatsApp válido de 9 cifras (puedes poner espacios o +34).'); return; }
+    if (fecha && recurrencia) { alert('Elige fecha concreta o recurrencia, no las dos.'); return; }
+    if (fecha) {
         const hoy = new Date(); hoy.setHours(0,0,0,0);
         if (new Date(fecha + 'T00:00:00') < hoy) { alert('¡No puedes viajar en el tiempo! Selecciona una fecha correcta.'); return; }
     }
@@ -463,6 +581,7 @@ async function publicar() {
 
     const params = new URLSearchParams({
         actividad, nivel, edad, personas, lugar, nombre, telefono, email, descripcion, fecha, hora,
+        recurrencia, lugarConcreto, fechaPublicacion: hoyIso,
         pin: pinDeCincoCifras
     });
     const tokenCuenta = await window.InfoEspinarPublicaciones?.verifiedToken().catch(()=> '');
@@ -485,7 +604,7 @@ async function publicar() {
                 <button class="btn-copiar-pin" onclick="copiarPin('${pinDeCincoCifras}', this)">📋 Copiar PIN</button>
                 <p class="pin-aviso">
                     ${email
-                        ? `Tu PIN de 5 cifras ha sido enviado a <b>${email}</b>. Úsalo para borrar la tarjeta cuando quieras.`
+                        ? `Tu PIN de 5 cifras ha sido enviado a <b>${escaparHtml(email)}</b>. Úsalo para borrar la tarjeta cuando quieras.`
                         : 'Apunta este PIN. Lo necesitarás si decides dar de baja o eliminar la propuesta.'
                     }
                 </p>
@@ -499,15 +618,14 @@ async function publicar() {
         document.getElementById('telefono').value = '';
         document.getElementById('email').value = '';
         document.getElementById('descripcion').value = '';
-        document.getElementById('charCounter').textContent = '0 / 140';
+        document.getElementById('charCounter').textContent = '0 / 500';
         document.getElementById('charCounter').className = 'char-counter';
         document.getElementById('actividad').value = '';
-        document.getElementById('nivel').value = '';
-        document.getElementById('edad').value = '';
-        document.getElementById('conFecha').checked = false;
+        document.getElementById('nivel').selectedIndex = 0;
+        document.getElementById('edad').selectedIndex = 0;
+        document.getElementById('recurrencia').value = '';
+        document.getElementById('lugarConcreto').value = '';
         document.getElementById('aceptaPrivacidad').checked = false;
-        document.getElementById('fechaHoraWrap').style.display = 'none';
-        document.getElementById('fechaToggleWrap').classList.remove('activo');
         document.getElementById('otraActividad').style.display = 'none';
         document.querySelectorAll('.lugar-pill').forEach(p => p.classList.remove('activo'));
 
@@ -556,16 +674,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const contenedorFecha = document.getElementById('fechaToggleWrap');
-    const checkboxFecha = document.getElementById('conFecha');
-    if (contenedorFecha && checkboxFecha) {
-        contenedorFecha.addEventListener('click', (e) => {
-            if (e.target !== checkboxFecha && e.target.tagName !== 'LABEL') {
-                checkboxFecha.checked = !checkboxFecha.checked;
-            }
-            toggleFecha();
-        });
-    }
 });
 
 cargar();
