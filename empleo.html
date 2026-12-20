@@ -224,6 +224,30 @@
             box-shadow: 0 0 0 3px rgba(45,79,214,0.08);
         }
 
+
+        /* ── FORMULARIO DE EMPLEO (20/12/2026) ── */
+        .form-titulo { font-family:'DM Serif Display',serif; font-size:22px; line-height:1.25; margin-bottom:4px; }
+        .form-sub { font-size:13px; color:var(--ink-mid); margin-bottom:18px; }
+        .campo-label { display:block; font-size:13px; font-weight:600; margin:14px 0 6px; }
+        .campo-label .opcional { font-weight:400; color:var(--ink-light); }
+        .campo-hint { font-size:12px; color:var(--ink-light); margin:-6px 0 10px 2px; }
+        .tipo-opciones { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:4px; }
+        .tipo-opcion { display:flex; align-items:center; justify-content:center; gap:8px; padding:14px 10px;
+            border:1.5px solid var(--border-strong); border-radius:var(--radius-sm); cursor:pointer;
+            font-weight:600; font-size:14px; text-align:center; transition:border-color .2s, background .2s; }
+        .tipo-opcion input { width:auto; margin:0; accent-color:var(--accent); }
+        .tipo-opcion:has(input:checked) { border-color:var(--accent); background:var(--accent-light); }
+        .lugares { background:var(--surface-2); border:1.5px solid var(--border-strong);
+            border-radius:var(--radius-sm); padding:12px; margin-bottom:10px; }
+        .lugares label { display:flex; gap:8px; align-items:center; margin-bottom:6px; font-size:14px; cursor:pointer; }
+        .lugares label:last-of-type { margin-bottom:0; }
+        .lugares input[type="checkbox"] { width:auto; margin:0; accent-color:var(--accent); }
+        details.mejora { border:1.5px dashed var(--border-strong); border-radius:var(--radius-sm);
+            padding:6px 14px 14px; margin-top:18px; }
+        details.mejora summary { cursor:pointer; font-weight:600; font-size:14px; padding:10px 0 4px; }
+        details.mejora .campo-label:first-of-type { margin-top:8px; }
+        @media (max-width:480px){ .tipo-opciones{grid-template-columns:1fr;} }
+
         .oculto { display: none !important; }
         .email-hint { font-size: 12px; color: var(--ink-light); margin: -6px 0 10px 2px; }
 
@@ -434,45 +458,79 @@
     </button>
 
     <div id="form">
-        <p class="form-section">Tipo de anuncio</p>
-        <select id="buscasUOfreces">
-            <option value="BUSCO">Busco empleo</option>
-            <option value="OFREZCO">Busco personal (Ofrezco empleo)</option>
-        </select>
+        <p class="form-titulo">Publica gratis empleo en el municipio</p>
+        <p class="form-sub">Dos minutos, sin compromiso. El anuncio se retira solo a los 20 días.</p>
 
-        <p class="form-section">Puesto</p>
-        <input type="text" id="titulo" placeholder="EJ: CAMARERO/A" oninput="this.value=this.value.toUpperCase()">
+        <p class="form-section">¿Qué quieres publicar? *</p>
+        <div class="tipo-opciones" role="radiogroup" aria-label="Tipo de anuncio">
+            <label class="tipo-opcion"><input type="radio" name="tipoAnuncio" value="OFREZCO" onchange="actualizarBotonPublicar()"> Ofrezco empleo</label>
+            <label class="tipo-opcion"><input type="radio" name="tipoAnuncio" value="BUSCO" onchange="actualizarBotonPublicar()"> Busco empleo</label>
+        </div>
 
-        <p class="form-section">Lugar de trabajo</p>
-        <div style="background:var(--surface-2); border:1.5px solid var(--border-strong); border-radius:var(--radius-sm); padding:12px; margin-bottom:10px;">
-            <label style="display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:14px;"><input type="checkbox" value="El Espinar" class="chk-lugar" style="width:auto;margin:0;accent-color:var(--accent)"> El Espinar</label>
-            <label style="display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:14px;"><input type="checkbox" value="San Rafael" class="chk-lugar" style="width:auto;margin:0;accent-color:var(--accent)"> San Rafael</label>
-            <label style="display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:14px;"><input type="checkbox" value="LASR" class="chk-lugar" style="width:auto;margin:0;accent-color:var(--accent)"> LASR</label>
-            <label style="display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:14px;"><input type="checkbox" value="La Estación" class="chk-lugar" style="width:auto;margin:0;accent-color:var(--accent)"> La Estación</label>
-            <label style="display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:14px;" for="lugarOtro"><input type="checkbox" value="Otro" class="chk-lugar" onchange="checkLugar()" style="width:auto;margin:0;accent-color:var(--accent)"> Otro</label>
+        <label class="campo-label" for="empresa">Empresa o tu nombre *</label>
+        <input type="text" id="empresa" placeholder="Ej.: Bar La Plaza, o tu nombre si buscas empleo" autocomplete="organization">
+
+        <label class="campo-label" for="titulo">Puesto *</label>
+        <input type="text" id="titulo" placeholder="Ej.: Camarero/a">
+
+        <p class="form-section">Núcleo *</p>
+        <div class="lugares">
+            <label><input type="checkbox" value="El Espinar" class="chk-lugar"> El Espinar</label>
+            <label><input type="checkbox" value="San Rafael" class="chk-lugar"> San Rafael</label>
+            <label><input type="checkbox" value="La Estación" class="chk-lugar"> La Estación</label>
+            <label><input type="checkbox" value="Los Ángeles de San Rafael" class="chk-lugar"> Los Ángeles de San Rafael</label>
+            <label><input type="checkbox" value="Otro" class="chk-lugar" onchange="checkLugar()"> Otro lugar</label>
             <input id="lugarOtro" class="oculto" placeholder="Escribe el lugar" style="margin-top:6px;margin-bottom:0">
         </div>
 
-        <p class="form-section">Jornada</p>
-        <select id="jornada">
-            <option>Jornada Completa</option>
-            <option>Jornada Parcial</option>
-            <option>Fines de Semana</option>
-            <option>A Convenir</option>
-        </select>
+        <label class="campo-label" for="contacto">Contacto *</label>
+        <input type="text" id="contacto" placeholder="WhatsApp, teléfono o email" autocomplete="email">
+        <p class="campo-hint">Un solo dato basta: móvil (con WhatsApp), fijo o email. Acepta espacios y +34. Si es un email, te enviamos ahí el PIN de borrado.</p>
 
-        <p class="form-section">Descripción</p>
-        <textarea id="descripcion" placeholder="Descripción del puesto o perfil" rows="3"></textarea>
+        <details class="mejora" id="mejoraOferta">
+            <summary>Mejora tu oferta <span class="opcional" style="font-weight:400;color:var(--ink-light)">(opcional)</span></summary>
 
-        <p class="form-section">Contacto</p>
-        <input type="tel" id="telefonoWa" placeholder="WhatsApp / Móvil (opcional, 9 cifras)" pattern="[0-9]{9}" maxlength="9">
-        <input type="tel" id="telefonoFijo" placeholder="Teléfono fijo (opcional, 9 cifras)" pattern="[0-9]{9}" maxlength="9">
-        <input type="email" id="email" placeholder="Email (opcional)">
-        <p class="email-hint">📧 Si introduces tu email, te enviaremos el PIN de borrado.</p>
+            <label class="campo-label" for="descripcion">Descripción</label>
+            <textarea id="descripcion" rows="5" placeholder="Funciones, horario, requisitos y cómo enviar el CV.&#10;Ej.: Atención en barra y terraza, turnos de mañana y tarde. Se valora experiencia. Envía tu CV por WhatsApp."></textarea>
 
-        <div class="privacy-box">
-            ⚠️ Revisa que todos los datos sean correctos antes de publicar.
-            <label>
+            <label class="campo-label" for="jornada">Jornada</label>
+            <select id="jornada">
+                <option value="">Selecciona (opcional)</option>
+                <option>Jornada Completa</option>
+                <option>Jornada Parcial</option>
+                <option>Fines de Semana</option>
+                <option>A Convenir</option>
+            </select>
+
+            <label class="campo-label" for="contrato">Tipo de contrato</label>
+            <select id="contrato">
+                <option value="">Selecciona (opcional)</option>
+                <option>Indefinido</option>
+                <option>Temporal</option>
+                <option>Por sustitución</option>
+                <option>Prácticas</option>
+                <option>Autónomo</option>
+                <option>A convenir</option>
+            </select>
+
+            <label class="campo-label" for="requisitos">Requisitos</label>
+            <input type="text" id="requisitos" placeholder="Ej.: Carné B, experiencia de 1 año, curso PRL">
+
+            <label class="campo-label" for="salario">Salario</label>
+            <input type="text" id="salario" placeholder="Ej.: 1.400 € brutos/mes, o según convenio">
+
+            <label class="campo-label" for="fechaLimite">Fecha límite para apuntarse</label>
+            <input type="date" id="fechaLimite">
+
+            <label class="campo-label" for="fuente">Fuente</label>
+            <input type="text" id="fuente" placeholder="Ej.: InfoJobs, Ayuntamiento, Adecco…">
+
+            <label class="campo-label" for="enlaceOriginal">Enlace a la oferta original</label>
+            <input type="url" id="enlaceOriginal" placeholder="https://… (si la oferta viene de otro portal)">
+        </details>
+
+        <div class="privacy-box" style="margin-top:16px">
+            <label style="margin-top:0">
                 <input type="checkbox" id="aceptaPrivacidad">
                 <span>He leído y acepto la <a href="/privacidad" target="_blank">política de privacidad</a> y autorizo el uso de mis datos para la gestión del anuncio.</span>
             </label>
@@ -556,6 +614,11 @@
 let empleoAccountVersion=false, empleoOwned=new Set(), empleoMineOnly=false;
 const urlScript = "https://script.google.com/macros/s/AKfycbxYYe_KcumXkwn_FYgrXOzIjioAK6VroEfklMnSKaR153Fqji6mr2eSwguiT1WI65az/exec";
 
+function actualizarBotonPublicar() {
+    const tipo = document.querySelector('input[name="tipoAnuncio"]:checked')?.value;
+    document.getElementById('btn').textContent = tipo === 'OFREZCO' ? 'Publicar oferta' : 'Publicar anuncio';
+}
+
 function checkLugar() {
     const otro = document.querySelector('.chk-lugar[value="Otro"]').checked;
     document.getElementById('lugarOtro').classList.toggle('oculto', !otro);
@@ -574,7 +637,7 @@ async function cargar() {
                 const claseTipo = esOferta ? 'tipo-ofrezco' : 'tipo-busco';
                 const textoBadge = esOferta ? '🏢 OFERTA EMPLEO' : '🙋 BUSCO EMPLEO';
                 const claseBadge = esOferta ? 'badge-ofrezco' : 'badge-busco';
-                const puesto = a.actividad || a.titulo || 'PUESTO NO ESPECIFICADO';
+                const puesto = a.actividad || a.titulo || 'Puesto no especificado';
 
                 const wa    = a.telefonoWa   ? String(a.telefonoWa).replace(/\s+/g, '')   : (a.telefono ? String(a.telefono).replace(/\s+/g, '') : '');
                 const fijo  = a.telefonoFijo ? String(a.telefonoFijo).replace(/\s+/g, '') : '';
@@ -593,7 +656,7 @@ async function cargar() {
                     ${a.descripcion ? `<div class="descripcion">${a.descripcion}</div>` : ''}
                     <div class="burbujas">
                         <span class="tag">⏱ ${a.jornada || 'A convenir'}</span>
-                        ${a.lugar ? a.lugar.split(', ').map(l => `<span class="tag">📍 ${l}</span>`).join('') : ''}
+                        ${a.lugar ? a.lugar.split(', ').map(l => `<span class="tag">📍 ${l === 'LASR' ? 'Los Ángeles de San Rafael' : l}</span>`).join('') : ''}
                     </div>
                     <div class="contacto-btns">${btns}</div>
                 </div>`;
@@ -622,31 +685,73 @@ async function borrar(id) {
 }
 
 async function enviar() {
-    if (!document.getElementById('aceptaPrivacidad').checked) { alert('Acepta la política de privacidad.'); return; }
-    const titulo       = document.getElementById('titulo').value.trim();
-    const telefonoWa   = document.getElementById('telefonoWa').value.trim();
-    const telefonoFijo = document.getElementById('telefonoFijo').value.trim();
-    const email        = document.getElementById('email').value.trim();
-
-    if (!titulo) { alert('Introduce el puesto.'); return; }
-    if (!telefonoWa && !telefonoFijo && !email) { alert('Introduce al menos un dato de contacto.'); return; }
+    const tipo = document.querySelector('input[name="tipoAnuncio"]:checked')?.value;
+    if (!tipo) { alert('Elige si ofreces empleo o buscas empleo.'); return; }
+    const empresa = document.getElementById('empresa').value.trim();
+    if (!empresa) { alert(tipo === 'OFREZCO' ? 'Introduce el nombre de la empresa.' : 'Introduce tu nombre.'); document.getElementById('empresa').focus(); return; }
+    const titulo = document.getElementById('titulo').value.trim();
+    if (!titulo) { alert('Introduce el puesto.'); document.getElementById('titulo').focus(); return; }
 
     const lugares = [...document.querySelectorAll('.chk-lugar:checked')]
         .map(c => c.value === 'Otro' ? document.getElementById('lugarOtro').value.trim() : c.value);
-    if (!lugares.length || lugares.includes('')) { alert('Selecciona o escribe un lugar válido.'); return; }
+    if (!lugares.length || lugares.includes('')) { alert('Selecciona el núcleo o escribe un lugar válido.'); return; }
+
+    // Un solo contacto flexible: email, móvil/WhatsApp o fijo.
+    // Se reparte en las claves de siempre (telefonoWa/telefonoFijo/email)
+    // para no cambiar el destino de envío ni el PIN.
+    const contacto = document.getElementById('contacto').value.trim();
+    let telefonoWa = '', telefonoFijo = '', email = '';
+    if (!contacto) { alert('Introduce un dato de contacto: WhatsApp, teléfono o email.'); document.getElementById('contacto').focus(); return; }
+    if (contacto.includes('@')) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contacto)) { alert('Ese email no parece válido. Revísalo, por favor.'); document.getElementById('contacto').focus(); return; }
+        email = contacto;
+    } else {
+        let digitos = contacto.replace(/[\s.\-()]/g, '');
+        if (digitos.startsWith('+34')) digitos = digitos.slice(3);
+        else if (digitos.startsWith('0034')) digitos = digitos.slice(4);
+        if (!/^\d{9}$/.test(digitos)) { alert('Ese teléfono no parece válido: deben ser 9 cifras (acepta espacios y +34), o escribe un email.'); document.getElementById('contacto').focus(); return; }
+        if (/^[67]/.test(digitos)) telefonoWa = digitos; else telefonoFijo = digitos;
+    }
+
+    if (!document.getElementById('aceptaPrivacidad').checked) { alert('Acepta la política de privacidad.'); return; }
+
+    // Datos nuevos empaquetados con etiqueta en la descripción, para que
+    // se vean en la tarjeta sin tocar el backend; también viajan como
+    // claves propias por si el script los recoge en el futuro.
+    const val = id => document.getElementById(id).value.trim();
+    const fechaLimiteRaw = val('fechaLimite');
+    const fechaLimite = fechaLimiteRaw ? fechaLimiteRaw.split('-').reverse().join('/') : '';
+    const enlaceOriginal = val('enlaceOriginal');
+    if (enlaceOriginal && !/^https?:\/\//i.test(enlaceOriginal)) { alert('El enlace a la oferta original debe empezar por https://'); document.getElementById('enlaceOriginal').focus(); return; }
+    const lineas = [tipo === 'OFREZCO' ? `Empresa: ${empresa}` : `Nombre: ${empresa}`];
+    if (val('descripcion')) lineas.push('', val('descripcion'));
+    if (val('contrato')) lineas.push('', `Contrato: ${val('contrato')}`);
+    if (val('requisitos')) lineas.push(`Requisitos: ${val('requisitos')}`);
+    if (val('salario')) lineas.push(`Salario: ${val('salario')}`);
+    if (fechaLimite) lineas.push(`Fecha límite: ${fechaLimite}`);
+    if (val('fuente')) lineas.push(`Fuente: ${val('fuente')}`);
+    if (enlaceOriginal) lineas.push(`Oferta original: ${enlaceOriginal}`);
+    const descripcionCompleta = lineas.join('\n');
 
     const btn = document.getElementById('btn');
     btn.disabled = true; btn.textContent = 'Publicando…';
     const pinDeCincoCifras = String(Math.floor(10000 + Math.random() * 90000));
     const params = new URLSearchParams();
-    params.append('buscasUOfreces', document.getElementById('buscasUOfreces').value);
+    params.append('buscasUOfreces', tipo);
     params.append('actividad', titulo);
     params.append('lugar', lugares.join(', '));
-    params.append('jornada', document.getElementById('jornada').value);
-    params.append('descripcion', document.getElementById('descripcion').value);
+    params.append('jornada', document.getElementById('jornada').value || 'A Convenir');
+    params.append('descripcion', descripcionCompleta);
     params.append('telefonoWa', telefonoWa);
     params.append('telefonoFijo', telefonoFijo);
     params.append('email', email);
+    params.append('empresa', empresa);
+    params.append('contrato', val('contrato'));
+    params.append('requisitos', val('requisitos'));
+    params.append('salario', val('salario'));
+    params.append('fechaLimite', fechaLimite);
+    params.append('fuente', val('fuente'));
+    params.append('enlaceOriginal', enlaceOriginal);
     params.append('pin', pinDeCincoCifras);
     const tokenCuenta = await window.InfoEspinarPublicaciones?.verifiedToken().catch(()=> '');
     if(tokenCuenta) params.append('idToken', tokenCuenta);
@@ -665,9 +770,12 @@ async function enviar() {
                     }
                 </p>
             </div>`;
-        ['titulo','telefonoWa','telefonoFijo','email','descripcion','lugarOtro'].forEach(id => {
+        ['empresa','titulo','contacto','descripcion','contrato','requisitos','salario','fechaLimite','fuente','enlaceOriginal','lugarOtro'].forEach(id => {
             const el = document.getElementById(id); if (el) el.value = '';
         });
+        document.getElementById('jornada').value = '';
+        document.querySelectorAll('input[name="tipoAnuncio"]').forEach(r => r.checked = false);
+        document.getElementById('mejoraOferta').open = false;
         document.getElementById('lugarOtro').classList.add('oculto');
         document.getElementById('aceptaPrivacidad').checked = false;
         document.querySelectorAll('.chk-lugar').forEach(c => c.checked = false);
