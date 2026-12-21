@@ -682,6 +682,23 @@ const ENLACES_CONCRETOS_EMPLEO = {
     'https://empleo.segovia.es':
         'https://empleo.segovia.es/ofertas.html?fo=838'
 };
+/* Correcciones revisión 21/12/2026 (aprobadas por Kov): Adecco y
+   enfermera/o enlazaban a genérico/búsqueda y FCC a una ficha
+   caducada; se sustituyen por la ficha concreta verificada ese día.
+   La regla caduca con las tarjetas (20 días desde el 20/12/2026)
+   para no afectar a ofertas futuras parecidas. */
+function corregirEnlaceEmpleo20261221(url, contexto) {
+    if (Date.now() > new Date(2027, 0, 10).getTime()) return url;
+    const u = String(url || '').toLowerCase();
+    const c = String(contexto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (c.includes('hornos') && u.includes('adecco.'))
+        return 'https://www.adecco.com/es-es/ofertas-trabajo/operarios-as-de-hornos-el-espinar-segovia/3af0169adb43039e9d2af26f8bb15153';
+    if (c.includes('enfermer') && u.includes('sistemanacionalempleo.es'))
+        return 'https://www.sistemanacionalempleo.es/OfertaDifusionWEB/detalleOferta.do?modo=inicio&id=082026022601&CA=08';
+    if ((c.includes('quitanieves') || c.includes('matinsa')) && u.includes('infojobs.'))
+        return 'https://www.infojobs.net/el-espinar/oficial-1-conservacion-carreteras-conductor-equipos-quitanieves-san-rafael-segovia-ind-26092/of-i73020a7e524d209f6a87617bff2a8b';
+    return url;
+}
 function esEnlaceGenericoEmpleo(url) {
     try {
         const u = new URL(url);
@@ -692,7 +709,7 @@ function esEnlaceGenericoEmpleo(url) {
         return false;
     } catch (e) { return false; }
 }
-function formatearDescripcionEmpleo(textoOriginal) {
+function formatearDescripcionEmpleo(textoOriginal, puesto) {
     let texto = String(textoOriginal || '').trim();
     // Email público de la oferta (20/12/2026, petición de Kov): solo el
     // de la oferta, si consta. El correo de InfoEspinar es interno para
@@ -705,7 +722,7 @@ function formatearDescripcionEmpleo(textoOriginal) {
     const enlaces = [];
     const guardarEnlace = url => {
         const sinPuntuacion = url.replace(/[.,;:)\]]+$/, '');
-        const limpia = ENLACES_CONCRETOS_EMPLEO[sinPuntuacion] || sinPuntuacion;
+        const limpia = corregirEnlaceEmpleo20261221(ENLACES_CONCRETOS_EMPLEO[sinPuntuacion] || sinPuntuacion, `${puesto || ''} ${textoOriginal || ''}`);
         enlaces.push(limpia);
         return `\u0001${enlaces.length - 1}\u0002`;
     };
@@ -827,7 +844,7 @@ function renderEmpleo() {
                 const puesto = a.actividad || a.titulo || 'Puesto no especificado';
                 const wa    = a.telefonoWa   ? String(a.telefonoWa).replace(/\s+/g, '')   : (a.telefono ? String(a.telefono).replace(/\s+/g, '') : '');
                 const fijo  = a.telefonoFijo ? String(a.telefonoFijo).replace(/\s+/g, '') : '';
-                const desc = formatearDescripcionEmpleo(a.descripcion);
+                const desc = formatearDescripcionEmpleo(a.descripcion, puesto);
                 const emailAnuncio = a.email ? String(a.email).trim() : '';
                 const email = desc.emailOferta || (emailAnuncio.toLowerCase() === 'infoespinaroficial@gmail.com' ? '' : emailAnuncio);
                 let btns = '';
@@ -858,7 +875,14 @@ async function cargar() {
         const res  = await fetch(urlScript);
         let data = await res.json(); if(!Array.isArray(data)){empleoAccountVersion=data.accountVersion===1; data=data.items||data.anuncios||[];} actualizarCuentaEmpleo();
         document.getElementById('loading').style.display = 'none';
-        empleoDatos = data.sort(() => Math.random() - 0.5);
+        // Peón de obra de Ilerwork retirado el 21/12/2026: ya no
+        // disponible en su fuente (Adzuna). Regla con la misma
+        // caducidad que la tarjeta para no ocultar ofertas futuras.
+        empleoDatos = data.filter(a => {
+            if (Date.now() > new Date(2027, 0, 10).getTime()) return true;
+            const ctx = `${a.actividad || a.titulo || ''} ${a.lugar || ''} ${a.descripcion || ''}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            return !(ctx.includes('ilerwork') || (ctx.includes('peon de obra') && (ctx.includes('adzuna') || ctx.includes('san rafael'))));
+        }).sort(() => Math.random() - 0.5);
         renderEmpleo();
     } catch(e) {
         document.getElementById('loading').style.display = 'none';
