@@ -359,6 +359,20 @@
             .banner-acciones { width: auto; flex-shrink: 0; }
         }
 
+
+        /* Lo que se mueve en el pueblo (prueba 21/12/2026) */
+        .fb-destacados{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;width:100%}
+        .fb-card{display:block;background:#fff;border:2px solid #bfdbfe;border-left:6px solid #2563eb;border-radius:16px;padding:14px 16px;text-decoration:none;color:#1e293b;box-shadow:0 4px 6px -1px rgba(0,0,0,.03);transition:transform .22s,box-shadow .22s}
+        .fb-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(0,0,0,.09)}
+        .fb-meta{font-size:11px;font-weight:900;letter-spacing:.4px;color:#1d4ed8;text-transform:uppercase;margin-bottom:6px}
+        .fb-titulo{font-size:15px;font-weight:900;line-height:1.25;margin-bottom:6px}
+        .fb-resumen{font-size:13px;line-height:1.45;color:#475569}
+        .fb-enlace{font-size:12px;font-weight:900;color:#2563eb;margin-top:10px}
+        .fb-nota{font-size:12px;color:#64748b;margin-top:8px}
+        html[data-theme="dark"] .fb-card{background:#1e293b;border-color:#334155;border-left-color:#3b82f6;color:#f1f5f9}
+        html[data-theme="dark"] .fb-resumen,html[data-theme="dark"] .fb-nota{color:#cbd5e1}
+        html[data-theme="dark"] .fb-meta,html[data-theme="dark"] .fb-enlace{color:#93c5fd}
+
         /* Reduced motion */
         @media (prefers-reduced-motion: reduce) {
             .header::before, .telf-112, .dado-icon { animation: none; }
@@ -476,6 +490,18 @@
         </div>
 
     </div>
+
+
+    <!-- LO QUE SE MUEVE EN EL PUEBLO: prueba 21/12/2026, resúmenes propios de grupos locales -->
+    <div class="titulo-seccion reveal" style="color:#1d4ed8;">👀 Lo que se mueve en el pueblo</div>
+    <div class="fb-destacados reveal" id="loQueSeMueve">
+        <a class="fb-card" href="https://facebook.com/groups/elespinar/permalink/10164882481854693/" target="_blank" rel="noopener"><div class="fb-meta">21/12/2026 · El Espinar</div><div class="fb-titulo">Cuentos infantiles de las peñas: buscan colaboración</div><div class="fb-resumen">Una iniciativa vecinal quiere reunir historias de cada peña para una colección gratuita para peques. Si eres de una peña, puedes aportar anécdotas y detalles de fiestas.</div><div class="fb-enlace">Ver en Facebook →</div></a>
+        <a class="fb-card" href="https://facebook.com/groups/elespinar/permalink/10164878788034693/" target="_blank" rel="noopener"><div class="fb-meta">20/12/2026 · El Espinar</div><div class="fb-titulo">El Belén viviente, en fotos</div><div class="fb-resumen">Vecinos compartieron imágenes y una reflexión sobre la edición de este año, sencilla y muy seguida en el grupo.</div><div class="fb-enlace">Ver en Facebook →</div></a>
+        <a class="fb-card" href="https://facebook.com/groups/elespinar/permalink/10164878736539693/" target="_blank" rel="noopener"><div class="fb-meta">20/12/2026 · El Espinar</div><div class="fb-titulo">Concierto de Navidad de la Banda, en fotos</div><div class="fb-resumen">Crónica fotográfica del concierto del día 19, con agradecimiento al personal del auditorio.</div><div class="fb-enlace">Ver en Facebook →</div></a>
+        <a class="fb-card" href="https://facebook.com/groups/191811651409983/permalink/2295152837742510/" target="_blank" rel="noopener"><div class="fb-meta">20/12/2026 · Municipio</div><div class="fb-titulo">Pepín Tre, el 26: noche de risas</div><div class="fb-resumen">Aviso en los grupos locales del espectáculo del día 26, con entradas anticipadas en línea.</div><div class="fb-enlace">Ver en Facebook →</div></a>
+        <a class="fb-card" href="https://facebook.com/groups/elespinar/permalink/10164881479854693/" target="_blank" rel="noopener"><div class="fb-meta">21/12/2026 · El Espinar</div><div class="fb-titulo">Horario navideño de Restaurante Jara</div><div class="fb-resumen">Comidas y cenas el 26 y el 2; solo comidas el 27, el 3, el 5 y el 6. Cerrado el 24, 25, 31 y 1.</div><div class="fb-enlace">Ver en Facebook →</div></a>
+    </div>
+    <div class="fb-nota reveal">Resumen propio de lo compartido en grupos locales de Facebook. Toca cada tarjeta para ver la publicación original.</div>
 
     <!-- TABLÓN VECINAL -->
     <div class="titulo-seccion reveal" style="color: #1e3a8a;">🤝 Tablón Vecinal y Comunidad</div>
