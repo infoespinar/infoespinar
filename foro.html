@@ -145,6 +145,18 @@ dialog .row{justify-content:center}
 .author-row{gap:12px;padding-bottom:14px}
 .thread-actions{padding-top:12px;margin-top:18px}
 @media(max-width:600px){.topic{padding:18px 16px 11px}.thread-original,.post-card{padding:18px 16px}.topic-meta .author-avatar,.author-row .author-avatar{width:36px;height:36px;flex-basis:36px}}
+/* Encuestas (solo crea moderación): voto único, resultados tras votar. */
+.poll{border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0;background:var(--paper)}
+.poll h3{margin:0 0 4px}.poll .hint{margin:0 0 12px}
+.poll-options{display:grid;gap:9px}
+.poll-option{position:relative;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:11px 13px;min-height:48px;overflow:hidden;width:100%}
+.poll-option:hover{background:var(--green-soft)}
+.poll-option[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);font-weight:750}
+.poll-bar{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--green) 20%,transparent);pointer-events:none}
+.poll-option span{position:relative;display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
+.poll-badge{font-size:12px;font-weight:700;color:var(--green-dark);background:var(--green-soft);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.poll-compose{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin:14px 0}
+.poll-compose textarea{min-height:84px}
 /* Avatares tipo WhatsApp: iniciales con color propio estable por usuario. */
 .author-avatar{background:var(--avatar-bg,var(--green));color:#fff;font-weight:800;letter-spacing:.02em;text-transform:uppercase;user-select:none}
 .topic-meta .author-avatar,.author-row .author-avatar{box-shadow:0 0 0 2px var(--card),0 0 0 4px color-mix(in srgb,var(--avatar-bg,var(--green)) 55%,var(--card))}
@@ -812,6 +824,73 @@ function reaction(id,count=0){
  return `<button data-like="${esc(id)}" data-total="${Number(count)}" aria-label="Me gusta, ${Number(count)}" aria-pressed="${reacted.get(id)===true}">${heart} ${Number(count)}</button>`;
 }
 const shareButton=id=>`<button data-share="${esc(id)}">${share} Compartir</button>`;
+function pollData(t){
+ const poll=t?.poll;
+ if(!poll||typeof poll.question!=="string"||!Array.isArray(poll.options))return null;
+ const options=poll.options.map(x=>String(x||"").trim()).filter(Boolean).slice(0,6);
+ if(options.length<2)return null;
+ const counts=options.map((_,i)=>Math.max(0,Number(poll.counts?.[i])||0));
+ return {question:poll.question.trim(),options,counts,total:counts.reduce((a,b)=>a+b,0),closesAt:Number(poll.closesAt)||0};
+}
+function pollHtml(t,id,myVote=null,loaded=false){
+ const poll=pollData(t);if(!poll)return "";
+ const closed=!!t.closed||(poll.closesAt&&poll.closesAt<=Date.now());
+ const show=closed||myVote!==null||(isMod&&!vecino);
+ const opts=poll.options.map((option,i)=>{
+  const pct=poll.total?Math.round(poll.counts[i]*100/poll.total):0;
+  return `<button type="button" class="poll-option" data-poll-vote="${i}" aria-pressed="${myVote===i}" ${closed?"disabled":""}>${show?`<i class="poll-bar" style="width:${pct}%"></i>`:""}<span><b>${esc(option)}${myVote===i?" ✓":""}</b>${show?`<b>${pct}% · ${poll.counts[i]}</b>`:""}</span></button>`;
+ }).join("");
+ const when=poll.closesAt?fmt(poll.closesAt):"";
+ return `<section class="poll" data-poll="${esc(id)}" aria-label="Encuesta"><h3>📊 ${esc(poll.question)}</h3><p class="hint">${closed?"Encuesta cerrada"+(when?" · cerró el "+esc(when):""):"Puedes cambiar tu voto hasta el cierre"+(when?" · cierra el "+esc(when):"")}${show?" · "+poll.total+" voto"+(poll.total===1?"":"s"):" · vota para ver los resultados"}${!loaded&&user?.emailVerified?" · comprobando tu voto…":""}</p><div class="poll-options">${opts}</div>${isMod&&!vecino&&!closed?'<div class="row" style="margin-top:12px"><button type="button" class="sec" data-poll-close>Cerrar encuesta ahora</button></div>':""}<p class="hint" data-poll-status role="status"></p></section>`;
+}
+async function bindPoll(t,id,version){
+ const box=document.querySelector("[data-poll]");if(!box||!pollData(t))return;
+ let myVote=null;
+ if(user?.emailVerified){
+  try{const mine=await getDoc(doc(db,"threads",id,"votes",user.uid));if(mine.exists())myVote=Number(mine.data().option)}catch{}
+  if(version!==viewVersion)return;
+  box.outerHTML=pollHtml(t,id,myVote,true);
+ }
+ const current=document.querySelector("[data-poll]");if(!current)return;
+ current.querySelectorAll("[data-poll-vote]").forEach(btn=>btn.onclick=async()=>{
+  if(restricted())return alert("Esta cuenta no puede participar ahora.");
+  if(!user?.emailVerified||necesitaUsername())return alert("Accede con correo verificado y nombre de usuario para votar.");
+  const option=Number(btn.dataset.pollVote),uid=user.uid;
+  current.querySelectorAll("button").forEach(b=>b.disabled=true);
+  try{
+   const result=await runTransaction(db,async tx=>{
+    const thread=doc(db,"threads",id),mine=doc(thread,"votes",uid);
+    const prev=await tx.get(mine),snap=await tx.get(thread);
+    if(!snap.exists())throw Error("El tema ya no existe.");
+    const data=snap.data(),poll=pollData(data);
+    if(!poll||data.closed||(poll.closesAt&&poll.closesAt<=Date.now()))throw Error("La encuesta ya está cerrada.");
+    if(option<0||option>=poll.options.length)throw Error("Opción no válida.");
+    const counts=[...poll.counts],old=prev.exists()?Number(prev.data().option):null;
+    if(old!==option){if(old!==null&&counts[old]>0)counts[old]--;counts[option]++;}
+    tx.set(mine,{option,updatedAt:serverTimestamp()});
+    tx.update(thread,{poll:{question:poll.question,options:poll.options,counts,closesAt:poll.closesAt}});
+    return {data:{...data,poll:{question:poll.question,options:poll.options,counts,closesAt:poll.closesAt}},option};
+   });
+   if(version!==viewVersion||user?.uid!==uid)return;
+   const fresh=document.querySelector("[data-poll]");if(fresh)fresh.outerHTML=pollHtml(result.data,id,result.option,true);
+   bindPoll(result.data,id,version);
+  }catch(e){
+   const status=current.querySelector("[data-poll-status]");
+   if(status)status.textContent=e?.code==="permission-denied"?"No se pudo votar: faltan por publicar en Firestore las reglas de encuestas.":errText(e);
+   current.querySelectorAll("[data-poll-vote]").forEach(b=>b.disabled=false);
+  }
+ });
+ const closeBtn=current.querySelector("[data-poll-close]");
+ if(closeBtn)closeBtn.onclick=async()=>{
+  if(!confirm("¿Cerrar la encuesta ahora? Ya no se podrá votar ni cambiar el voto."))return;
+  closeBtn.disabled=true;
+  try{
+   const poll=pollData(t);
+   await updateDoc(doc(db,"threads",id),{poll:{question:poll.question,options:poll.options,counts:poll.counts,closesAt:Date.now()}});
+   route();
+  }catch(e){alert(errText(e));closeBtn.disabled=false}
+ };
+}
 function markLikes(){
  if(!user?.emailVerified)return;
  const uid=user.uid;
@@ -905,7 +984,7 @@ function topicHtml(t){
  const tag=`<button class="category" style="--tint:${esc(etiqueta(t.categoria))}" data-cat="${esc(t.categoria||'general')}">${esc(catDe(t.categoria))}</button>`;
  const title=`<h2>${t.pin?'📌 ':''}${t.closed?'🔒 ':''}<a href="${href}">${esc(t.title||"Sin título")}</a></h2>`;
  const photos=renderImagenes(t,t.title||"Foto del tema");
- const stats=`${reaction(t.id,t.likeCount)}<a href="${href}/respuestas" aria-label="Ir a las respuestas">${chat} <span data-count>Responder</span></a>`;
+ const stats=`${pollData(t)?'<span class="poll-badge">📊 Encuesta</span>':""}${reaction(t.id,t.likeCount)}<a href="${href}/respuestas" aria-label="Ir a las respuestas">${chat} <span data-count>Responder</span></a>`;
  return `<article class="topic" data-topic="${id}">`+(listMode==="foro"?
   `<div>${tag}${title}${meta}</div>${photos}<div class="stats">${stats}${shareButton(t.id)}</div>`:
   `<div class="topic-meta">${meta}${tag}</div>${title}${bodyHtml}${incrustacionesVideo(bodyText)}${renderVideoAdjunto(t)}${photos}<div class="actions">${stats}${shareButton(t.id)}</div><a class="preview" href="${href}" hidden></a>`)+"</article>";
@@ -1372,6 +1451,21 @@ async function viewList() {
           ).join("")}
         </select>
 
+        ${isMod && !vecino ? `
+        <fieldset class="poll-compose">
+          <legend>📊 Encuesta (solo moderación)</legend>
+          <label class="checks" style="border:0;padding:0"><input type="checkbox" id="pollEnabled"> <span>Añadir encuesta a este tema</span></label>
+          <div id="pollFields" hidden>
+            <label for="pollQuestion">Pregunta</label>
+            <input id="pollQuestion" maxlength="160" placeholder="¿Qué preferís?">
+            <label for="pollOptions">Opciones (una por línea, entre 2 y 6)</label>
+            <textarea id="pollOptions" maxlength="600" rows="4" placeholder="Opción 1&#10;Opción 2"></textarea>
+            <label for="pollCloses">Cierre de la encuesta</label>
+            <input id="pollCloses" type="datetime-local">
+            <p class="hint">Un voto por cuenta verificada, cambiable hasta el cierre. Los resultados se ven tras votar.</p>
+          </div>
+        </fieldset>` : ""}
+
         <div class="row" style="margin-top:14px">
           <button id="publishThread">Publicar tema</button>
         </div>
@@ -1390,6 +1484,12 @@ async function viewList() {
     if(savedCat!=="todos")$("#newCat").value=savedCat;
     for(const box of app.querySelectorAll('[name="nucleoTema"]'))box.checked=selectedZones.includes(municipal)||selectedZones.includes(box.value);
     $("#publishThread").onclick = publicarTema;
+    const pollEnabled=$("#pollEnabled");
+    if(pollEnabled){
+      const closes=$("#pollCloses"),d=new Date(Date.now()+7*864e5);
+      closes.value=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+      pollEnabled.onchange=()=>{$("#pollFields").hidden=!pollEnabled.checked;if(pollEnabled.checked)$("#pollQuestion").focus()};
+    }
   }
 
 
@@ -1616,6 +1716,21 @@ async function publicarTema() {
     return;
   }
 
+  let poll=null;
+  if ($("#pollEnabled")?.checked) {
+    if (!isMod || vecino) { errorEl.innerHTML = '<p class="err">Solo moderación puede crear encuestas.</p>'; return; }
+    const question=$("#pollQuestion").value.trim();
+    const options=$("#pollOptions").value.split("\n").map(x=>x.trim()).filter(Boolean);
+    const closesAt=Date.parse($("#pollCloses").value);
+    if (!question || options.length<2 || options.length>6 || new Set(options.map(x=>x.toLowerCase())).size!==options.length) {
+      errorEl.innerHTML = '<p class="err">Encuesta: escribe la pregunta y entre 2 y 6 opciones distintas, una por línea.</p>'; return;
+    }
+    if (!closesAt || closesAt<=Date.now()) {
+      errorEl.innerHTML = '<p class="err">Encuesta: el cierre debe ser una fecha futura.</p>'; return;
+    }
+    poll={question,options,counts:options.map(()=>0),closesAt};
+  }
+
   if (!nucleosElegidos.length) {
     errorEl.innerHTML = '<p class="err">Selecciona al menos un núcleo (o pulsa "Todos los núcleos").</p>';
     return;
@@ -1640,6 +1755,7 @@ async function publicarTema() {
       createdAt: serverTimestamp()
     };
 
+    if (poll) payload.poll = poll;
     Object.assign(payload, imagenes, video);
 
     const ref = await publish(payload);
@@ -1802,6 +1918,7 @@ async function viewThread(id, focusId="", after=null, destino="") {
         ${incrustacionesVideo(tema.body || "")}
         ${renderVideoAdjunto(tema)}
         ${renderImagenes(tema, tema.title || "Imagen del tema")}
+        ${pollHtml(tema,id)}
 
         <div class="actions">${reaction(id,tema.likeCount)}${shareButton(id)}</div>
 
@@ -1917,6 +2034,7 @@ async function viewThread(id, focusId="", after=null, destino="") {
       requestAnimationFrame(()=>objetivo?.scrollIntoView({behavior:"smooth",block:"start"}));
     }
     bindActions();
+    bindPoll(tema,id,version);
 
     markLikes();
     document.querySelectorAll(".mention").forEach(b=>b.onclick=()=>{

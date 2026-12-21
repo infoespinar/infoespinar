@@ -1,0 +1,30 @@
+Añadir a las reglas actuales de Firestore del proyecto infoespinar si votar en una encuesta diera permission-denied.
+No sustituir todas las reglas: fusionar con los match existentes.
+
+Dentro de match /threads/{threadId}:
+
+    // Encuestas: solo moderación crea el campo poll al publicar el tema
+    // (la interfaz ya lo limita a mod/admin). Cada cuenta verificada
+    // escribe únicamente su voto en votes/{uid} y actualiza los
+    // contadores del tema en la misma transacción, como los likes.
+    match /votes/{userId} {
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasOnly(['option', 'updatedAt'])
+        && request.resource.data.option is int
+        && request.resource.data.option >= 0
+        && request.resource.data.option < 6;
+      allow delete: if false;
+    }
+
+Y en el match del tema, permitir a una cuenta verificada actualizar
+solo el campo poll (contadores) sin tocar el resto del tema, de forma
+equivalente a como ya se permite actualizar likeCount. Si la regla
+actual de actualización por no-autor enumera campos, añadir 'poll' a
+esa lista.
+
+Con esto: un voto por cuenta (el documento es su uid), cambiable hasta
+el cierre (la interfaz y la transacción comprueban closesAt), y nadie
+puede escribir el voto de otro.
