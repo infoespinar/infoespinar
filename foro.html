@@ -872,7 +872,7 @@ function matchesZone(t){
  return !selectedZones.length || esParaTodosLosNucleos(t) ||
   obtenerNucleosDeTema(t).some(z=>selectedZones.includes(z));
 }
-const categories={todos:"Todas",...CATS};
+const categories={todos:"Todas",megusta:"❤️",...CATS};
 
 const normalize=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function relative(date){
@@ -1517,7 +1517,7 @@ async function viewList() {
       <button type="button" data-mode="foro" aria-pressed="${listMode === "foro"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/></svg> Foro</button>
     </div>
 
-    <div id="filterCat" role="group" aria-label="Categorías">${Object.entries(categories).map(([v,n])=>`<button class="chip" data-cat="${v}">${esc(n)}</button>`).join("")}</div>
+    <div id="filterCat" role="group" aria-label="Categorías">${Object.entries(categories).map(([v,n])=>`<button class="chip" data-cat="${v}"${v==="megusta"?' title="Temas que te han gustado" aria-label="Temas que te han gustado"':""}>${esc(n)}</button>`).join("")}</div>
     <div id="summary"><span id="total" role="status"></span><button hidden id="clear">Limpiar filtros ×</button></div>
     <div id="lst"><p>Cargando conversaciones…</p></div>
   `;
@@ -1708,7 +1708,14 @@ async function viewList() {
   async function pintarTemas(){
    const token=++paintId;
    const q=normalize(searchText.trim());
-   const visible=temas.filter(t=>(savedCat==="todos"||(t.categoria||"general")===savedCat)
+   if(savedCat==="megusta"&&user?.emailVerified){
+    const uid=user.uid;
+    await Promise.all(temas.filter(t=>(t.likeCount||0)>0&&!reacted.has(t.id)).map(async t=>{
+     try{const snap=await getDoc(doc(db,"threads",t.id,"likes",uid));if(user?.uid===uid)reacted.set(t.id,snap.exists())}catch{}
+    }));
+    if(token!==paintId||version!==viewVersion)return;
+   }
+   const visible=temas.filter(t=>(savedCat==="todos"||(savedCat==="megusta"?reacted.get(t.id)===true:(t.categoria||"general")===savedCat))
     &&matchesZone(t)
     && normalize([t.title,t.body,t.authorName,formatearNucleosTema(t),catDe(t.categoria)].join(" ")).includes(q));
    if(order==="comments"){
@@ -1727,7 +1734,7 @@ async function viewList() {
    $("#clear").hidden=!selectedZones.length&&savedCat==="todos"&&!searchText&&order==="recent";
    $("#filterCat").querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cat===savedCat)));
    list.className=listMode==="feed"?"feed":"compact";
-   list.innerHTML=visible.map(topicHtml).join("")||'<p class="empty-state">No hay coincidencias en los temas cargados.</p>';
+   list.innerHTML=visible.map(topicHtml).join("")||`<p class="empty-state">${savedCat==="megusta"?(user?.emailVerified?"Todavía no te ha gustado ningún tema de los cargados.":"Accede con tu cuenta para ver los temas que te han gustado."):"No hay coincidencias en los temas cargados."}</p>`;
    activarEnlacesAutor(list);
    replyObserver?.disconnect();
    replyObserver=new IntersectionObserver(entries=>{
@@ -1796,7 +1803,7 @@ async function viewList() {
    if(version!==viewVersion)return;
    const t=temas.find(t=>t.id===e.detail.id);
    if(t)t.likeCount=e.detail.count;
-   if(order==="likes")pintarTemas();
+   if(order==="likes"||savedCat==="megusta")pintarTemas();
   },{signal:pageEvents.signal});
   await cargarTemas();
   if(version===viewVersion&&listY){
