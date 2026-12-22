@@ -42,9 +42,9 @@ button{border:1px solid transparent;border-radius:6px;padding:10px 15px;min-heig
 #loginPanel summary{color:var(--green);font-size:14px;text-align:right;padding:4px}
 .auth-card,.card,.post-card{border-radius:16px;background:var(--card)}
 .auth-card{padding:18px}
-.hero{background:linear-gradient(90deg,#0c302bf2,#0c302b40),url("sierra.jpg") center 48%/cover;color:#fff;min-height:178px;padding:30px;border-radius:22px;display:flex;align-items:center;justify-content:space-between;margin:10px 0 20px;gap:6px}
+.hero{background:linear-gradient(90deg,#0c302bf2,#0c302b40),url("sierra.jpg") center 48%/cover;color:#fff;padding:16px 24px;border-radius:18px;display:flex;align-items:center;justify-content:space-between;margin:8px 0 14px;gap:12px}
 .hero h2,.topic h2,.thread-original h2{font-family:Georgia,serif;letter-spacing:-.03em}
-.hero h2{font-size:43px;line-height:1.1;margin:0 0 6px}
+.hero h2{font-size:32px;line-height:1.1;margin:0 0 2px}
 .hero p{font-size:14px;color:#fff}
 #openCompose{background:#ffdf91;color:#273d26;white-space:nowrap;border-radius:12px}
 .filters{display:grid;grid-template-columns:1fr auto auto;gap:9px}
@@ -98,7 +98,7 @@ dialog .row{justify-content:center}
 @media(max-width:850px){#lst.feed{grid-template-columns:1fr;gap:12px}.photos img.post-image{height:clamp(145px,43vw,245px)}}
 @media(max-width:600px){
 .header{padding:5px 3%}.header h1{font-size:18px}.header .header-bandera{width:29px;height:29px}
-.hero{padding:15px;min-height:116px;margin:6px 0 13px}.hero h2{font-size:26px}.hero p{font-size:12px}
+.hero{padding:11px 14px;margin:6px 0 10px;border-radius:14px}.hero h2{font-size:22px}.hero p{font-size:12px}
 #openCompose{width:auto;font-size:14px;padding:8px 11px}
 .filters{grid-template-columns:1.15fr 1fr;gap:7px}.filters input{grid-column:1/-1;font-size:16px}
 .filters select{font-size:14px;padding:8px}
@@ -1504,7 +1504,7 @@ async function viewList() {
     ${user && !user.emailVerified ? verifyBox() : ""}
     ${necesitaUsername() ? usernameBox() : ""}
 
-    <div class="hero"><div><h2>Foro vecinal</h2><p>El Espinar y sus núcleos</p></div>
+    <div class="hero"><div><h2>Foro vecinal</h2><p>El Espinar, sus núcleos, su gente.</p></div>
     <button id="openCompose" aria-expanded="false">＋ Publicar</button></div>
     <div id="listContent"></div>
     <div class="filters">
