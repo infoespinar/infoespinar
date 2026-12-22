@@ -1591,7 +1591,9 @@ async function viewList() {
     configurarAdjuntos($("#newAttach"));
 
     $("#selectAllNucleos").onclick = () => {
-      document.querySelectorAll('input[name="nucleoTema"]').forEach(cb => { cb.checked = true; });
+      const boxes = document.querySelectorAll('input[name="nucleoTema"]');
+      const marcar = ![...boxes].every(cb => cb.checked);
+      boxes.forEach(cb => { cb.checked = marcar; });
     };
     if(savedCat!=="todos")$("#newCat").value=savedCat;
     for(const box of app.querySelectorAll('[name="nucleoTema"]'))box.checked=selectedZones.includes(municipal)||selectedZones.includes(box.value);
