@@ -1,0 +1,38 @@
+Añadir a las reglas actuales de Firestore del proyecto infoespinar para activar
+las notificaciones v1 del foro (aviso dentro de la web al responder a tu tema).
+No sustituir todas las reglas: fusionar con los match existentes.
+
+Dentro de match /users/{userId}:
+
+    // Notificaciones: cada cuenta verificada lee y marca como leídos
+    // solo sus avisos. Otra cuenta verificada puede crearle un aviso
+    // de respuesta (fromId debe ser quien lo crea), sin poder leerlos
+    // ni modificarlos.
+    match /notifications/{notifId} {
+      allow get, list: if request.auth != null
+        && request.auth.uid == userId;
+      allow create: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.uid != userId
+        && request.resource.data.keys().hasOnly(
+             ['type','threadId','postId','threadTitle','fromId','fromName','read','createdAt'])
+        && request.resource.data.type == 'reply'
+        && request.resource.data.fromId == request.auth.uid
+        && request.resource.data.read == false
+        && request.resource.data.threadId is string
+        && request.resource.data.postId is string
+        && request.resource.data.threadTitle is string
+        && request.resource.data.threadTitle.size() <= 160
+        && request.resource.data.fromName is string
+        && request.resource.data.fromName.size() <= 60;
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+      allow delete: if false;
+    }
+
+Con esto: al responder a un tema se crea un aviso para su autor (si no es
+él mismo), el contador junto a su nombre muestra los sin leer, y nadie
+puede leer ni marcar los avisos de otro. Sin estas reglas, las respuestas
+se publican igual pero el aviso no se crea.

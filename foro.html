@@ -157,6 +157,12 @@ dialog .row{justify-content:center}
 .poll-badge{font-size:12px;font-weight:700;color:var(--green-dark);background:var(--green-soft);border-radius:999px;padding:2px 9px;white-space:nowrap}
 .poll-compose{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin:14px 0}
 .poll-compose textarea{min-height:84px}
+/* Notificaciones v1: aviso dentro de la web al responder a tu tema. */
+.notif-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#c62828;color:#fff;font-size:.8rem;font-weight:800;margin-left:6px;vertical-align:middle}
+.notif-item{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.notif-item.unread{border-left:5px solid var(--green);background:var(--green-soft)}
+.notif-item small{display:block;color:var(--muted);margin-top:4px}
+.attach-input{max-width:100%}
 /* Avatares tipo WhatsApp: iniciales con color propio estable por usuario. */
 .author-avatar{background:var(--avatar-bg,var(--green));color:#fff;font-weight:800;letter-spacing:.02em;text-transform:uppercase;user-select:none}
 .topic-meta .author-avatar,.author-row .author-avatar{box-shadow:0 0 0 2px var(--card),0 0 0 4px color-mix(in srgb,var(--avatar-bg,var(--green)) 55%,var(--card))}
@@ -241,6 +247,7 @@ if (returnTo && /^[a-z0-9-]+\.html$/i.test(returnTo) && returnTo !== "foro.html"
 let user = null;
 let profile = null;
 let isMod = false, vecino = false;
+let notificaciones = [], notifError = false;
 let viewVersion = 0;
 let selectedZones = [], savedCat = "todos";
 let listMode = "feed";
@@ -477,6 +484,62 @@ function campoVideo(id) {
         <p class="hint">${activo ? "Puedes grabarlo o elegirlo desde el móvil. Se sube tal cual, sin editar." : "La subida directa de vídeo estará disponible en cuanto se active. Mientras tanto, pega un enlace de YouTube, Instagram o TikTok en el mensaje y se verá incrustado."}</p>
         <input id="${id}" type="file" accept="video/mp4,video/webm,video/quicktime" ${activo ? "" : "disabled"}>
         <p class="hint" id="${id}Hint" aria-live="polite" style="overflow-wrap:anywhere">${activo ? "Sin vídeo adjunto." : ""}</p>`;
+}
+
+function campoAdjuntos(id) {
+  const activo = cloudinaryConfigurado();
+  return `
+        <label for="${id}">📎 Adjuntar foto o vídeo (opcional)</label>
+        <p class="hint">Hasta 2 fotos (15 MB cada una, se optimizan) y 1 vídeo corto (máximo 60 segundos y 25 MB${activo ? "" : "; la subida de vídeo estará disponible en cuanto se active"}). Puedes elegirlos a la vez con este único botón.</p>
+        <input id="${id}" class="attach-input" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif${activo ? ",video/mp4,video/webm,video/quicktime" : ""}">
+        <p class="hint" id="${id}Hint" aria-live="polite" style="overflow-wrap:anywhere">Sin adjuntos.</p>`;
+}
+function clasificarAdjuntos(files) {
+  const fotos = files.filter(f => f.type.startsWith("image/"));
+  const videos = files.filter(f => f.type.startsWith("video/"));
+  if (fotos.length + videos.length !== files.length) throw new Error("Solo se admiten fotos JPG, PNG, WEBP o GIF y vídeos MP4, WEBM o MOV.");
+  if (fotos.length > 2) throw new Error("Selecciona como máximo 2 fotos.");
+  if (videos.length > 1) throw new Error("Selecciona como máximo 1 vídeo.");
+  validarImagenes(fotos);
+  return { fotos, video: videos[0] || null };
+}
+function configurarAdjuntos(input) {
+  if (!input) return;
+  const hint = document.getElementById(input.id + "Hint");
+  let urls = [];
+  const release = () => { urls.forEach(u => URL.revokeObjectURL(u)); urls = []; };
+  pageEvents.signal.addEventListener("abort", release, {once:true});
+  input.onchange = async () => {
+    release();
+    const files = Array.from(input.files);
+    if (!files.length) { hint.textContent = "Sin adjuntos."; return; }
+    try {
+      const { fotos, video } = clasificarAdjuntos(files);
+      let segundos = null;
+      if (video) segundos = await validarVideo(video);
+      hint.innerHTML = "";
+      const quitar = (file) => {
+        const dt = new DataTransfer();
+        files.forEach(f => { if (f !== file) dt.items.add(f); });
+        input.files = dt.files; input.onchange();
+      };
+      fotos.forEach((f, i) => {
+        const img = new Image(), b = document.createElement("button");
+        img.src = URL.createObjectURL(f); urls.push(img.src); img.className = "thumb"; img.alt = f.name;
+        b.type = "button"; b.className = "link"; b.textContent = "Quitar foto " + (i + 1);
+        b.onclick = () => quitar(f);
+        hint.append(img, b);
+      });
+      if (video) {
+        const v = document.createElement("video"), b = document.createElement("button"), info = document.createElement("span");
+        v.src = URL.createObjectURL(video); urls.push(v.src); v.controls = true; v.playsInline = true; v.className = "video-preview";
+        b.type = "button"; b.className = "link"; b.textContent = "Quitar vídeo";
+        b.onclick = () => quitar(video);
+        info.textContent = `Vídeo listo (${Math.ceil(segundos)} s). `;
+        hint.append(info, v, b);
+      }
+    } catch (e) { hint.textContent = e.message; }
+  };
 }
 
 async function duracionVideo(file) {
@@ -1026,11 +1089,66 @@ onAuthStateChanged(auth, async currentUser => {
   }
 
   renderSession();
+  cargarNotificaciones();
   route();
 });
 
 function necesitaUsername() {
   return Boolean(user && user.emailVerified && (!profile || !profile.username || !profile.username.trim() || usernameGenerico(profile.username)));
+}
+
+async function cargarNotificaciones() {
+  notificaciones = []; notifError = false;
+  if (!user?.emailVerified) { actualizarBadgeNotificaciones(); return; }
+  const uid = user.uid;
+  try {
+    const snap = await getDocs(query(collection(db, "users", uid, "notifications"), orderBy("createdAt", "desc"), limit(50)));
+    if (user?.uid !== uid) return;
+    notificaciones = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { notifError = e?.code === "permission-denied"; }
+  actualizarBadgeNotificaciones();
+}
+function actualizarBadgeNotificaciones() {
+  const btn = $("#notifBtn"); if (!btn) return;
+  const sinLeer = notificaciones.filter(n => !n.read).length;
+  btn.innerHTML = "🔔 Avisos" + (sinLeer ? `<span class="notif-badge">${sinLeer}</span>` : "");
+  btn.setAttribute("aria-label", sinLeer ? `Avisos: ${sinLeer} sin leer` : "Avisos");
+}
+async function crearNotificacionRespuesta(threadId, postId) {
+  try {
+    const snap = await getDoc(doc(db, "threads", threadId));
+    if (!snap.exists()) return;
+    const tema = snap.data();
+    if (!tema.authorId || tema.authorId === user.uid) return;
+    await setDoc(doc(collection(db, "users", tema.authorId, "notifications")), {
+      type: "reply", threadId, postId,
+      threadTitle: String(tema.title || "tu tema").slice(0, 160),
+      fromId: user.uid, fromName: obtenerNombreVisible(),
+      read: false, createdAt: serverTimestamp()
+    });
+  } catch { /* aviso best-effort: nunca debe romper la respuesta ya publicada */ }
+}
+async function viewNotifications() {
+  const version = ++viewVersion;
+  const app = $("#app");
+  app.innerHTML = `<div class="row" style="margin-bottom:12px"><button class="sec" id="backList">← Volver a los temas</button></div><div class="card intro-card"><h2>🔔 Avisos</h2><p class="auth-intro">Cuando alguien responda a un tema tuyo, lo verás aquí.</p></div><div id="notifList"><div class="empty-state">Cargando avisos…</div></div>`;
+  $("#backList").onclick = () => { location.hash = ""; };
+  await cargarNotificaciones();
+  if (version !== viewVersion) return;
+  const box = $("#notifList");
+  if (notifError) { box.innerHTML = '<div class="msg">Los avisos aún no están activos del todo: faltan por publicar en Firestore las reglas de notificaciones.</div>'; return; }
+  if (!notificaciones.length) { box.innerHTML = '<div class="empty-state">No tienes avisos todavía.</div>'; return; }
+  const sinLeer = notificaciones.some(n => !n.read);
+  box.innerHTML = (sinLeer ? '<div class="row"><button class="sec" id="notifReadAll">Marcar todo como leído</button></div>' : "") +
+    notificaciones.map(n => `<button type="button" class="notif-item${n.read ? "" : " unread"}" data-notif="${esc(n.id)}"><b>${esc(n.fromName || "Alguien")}</b> respondió a tu tema «${esc(n.threadTitle || "")}»<small>${esc(relative(n.createdAt))}${n.read ? "" : " · sin leer"}</small></button>`).join("");
+  const marcar = async (n) => { if (!n.read) { n.read = true; actualizarBadgeNotificaciones(); try { await updateDoc(doc(db, "users", user.uid, "notifications", n.id), { read: true }); } catch {} } };
+  box.querySelectorAll("[data-notif]").forEach(btn => btn.onclick = async () => {
+    const n = notificaciones.find(x => x.id === btn.dataset.notif); if (!n) return;
+    await marcar(n);
+    location.hash = "hilo-" + n.threadId + (n.postId ? "/" + n.postId : "/respuestas");
+  });
+  const all = $("#notifReadAll");
+  if (all) all.onclick = async () => { for (const n of notificaciones) await marcar(n); viewNotifications(); };
 }
 
 function renderSession() {
@@ -1045,11 +1163,14 @@ function renderSession() {
   const nombreCuenta = necesitaUsername() ? "Elige tu nombre de usuario" : ((profile?.username || profile?.name || user.displayName || user.email?.split("@")[0] || "Mi cuenta").trim() || "Mi cuenta");
   contenedor.innerHTML = `
     <button class="sec" type="button" id="myAccount" title="Mi cuenta: ${esc(nombreCuenta)}" aria-label="Mi cuenta: ${esc(nombreCuenta)}">${esc(nombreCuenta)}</button>
+    <button class="sec" type="button" id="notifBtn">🔔 Avisos</button>
     ${isMod ? '<button class="sec" id="moderation">Moderación</button>' : ""}
 
   `;
 
   $("#myAccount").onclick = () => { if (necesitaUsername()) { location.hash = "#mi-perfil"; } else { location.href = "cuenta.html"; } };
+  if ($("#notifBtn")) $("#notifBtn").onclick = () => { location.hash = "#notificaciones"; };
+  actualizarBadgeNotificaciones();
   if ($("#moderation")) $("#moderation").onclick = () => { vecino=false;renderSession();location.hash = "#moderacion"; };
   if(vecino)$("#moderation").textContent="Salir de vista vecinal";
   if(profile?.retired)contenedor.insertAdjacentHTML("beforeend",'<p class="err">Baja incompleta. Finalízala en Mi perfil.</p>');
@@ -1346,7 +1467,7 @@ function route() {
   const hash = location.hash || "";
   try { decodeURIComponent(hash); } catch { location.hash = ""; return; }
 
-  if (hash === "#mi-perfil" && user) { viewProfile(); } else if (hash === "#moderacion" && isMod) { viewModeration(); } else if (hash.startsWith("#hilo-")) {
+  if (hash === "#notificaciones" && user) { viewNotifications(); } else if (hash === "#mi-perfil" && user) { viewProfile(); } else if (hash === "#moderacion" && isMod) { viewModeration(); } else if (hash.startsWith("#hilo-")) {
     const [tid,pid]=hash.slice(6).split("/");
     if(!/^[a-zA-Z0-9_-]+$/.test(tid) || (pid&&!/^[a-zA-Z0-9_-]+$/.test(pid)))return viewList();
     if(pid==="respuestas")viewThread(tid,"",null,"respuestas");
@@ -1422,17 +1543,12 @@ async function viewList() {
         <textarea id="newBody" maxlength="5000" rows="5"
           placeholder="Escribe aquí tu mensaje. Puedes escribir enlaces como [Ver noticia](elespinar.es/aviso) o pegar una dirección sin poner https://"></textarea>
 
-        <label for="newImage">Adjuntar hasta 2 imágenes (opcional, 15 MB por imagen)</label>
-        <p class="hint">Las fotos se optimizan antes de subirlas. Máximo 1920 px por lado. Solo los GIF de hasta 1920 px conservan la animación.</p>
-        <input id="newImage" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif">
-        <p class="hint" id="newImageHint" aria-live="polite" style="overflow-wrap:anywhere">Sin imagen adjunta.</p>
-        ${campoVideo("newVideo")}
+        ${campoAdjuntos("newAttach")}
 
         <fieldset>
           <legend>Núcleos a los que afecta</legend>
           <div class="row" style="margin-bottom:8px">
             <button type="button" class="sec" id="selectAllNucleos">Todos los núcleos</button>
-            <button type="button" class="link" id="clearNucleos">Limpiar selección</button>
           </div>
           <div class="checks" id="newNucleosChecks">
             ${Object.entries(NUCLEOS).map(([key, value]) => `
@@ -1472,14 +1588,10 @@ async function viewList() {
       </section>
     `);
 
-    configurarImagenes($("#newImage"));
-    configurarVideo($("#newVideo"));
+    configurarAdjuntos($("#newAttach"));
 
     $("#selectAllNucleos").onclick = () => {
       document.querySelectorAll('input[name="nucleoTema"]').forEach(cb => { cb.checked = true; });
-    };
-    $("#clearNucleos").onclick = () => {
-      document.querySelectorAll('input[name="nucleoTema"]').forEach(cb => { cb.checked = false; });
     };
     if(savedCat!=="todos")$("#newCat").value=savedCat;
     for(const box of app.querySelectorAll('[name="nucleoTema"]'))box.checked=selectedZones.includes(municipal)||selectedZones.includes(box.value);
@@ -1698,8 +1810,9 @@ async function viewList() {
 async function publicarTema() {
   const titulo = $("#newTitle").value.trim();
   const cuerpo = $("#newBody").value.trim();
-  const files = Array.from($("#newImage").files);
-  const videoFile = $("#newVideo")?.files?.[0] || null;
+  let files = [], videoFile = null;
+  try { const adj = clasificarAdjuntos(Array.from($("#newAttach").files)); files = adj.fotos; videoFile = adj.video; }
+  catch (e) { $("#newError").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
   const categoria = $("#newCat").value;
   const nucleosElegidos = Array.from(document.querySelectorAll('input[name="nucleoTema"]:checked'))
     .map(cb => cb.value);
@@ -1990,11 +2103,7 @@ async function viewThread(id, focusId="", after=null, destino="") {
           <textarea id="replyBody" maxlength="3000" rows="4"
             placeholder="Escribe tu respuesta. Puedes escribir enlaces como [Ver noticia](elespinar.es/aviso) o pegar una dirección sin poner https://"></textarea>
 
-          <label for="replyImage">Adjuntar hasta 2 imágenes (opcional, 15 MB por imagen)</label>
-        <p class="hint">Las fotos se optimizan antes de subirlas. Máximo 1920 px por lado. Solo los GIF de hasta 1920 px conservan la animación.</p>
-          <input id="replyImage" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif">
-          <p class="hint" id="replyImageHint" aria-live="polite" style="overflow-wrap:anywhere">Sin imagen adjunta.</p>
-          ${campoVideo("replyVideo")}
+          ${campoAdjuntos("replyAttach")}
 
           <div class="row" style="margin-top:10px">
             <button id="sendReply">Publicar respuesta</button>
@@ -2049,10 +2158,7 @@ async function viewThread(id, focusId="", after=null, destino="") {
     if (user && !user.emailVerified && !tema.closed && !restricted()) bindVerify();
     if ($("#usernameInput") && user && user.emailVerified && necesitaUsername()) bindUsername();
 
-    if ($("#replyImage")) {
-      configurarImagenes($("#replyImage"));
-    }
-    configurarVideo($("#replyVideo"));
+    configurarAdjuntos($("#replyAttach"));
 
     if (puedeResponder && $("#sendReply")) {
       $("#sendReply").onclick = () => publicarRespuesta(id);
@@ -2088,8 +2194,9 @@ async function viewThread(id, focusId="", after=null, destino="") {
 
 async function publicarRespuesta(threadId) {
   const cuerpo = $("#replyBody").value.trim();
-  const files = Array.from($("#replyImage").files);
-  const videoFile = $("#replyVideo")?.files?.[0] || null;
+  let files = [], videoFile = null;
+  try { const adj = clasificarAdjuntos(Array.from($("#replyAttach").files)); files = adj.fotos; videoFile = adj.video; }
+  catch (e) { $("#replyError").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
   const errorEl = $("#replyError");
 
   if (!user || !user.emailVerified || necesitaUsername()) {
@@ -2120,6 +2227,7 @@ async function publicarRespuesta(threadId) {
     Object.assign(payload, imagenes, video);
 
     const reply=await publish(payload,threadId);
+    await crearNotificacionRespuesta(threadId, reply.id);
     location.hash="hilo-"+threadId+"/"+reply.id;
   } catch (error) {
     errorEl.innerHTML = `<p class="err">${esc(errText(error))}</p>`;
