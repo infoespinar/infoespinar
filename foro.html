@@ -2479,7 +2479,7 @@ async function viewModeration(){
    act("Descartar denuncia",tx=>tx.delete(d.ref));
   }else if(page===1){
    const suspended=r.until?.toMillis()>Date.now();
-   card.innerHTML=`<h3>${r.username?"@"+esc(r.username):"Sin alias"}</h3><small>${r.retired?"Baja":suspended?"Suspensión · "+esc(untilLabel(r.until)):r.role==="user"?"Activo":"Cuenta protegida"}</small>`;
+   card.innerHTML=`<h3>${r.username?"@"+esc(r.username):"Sin alias"}</h3><small>${r.retired?"Baja":suspended?"Suspensión · "+esc(untilLabel(r.until)):r.role==="user"?"Activo":"Cuenta protegida"}<br>Registrado: ${r.createdAt?esc(fmt(r.createdAt)):"sin fecha registrada"}</small>`;
    if(r.role==="user"&&!r.retired){
     const select=document.createElement("select");select.setAttribute("aria-label","Duración");
     select.innerHTML='<option value="1">24 horas</option><option value="7">7 días</option><option value="0">Indefinida</option>';
