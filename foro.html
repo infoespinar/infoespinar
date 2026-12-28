@@ -173,6 +173,25 @@ dialog .row{justify-content:center}
 /* Avatares tipo WhatsApp: iniciales con color propio estable por usuario. */
 .author-avatar{background:var(--avatar-bg,var(--green));color:#fff;font-weight:800;letter-spacing:.02em;text-transform:uppercase;user-select:none}
 .topic-meta .author-avatar,.author-row .author-avatar{box-shadow:0 0 0 2px var(--card),0 0 0 4px color-mix(in srgb,var(--avatar-bg,var(--green)) 55%,var(--card))}
+
+/* Foro movil 29/12/2026: titulo y autor separados, zonas tactiles de 44px. */
+.topic .category{display:inline-flex;align-items:center;pointer-events:none}
+.topic-meta .author-link,.actions button,.actions a,.read-more,.zones-more{min-height:44px}
+.actions button,.actions a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:8px 10px}
+.compact .topic{box-shadow:none;padding:8px 18px 10px;column-gap:14px}
+.compact h2{font-size:17px;line-height:1.35;margin:0}
+.compact h2 a{display:flex;align-items:center;min-height:44px;padding:4px 0}
+.compact .topic-meta{margin-top:10px;padding:0;border:0;gap:4px 10px;color:var(--muted)}
+.compact .author-avatar{display:inline-flex;width:24px;height:24px;flex:0 0 24px;font-size:.72rem;box-shadow:none}
+.compact .author-link{min-height:44px;padding:4px 6px 4px 2px;gap:7px}
+.compact .author-name{font-size:14px;color:var(--muted)}
+.compact .stats{gap:10px}
+.compact .stats button,.compact .stats a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px 10px}
+@media(max-width:600px){
+.compact .topic{padding:8px 16px 10px;row-gap:2px}
+.compact h2{font-size:17px}
+.compact .stats{grid-column:1/-1;justify-content:flex-start;gap:14px;margin-top:2px}
+}
 </style>
 <script>
 (()=>{const root=document.documentElement;const media=matchMedia('(prefers-color-scheme: dark)');let choice;try{choice=localStorage.getItem('ie-tema')||localStorage.getItem('infoespinar-theme')}catch{};function apply(){const dark=(choice|| (media.matches?'dark':'light'))==='dark';root.dataset.theme=dark?'dark':'light';const btn=document.getElementById('themeToggle');if(btn){btn.innerHTML=dark?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg>';btn.setAttribute('aria-label',dark?'Activar modo claro':'Activar modo oscuro');btn.title=dark?'Activar modo claro':'Activar modo oscuro';btn.setAttribute('aria-pressed',String(dark));}document.querySelector('meta[name="theme-color"]').content=dark?'#102c20':'#164b36';}apply();document.addEventListener('DOMContentLoaded',()=>{apply();document.getElementById('themeToggle').addEventListener('click',()=>{choice=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('ie-tema',choice)}catch{}apply()});});media.addEventListener?.('change',()=>{if(!choice)apply()});})();
@@ -1047,17 +1066,18 @@ function topicHtml(t){
  const chip=z=>`<span class="nucleo-chip" style="--nc:${esc(COLORES_GRUPO[z]||"#e0a946")}">${esc(nucleosDe(z))}</span>`;
  const label=esParaTodosLosNucleos(t)?`<span class="nucleo-chips"><span class="nucleo-chip" style="--nc:${esc(COLORES_GRUPO.general_todos)}">Todo el municipio</span></span>`:
   `<span class="nucleo-chips">${zones.slice(0,3).map(chip).join("")}${zones.length>3?`<button class="zones-more" data-zones="${esc(names.join(" · "))}">+${zones.length-3}</button>`:""}</span>`;
- const meta=`<div class="topic-meta">${autorBoton(t.authorName||t.nombre,t.authorId)}${label}<span><time data-time="${id}">${esc(relative(t.createdAt))}</time></span></div>`;
+ const metaInner=`${autorBoton(t.authorName||t.nombre,t.authorId)}${label}<span><time data-time="${id}">${esc(relative(t.createdAt))}</time></span>`;
+ const meta=`<div class="topic-meta">${metaInner}</div>`;
  const bodyText=String(t.body||"");
  const longBody=bodyText.length>420||bodyText.split("\n").length>7;
  const bodyHtml=`<div class="body${longBody?" clamped":""}">${textoConFormato(bodyText)}</div>${longBody?'<button type="button" class="read-more" aria-expanded="false">Leer más</button>':""}`;
- const tag=`<button class="category" style="--tint:${esc(etiqueta(t.categoria))}" data-cat="${esc(t.categoria||'general')}">${esc(catDe(t.categoria))}</button>`;
+ const tag=`<span class="category" style="--tint:${esc(etiqueta(t.categoria))}">${esc(catDe(t.categoria))}</span>`;
  const title=`<h2>${t.pin?'📌 ':''}${t.closed?'🔒 ':''}<a href="${href}">${esc(t.title||"Sin título")}</a></h2>`;
  const photos=renderImagenes(t,t.title||"Foto del tema");
  const stats=`${pollData(t)?'<span class="poll-badge">📊 Encuesta</span>':""}${reaction(t.id,t.likeCount)}<a href="${href}/respuestas" aria-label="Ir a las respuestas">${chat} <span data-count>Responder</span></a>`;
  return `<article class="topic" data-topic="${id}">`+(listMode==="foro"?
   `<div>${tag}${title}${meta}</div>${photos}<div class="stats">${stats}${shareButton(t.id)}</div>`:
-  `<div class="topic-meta">${meta}${tag}</div>${title}${bodyHtml}${incrustacionesVideo(bodyText)}${renderVideoAdjunto(t)}${photos}<div class="actions">${stats}${shareButton(t.id)}</div><a class="preview" href="${href}" hidden></a>`)+"</article>";
+  `<div class="topic-meta">${metaInner}${tag}</div>${title}${bodyHtml}${incrustacionesVideo(bodyText)}${renderVideoAdjunto(t)}${photos}<div class="actions">${stats}${shareButton(t.id)}</div><a class="preview" href="${href}" hidden></a>`)+"</article>";
 }
 
 let pageEvents=new AbortController();
