@@ -883,12 +883,16 @@ async function cargar() {
         let data = await res.json(); if(!Array.isArray(data)){empleoAccountVersion=data.accountVersion===1; data=data.items||data.anuncios||[];} actualizarCuentaEmpleo();
         document.getElementById('loading').style.display = 'none';
         // Peón de obra de Ilerwork retirado el 21/12/2026: ya no
-        // disponible en su fuente (Adzuna). Regla con la misma
-        // caducidad que la tarjeta para no ocultar ofertas futuras.
+        // disponible en su fuente (Adzuna). Operarios/as de hornos
+        // de Adecco retirado el 28/12/2026: su ficha consta caducada
+        // en Adecco («Job offer expired»). Reglas con la misma
+        // caducidad que las tarjetas para no ocultar ofertas futuras.
         empleoDatos = data.filter(a => {
             if (Date.now() > new Date(2027, 0, 10).getTime()) return true;
             const ctx = `${a.actividad || a.titulo || ''} ${a.lugar || ''} ${a.descripcion || ''}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-            return !(ctx.includes('ilerwork') || (ctx.includes('peon de obra') && (ctx.includes('adzuna') || ctx.includes('san rafael'))));
+            if (ctx.includes('ilerwork') || (ctx.includes('peon de obra') && (ctx.includes('adzuna') || ctx.includes('san rafael')))) return false;
+            if (ctx.includes('operarios/as de hornos') && ctx.includes('adecco')) return false;
+            return true;
         }).sort(() => Math.random() - 0.5);
         renderEmpleo();
     } catch(e) {
