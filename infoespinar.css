@@ -1030,11 +1030,13 @@ body.ie-actividades .footer{
    Portada · hero azul con rotación suave de color (17/12/2026)
    José echaba de menos el azul original del hero (#1e3a8a a
    #3b82f6) y sugirió que fuera cambiando entre colores
-   elegantes que peguen. Gradiente amplio que se desplaza muy
-   despacio entre azul, verde pino, turquesa, morado cartelera
-   y dorado oscuro, siempre tonos profundos para que el texto
-   claro se lea en claro y en oscuro. Sin movimiento si el
-   dispositivo pide reducirlo.
+   elegantes que peguen. Desde el 28/12/2026, a petición suya,
+   la rotación es solo de azules y turquesas (con un verde agua
+   de la misma familia): fuera el verde pino, el morado y el
+   dorado oscuro/marronáceo, que le parecían feos. Gradiente
+   amplio que se desplaza muy despacio, siempre tonos profundos
+   para que el texto claro se lea en claro y en oscuro. Sin
+   movimiento si el dispositivo pide reducirlo.
    ============================================================ */
 body.ie-home .header{
   /* Degradado muy amplio (18/12/2026): en móvil cada tono ocupa
@@ -1042,8 +1044,8 @@ body.ie-home .header{
      la animación se detiene en cada color antes de pasar al
      siguiente. La base sigue siendo el azul original. */
   background:linear-gradient(120deg,
-    #1E3A8A 0%, #2563EB 16%, #123327 34%, #0D5C55 52%,
-    #4A2A5A 70%, #7A4A12 88%, #1E3A8A 100%);
+    #1E3A8A 0%, #1D4ED8 16%, #0369A1 34%, #0E7490 52%,
+    #0F766E 70%, #155E75 88%, #1E3A8A 100%);
   background-size:520% 520%;
   animation:ie-hero-color 110s ease-in-out infinite alternate;
   color:#EEF2EC;
