@@ -885,10 +885,22 @@ async function cargar() {
         // Peón de obra de Ilerwork retirado el 21/12/2026: ya no
         // disponible en su fuente (Adzuna). Operarios/as de hornos
         // de Adecco retirado el 28/12/2026: su ficha consta caducada
-        // en Adecco («Job offer expired»). Reglas con la misma
-        // caducidad que las tarjetas para no ocultar ofertas futuras.
+        // en Adecco («Job offer expired»). El 29/12/2026 Kov pidió
+        // retirar también, caducadas en su fuente: jardinero/a y
+        // peón de mantenimiento (Indeed), oficial 1ª FCC Matinsa
+        // (InfoJobs) y técnico/a de mantenimiento industrial de
+        // García (LinkedIn); se ocultan por id exacto. Reglas con
+        // la misma caducidad que las tarjetas (10/01/2027) para no
+        // ocultar ofertas futuras.
+        const RETIRADAS_EMPLEO_20261229 = new Set([
+            'd09ec0f2-a12c-45f5-90b4-69b473b5dcf6', // Jardinero/a con experiencia
+            'a6f73545-3f52-4601-ad47-6b86885538cd', // Peón de mantenimiento
+            'c761818d-6da0-488f-8e80-f999169a06ea', // Oficial 1ª FCC Matinsa
+            'a3e81cf2-8248-4840-937e-dd2425014989'  // Técnico/a mantenimiento industrial García
+        ]);
         empleoDatos = data.filter(a => {
             if (Date.now() > new Date(2027, 0, 10).getTime()) return true;
+            if (RETIRADAS_EMPLEO_20261229.has(String(a.id))) return false;
             const ctx = `${a.actividad || a.titulo || ''} ${a.lugar || ''} ${a.descripcion || ''}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
             if (ctx.includes('ilerwork') || (ctx.includes('peon de obra') && (ctx.includes('adzuna') || ctx.includes('san rafael')))) return false;
             if (ctx.includes('operarios/as de hornos') && ctx.includes('adecco')) return false;
