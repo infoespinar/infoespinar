@@ -898,7 +898,17 @@ async function cargar() {
             'c761818d-6da0-488f-8e80-f999169a06ea', // Oficial 1ª FCC Matinsa
             'a3e81cf2-8248-4840-937e-dd2425014989'  // Técnico/a mantenimiento industrial García
         ]);
+        // Conductor/a de autobús de SAIZ GARRIDO SL retirado el
+        // 30/12/2026: su ficha de InfoJobs consta caducada («Oferta
+        // no disponible»). Se oculta por id exacto hasta el
+        // 18/01/2027, pasada la caducidad de la tarjeta, para no
+        // ocultar ofertas futuras.
+        const RETIRADAS_EMPLEO_20261230 = new Set([
+            'e27884ba-8c94-4712-9aef-3cbbde033f60'  // Conductor/a de autobús SAIZ GARRIDO SL
+        ]);
         empleoDatos = data.filter(a => {
+            if (Date.now() <= new Date(2027, 0, 18).getTime()
+                && RETIRADAS_EMPLEO_20261230.has(String(a.id))) return false;
             if (Date.now() > new Date(2027, 0, 10).getTime()) return true;
             if (RETIRADAS_EMPLEO_20261229.has(String(a.id))) return false;
             const ctx = `${a.actividad || a.titulo || ''} ${a.lugar || ''} ${a.descripcion || ''}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
