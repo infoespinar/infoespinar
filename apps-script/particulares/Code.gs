@@ -34,7 +34,7 @@ function expireAds() {
     rows_(sheet).reverse().forEach(row=>{
       if (row.ad.created <= Date.now()-60*DAY) {
         sheet.deleteRow(row.index);
-        removeCloud_(row.ad.imagen);
+        removeAdPhotos_(row.ad);
       }
     });
   });
@@ -47,7 +47,7 @@ function json_(obj) {
 }
 function doGet(e) {
   const ads = rows_(db_()).map(r=>r.ad).filter(a=>a.created>Date.now()-60*DAY).reverse();
-  return json_(e.parameter.version==='2' ? {version:2,ads,optionalPhoto:true,accountVersion:1} : ads);
+  return json_(e.parameter.version==='2' ? {version:2,ads,optionalPhoto:true,accountVersion:1,maxPhotos:2} : ads);
 }
 function doPost(e) {
   try {
@@ -92,6 +92,9 @@ function ownerColumn_(sheet) {
     sheet.getRange(1,6).setValue('Cuenta firmada');
   }
 }
+function removeAdPhotos_(ad) {
+  [...new Set([ad.imagen,ad.imagen2].filter(Boolean))].forEach(removeCloud_);
+}
 function save_(p,owner='') {
   const invalid = {status:'INVALID'};
   const now = Date.now();
@@ -132,7 +135,7 @@ function save_(p,owner='') {
     }
     if (p.action==='delete') {
       sheet.deleteRow(row.index);
-      removeCloud_(row.ad.imagen);
+      removeAdPhotos_(row.ad);
       return {status:'ok'};
     }
   }
@@ -146,23 +149,39 @@ function save_(p,owner='') {
       (email && (email.length>254 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)))) return invalid;
   const phone = sign_('tel:'+p.contacto);
   if (create && rows.some(r=>r.cells[4]===phone && r.ad.created>now-300000)) return {status:'ANTIFLOOD'};
-  let imagen = create ? '' : row.ad.imagen;
-  if (p.photo) {
-    if (p.photo.length>4000000 || !p.photo.startsWith('/9j/')) return invalid;
-    const seconds = Math.max(60, Math.ceil(((create ? now : row.ad.created)+60*DAY-now)/1000));
-    let upload = subirFoto_(p.photo,seconds);
-    if (upload.status !== 'ok') upload = cloudUpload_(p.photo);
-    if (upload.status !== 'ok') return {status:'PHOTO'};
-    imagen = upload.url;
+  const before = create ? ['', ''] : [row.ad.imagen || '',row.ad.imagen2 || ''];
+  const candidates = [p.photo,p.photo2];
+  const removals = [p.removePhoto==='yes',p.removePhoto2==='yes'];
+  if (candidates.some((photo,i)=>photo && (removals[i] || photo.length>4000000 || !photo.startsWith('/9j/')))) return invalid;
+  if (create && (removals.some(Boolean) || (!candidates.some(Boolean) && p.withoutPhoto!=='yes'))) return invalid;
+  const photos = before.map((url,i)=>removals[i] ? '' : url);
+  const added = [];
+  const seconds = Math.max(60, Math.ceil(((create ? now : row.ad.created)+60*DAY-now)/1000));
+  for (let i=0;i<candidates.length;i++) {
+    if (!candidates[i]) continue;
+    let upload;
+    try {
+      upload = subirFoto_(candidates[i],seconds);
+      if (upload.status!=='ok') upload=cloudUpload_(candidates[i]);
+    } catch (_) {
+      upload={status:'error'};
+    }
+    if (upload.status!=='ok') {
+      added.forEach(removeCloud_);
+      return {status:'PHOTO'};
+    }
+    photos[i]=upload.url;
+    added.push(upload.url);
   }
-  if (!imagen && create && p.withoutPhoto!=='yes') return invalid;
+  const [imagen='',imagen2=''] = [...new Set(photos.filter(Boolean))];
   const id = create ? Utilities.getUuid() : row.ad.id;
   const ad = {id,created:create?now:row.ad.created,titulo,descripcion,precio:Number(p.precio),
     contacto:p.contacto,recogida:p.recogida,estado:p.estado,imagen};
+  if (imagen2) ad.imagen2=imagen2;
   if (!create) {
     sheet.getRange(row.index,1,1,5).setValues([[JSON.stringify(ad),row.cells[1],0,0,phone]]);
     SpreadsheetApp.flush();
-    if (imagen !== row.ad.imagen) removeCloud_(row.ad.imagen);
+    [...new Set(before.filter(url=>url && url!==imagen && url!==imagen2))].forEach(removeCloud_);
     return {status:'ok'};
   }
   const pin = String(parseInt(Utilities.getUuid().slice(0,8),16)%1000000).padStart(6,'0');
