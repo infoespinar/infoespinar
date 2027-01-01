@@ -906,7 +906,17 @@ async function cargar() {
         const RETIRADAS_EMPLEO_20261230 = new Set([
             'e27884ba-8c94-4712-9aef-3cbbde033f60'  // Conductor/a de autobús SAIZ GARRIDO SL
         ]);
+        // Enfermera/o en centro público retirado el 01/01/2027: su
+        // oferta del Sistema Nacional de Empleo (082026022601) era
+        // vigente hasta el 31/12/2026. Se oculta por id exacto hasta
+        // el 10/01/2027, pasada la caducidad de la tarjeta, para no
+        // ocultar ofertas futuras.
+        const RETIRADAS_EMPLEO_20270101 = new Set([
+            '92e6b1b3-4541-4464-8c9b-9acf75d79201'  // Enfermera/o centro público SNE
+        ]);
         empleoDatos = data.filter(a => {
+            if (Date.now() <= new Date(2027, 0, 10).getTime()
+                && RETIRADAS_EMPLEO_20270101.has(String(a.id))) return false;
             if (Date.now() <= new Date(2027, 0, 18).getTime()
                 && RETIRADAS_EMPLEO_20261230.has(String(a.id))) return false;
             if (Date.now() > new Date(2027, 0, 10).getTime()) return true;
